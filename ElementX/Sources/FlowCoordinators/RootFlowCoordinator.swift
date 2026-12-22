@@ -1127,7 +1127,7 @@ class RootFlowCoordinator: FlowCoordinatorProtocol {
                 switch action {
                 case .pictureInPictureIsAvailable(let controller):
                     callScreenPictureInPictureController = controller
-                case .pictureInPictureStarted:
+                case .requestPictureInPicture:
                     stateMachine.tryEvent(.minimizeCallScreen)
                 case .pictureInPictureStopped:
                     stateMachine.tryEvent(.restoreCallScreen)

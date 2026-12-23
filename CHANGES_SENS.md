@@ -8,7 +8,9 @@ from an Element release and takes in the next one about once a month. Plan and t
 | Name, icon, app ID, permissions | `SENS/override.yml` |
 | Signs in to SENS only, with our links and no "Create account" | `SENS/Sources`, `AppSettings.swift` |
 | A new phone confirms itself with the recovery key that SENS keeps, also later if the key service was down, and a confirmed one stores it when it's missing | `SENS/Sources/Keys`, one place in `AuthenticationService.swift` |
-| Our own wording for Element's texts: a text with the same key replaces Element's (first on the confirm screen) | `SENS/Resources/ElementTexts.xcstrings`, one place in `Strings.swift` and its template |
+| Our own wording for Element's texts: a text with the same key replaces Element's. Romanian says "tu" in plain words, also for texts with a number | `SENS/Resources/ElementTexts.xcstrings`, one place in `Strings.swift` and its template |
+| Our own wording for the iPhone's permission questions, and Romanian names for the pictures compared on two devices | `InfoPlist.strings` (`en`, `ro`) and the new `ro.lproj/SAS.strings` in `ElementX/Resources/Localizations` |
+| A message from before someone joined says so in plain words and doesn't look like an error | `ElementTexts.xcstrings`, `EncryptedRoomTimelineView.swift` |
 | The key that SENS keeps, its history and the opt-out in the settings, instead of Element's key settings | `StoredKeySection.swift`, `StoredKeySettings.swift` in `SENS/Sources/Keys`, `SecureBackupScreen.swift` |
 | "Can't confirm?" offers help before the identity reset | `SENS/Sources/HelpBeforeReset.swift`, `IdentityConfirmationScreen.swift` |
 | "We can't reach SENS" with "Try again" instead of a bare "Error" at sign-in | `SENS/Sources/ServerUnreachable.swift`, `AuthenticationStartScreenViewModel.swift` |
@@ -44,6 +46,9 @@ git merge release/<version>
 ```
 
 Then check that `RecoveryKeeper.confirm` is still called right after sign-in, before the first sync.
+
+`SENS/Tools/check-romanian.py` lists the texts that need ours: new ones that Element has only in English or with
+"dumneavoastră", and ours that no longer fit Element's. GitHub runs it too. New texts for members go past a Romanian reviewer.
 
 ## Not there yet
 

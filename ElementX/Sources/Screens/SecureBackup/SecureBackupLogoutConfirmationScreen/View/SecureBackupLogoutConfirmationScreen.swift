@@ -91,7 +91,8 @@ struct SecureBackupLogoutConfirmationScreen: View {
         VStack(spacing: 16) {
             switch mode {
             case .confirmationOnly:
-                Button(L10n.actionRemove, role: .destructive) {
+                // SENS: "Remove" on its own sounds like deleting the account.
+                Button(L10n.actionSignout, role: .destructive) {
                     context.send(viewAction: .logout)
                 }
                 .buttonStyle(.compound(.primary))

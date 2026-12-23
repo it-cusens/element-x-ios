@@ -367,6 +367,13 @@ class AuthenticationService: AuthenticationServiceProtocol {
     /// the user signed in with a different account or when the Classic app doesn't have a complete set of secrets (meaning either
     /// key backup is disabled or the session hasn't been verified).
     private func verifyClientIfPossible(client: ClientProtocol) async {
+        // SENS: the key that SENS keeps confirms this phone, so the member doesn't have to.
+        defer { RecoveryKeeper.keepKeyStored(for: client) }
+        if await RecoveryKeeper.confirm(client), let userID = try? client.userId() {
+            appSettings.userSettings(for: userID).account.hasRunIdentityConfirmationOnboarding = true
+            return
+        }
+        
         guard let classicAppManager, let classicAppAccount else { return }
         
         // Technically the SDK makes sure the secrets are for the correct account, but as

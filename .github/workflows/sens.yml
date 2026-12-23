@@ -1,0 +1,51 @@
+name: SENS
+
+on:
+  push:
+    branches: [sens]
+  pull_request:
+    branches: [sens]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  tests:
+    name: Build and test
+    runs-on: xcode-27
+    timeout-minutes: 45
+
+    concurrency:
+      group: ${{ format('sens-{0}', github.ref) }}
+      cancel-in-progress: true
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Xcode
+        run: |
+          source ci_scripts/ci_common.sh
+          xcode_select_for_github_actions
+          brew install xcodegen xcbeautify
+
+      - name: Generate the project
+        run: xcodegen
+
+      - name: Restore compilation cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/Library/Developer/Xcode/CompilationCache.noindex
+          key: sens-compilation-cache-${{ github.sha }}
+          restore-keys: sens-compilation-cache-
+
+      # Only what we added. Element tests the rest before each release.
+      - name: Build the app and run our tests
+        run: |
+          set -o pipefail
+          xcodebuild test -scheme UnitTests -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.2,arch=arm64' \
+            -only-testing:UnitTests/VaultKeyTests -only-testing:UnitTests/RecoveryKeeperTests \
+            -skipMacroValidation -skipPackagePluginValidation \
+            COMPILATION_CACHE_ENABLE_CACHING=YES COMPILATION_CACHE_CAS_PATH=$HOME/Library/Developer/Xcode/CompilationCache.noindex \
+            | xcbeautify -q --disable-logging --is-ci --renderer github-actions

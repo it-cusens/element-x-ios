@@ -1,0 +1,34 @@
+# What makes this app SENS's. Read after Element's own settings (project.yml).
+settings:
+  APP_DISPLAY_NAME: SENS Chat # Working title until the name is decided.
+  PRODUCTION_APP_NAME: SENS Chat
+  APP_GROUP_IDENTIFIER: group.eu.cusens.chat
+  BASE_BUNDLE_IDENTIFIER: eu.cusens.chat
+  DEVELOPMENT_TEAM: "" # SENS's Apple team, once it exists.
+  # Element's older app belongs to another Apple team, so we can't read its accounts.
+  CLASSIC_APP_GROUP_IDENTIFIER: ""
+  CLASSIC_APP_KEYCHAIN_SERVICE_IDENTIFIER: ""
+  CLASSIC_APP_KEYCHAIN_ACCESS_GROUP_IDENTIFIER: ""
+  CLASSIC_APP_DEEP_LINK_URL: ""
+
+targets:
+  ElementX:
+    settings:
+      base:
+        ASSETCATALOG_COMPILER_APPICON_NAME: SENSAppIcon
+    sources:
+    - path: Sources
+    - path: Resources
+    entitlements:
+      properties:REPLACE:
+        aps-environment: development
+        com.apple.developer.associated-domains:
+        - applinks:element.cusens.eu
+        com.apple.developer.usernotifications.communication: true
+        com.apple.security.application-groups:
+        - $(APP_GROUP_IDENTIFIER)
+        keychain-access-groups:
+        - $(KEYCHAIN_ACCESS_GROUP_IDENTIFIER)
+  UnitTests:
+    sources:
+    - path: Tests

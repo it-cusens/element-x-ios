@@ -1,0 +1,22 @@
+# For test builds on one's own iPhone with a free Apple ID. Apple gives those no notifications and no
+# web links into the app, and a build runs for 7 days. The identifier is a temporary one, because the
+# final one must stay free for SENS's own Apple account.
+settings:
+  APP_GROUP_IDENTIFIER: group.eu.cusens.chat.local
+  BASE_BUNDLE_IDENTIFIER: eu.cusens.chat.local
+
+targets:
+  ElementX:
+    entitlements:
+      properties:REPLACE:
+        com.apple.security.application-groups:
+        - $(APP_GROUP_IDENTIFIER)
+        keychain-access-groups:
+        - $(KEYCHAIN_ACCESS_GROUP_IDENTIFIER)
+  NSE:
+    entitlements:
+      properties:REPLACE:
+        com.apple.security.application-groups:
+        - $(APP_GROUP_IDENTIFIER)
+        keychain-access-groups:
+        - $(KEYCHAIN_ACCESS_GROUP_IDENTIFIER)

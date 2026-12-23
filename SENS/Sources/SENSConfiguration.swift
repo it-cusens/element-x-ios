@@ -1,0 +1,29 @@
+//
+// Copyright 2026 SENS
+//
+// SPDX-License-Identifier: AGPL-3.0-only
+// Please see LICENSE in the repository root for full details.
+//
+
+import Foundation
+
+/// The addresses of SENS's services.
+enum SENSConfiguration {
+    static let accountProvider = AccountProvider.managed(serverName: "cusens.eu", baseURL: "https://matrix.cusens.eu")
+    static let elementWebHost = "element.cusens.eu"
+    static let keyServiceURL: URL = "https://element.cusens.eu/sens-key"
+    /// Not running yet. Notifications start to work once it is.
+    static let pushGatewayURL: URL = "https://push.cusens.eu"
+    
+    static let websiteURL: URL = "https://cusens.eu"
+    static let privacyURL: URL = "https://cusens.eu/politica-confidentialitate"
+    static let logoURL: URL = "https://cms.cusens.eu/uploads/logo_green_1280_a0452827f0.png"
+    static let guideURL: URL = "https://docs.cusens.eu/s/3607fa6e-37ae-4989-a7a3-ef9eacfad522/doc/2-intra-pe-element-4aGmdDfYVj"
+    
+    /// Our own scheme, because an `https` address would need Apple's paid programme for every test build.
+    /// The login server accepts it as long as it starts with our domain backwards.
+    static var signInRedirectURL: URL {
+        // swiftlint:disable:next force_unwrapping
+        URL(string: "\(InfoPlistReader.main.bundleIdentifier):/")!
+    }
+}

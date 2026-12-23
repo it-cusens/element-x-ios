@@ -71,6 +71,10 @@ include:
 - path: Components/MapLibre/MapLibreShim/SupportingFiles/target.yml
 - path: Components/SDKMocks/SupportingFiles/target.yml
 # - path: MyAppVariant/override.yml
+# SENS: our settings, and the changes for a build signed with a free Apple ID (SENS_FREE_APPLE_ID=YES xcodegen).
+- path: SENS/override.yml
+- path: SENS/free-apple-id.yml
+  enable: ${SENS_FREE_APPLE_ID}
 
 packages:
   # Element/Matrix dependencies

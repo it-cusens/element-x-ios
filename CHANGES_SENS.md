@@ -1,0 +1,43 @@
+# SENS's changes to Element X
+
+This is [Element X iOS](https://github.com/element-hq/element-x-ios) with a few changes for SENS members. Branch `sens` starts
+from an Element release and takes in the next one about once a month. Plan and tasks: `it-cusens/sens-chat`.
+
+| Change | Where |
+|---|---|
+| Name, icon, app ID, permissions | `SENS/override.yml` |
+| Signs in to SENS only, with our links and no "Create account" | `SENS/Sources`, `AppSettings.swift` |
+| A new phone confirms itself with the recovery key that SENS keeps, and a confirmed one stores it when it's missing | `SENS/Sources/Keys`, one place in `AuthenticationService.swift` |
+| Logo on the start screen | `app-logo.imageset` |
+| No analytics, crash reports or maps from Element's services | `Components/Secrets/Secrets.swift` |
+
+Our code lives in `SENS/`. In Element's files, look for `SENS:`.
+
+## Build
+
+`xcodegen`, then open `ElementX.xcodeproj`. Don't commit the project it generates: Element's version stays in the
+repository, so that taking in a release doesn't conflict.
+
+On one's own iPhone with a free Apple ID (7 days per build, no notifications):
+
+```bash
+SENS_FREE_APPLE_ID=YES xcodegen
+xcodebuild -scheme ElementX -destination 'platform=iOS,name=<iPhone>' -derivedDataPath build \
+  -allowProvisioningUpdates -skipMacroValidation -skipPackagePluginValidation DEVELOPMENT_TEAM=<team>
+xcrun devicectl device install app --device '<iPhone>' build/Build/Products/Debug-iphoneos/ElementX.app
+```
+
+## Take in a new Element release
+
+```bash
+git fetch https://github.com/element-hq/element-x-ios tag release/<version>
+git merge release/<version>
+```
+
+Then check that `RecoveryKeeper.confirm` is still called right after sign-in, before the first sync.
+
+## Not there yet
+
+- Notifications: they need SENS's Apple account and our push server (`push.cusens.eu`).
+- The recovery key: the key service (`roles/element_keys` in the Infrastructure repository) isn't running yet. Until then,
+  Element's own screens appear.

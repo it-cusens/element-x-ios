@@ -29,6 +29,13 @@ targets:
         - $(APP_GROUP_IDENTIFIER)
         keychain-access-groups:
         - $(KEYCHAIN_ACCESS_GROUP_IDENTIFIER)
+  # These read the saved account too.
+  NSE:
+    sources:
+    - path: Sources/SessionFolders.swift
+  ShareExtension:
+    sources:
+    - path: Sources/SessionFolders.swift
   UnitTests:
     sources:
     - path: Tests

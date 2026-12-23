@@ -47,8 +47,9 @@ nonisolated extension RestorationToken: Codable {
             throw DecodingError.dataCorruptedError(forKey: .passphrase, in: container, debugDescription: "The passphrase isn't valid base64.")
         }
         
+        // SENS: an update can move the app's own folder.
         self = try .init(session: session,
-                         sessionDirectories: sessionDirectories,
+                         sessionDirectories: sessionDirectories.relocatedIfMoved,
                          passphrase: passphrase,
                          pusherNotificationClientIdentifier: container.decodeIfPresent(String.self, forKey: .pusherNotificationClientIdentifier))
     }

@@ -835,6 +835,42 @@ struct RootFlowCoordinatorTests {
         #expect(sessionVerificationScreenCoordinator === verificationScreen)
     }
     
+    // SENS: Element ignores such a request.
+    @Test("A request that comes during another verification is shown once that one is gone")
+    mutating func requestDuringVerification() async throws {
+        setupCoordinator()
+        rootFlowCoordinator.handleAppRoute(.roomList, animated: false)
+        sessionVerificationActions.send(.mockDevice)
+        let verificationScreen = try #require(sessionVerificationScreenCoordinator)
+        
+        sessionVerificationActions.send(.mockDevice)
+        #expect(sessionVerificationScreenCoordinator === verificationScreen)
+        
+        // Finishing the first verification dismisses its sheet.
+        navigationRootCoordinator.setSheetCoordinator(nil)
+        #expect(navigationRootCoordinator.sheetCoordinator == nil)
+        
+        let deferred = deferFulfillment(navigationRootCoordinator.observe(\.sheetCoordinatorID)) { $0 != nil }
+        try await deferred.fulfill()
+        #expect(sessionVerificationScreenCoordinator != nil)
+        #expect(sessionVerificationScreenCoordinator !== verificationScreen)
+    }
+    
+    // SENS
+    @Test("A request that ran out during another verification isn't shown any more")
+    mutating func expiredRequestDuringVerification() async throws {
+        setupCoordinator()
+        rootFlowCoordinator.handleAppRoute(.roomList, animated: false)
+        sessionVerificationActions.send(.mockDevice)
+        #expect(sessionVerificationScreenCoordinator != nil)
+        
+        sessionVerificationActions.send(.mockDevice(expiry: .now))
+        navigationRootCoordinator.setSheetCoordinator(nil)
+        
+        let deferred = deferFailure(navigationRootCoordinator.observe(\.sheetCoordinatorID), timeout: .seconds(1)) { $0 != nil }
+        try await deferred.fulfill()
+    }
+    
     // MARK: - Helpers
     
     /// Builds the coordinator with the given accounts signed in, most recently selected first.
@@ -923,14 +959,25 @@ private extension ElementCallManagerAction {
 private extension SessionVerificationManagerAction {
     /// A verification request to Bob from his other device.
     static var mockDevice: Self {
+        mockDevice(expiry: .now + .seconds(600))
+    }
+    
+    static func mockDevice(expiry: ContinuousClock.Instant) -> Self {
         let bobClientProxy = ClientProxyMock(.init(userID: "@bob:matrix.org", deviceID: "bob-device-id"))
         bobClientProxy.sessionVerificationController = SessionVerificationControllerProxyMock.configureMock()
         let details = SessionVerificationRequestDetails(senderProfile: UserProfile(userID: "@bob:matrix.org"),
                                                         flowID: "flow-id",
                                                         deviceID: "device-id",
                                                         deviceDisplayName: nil,
-                                                        firstSeenDate: .now)
+                                                        firstSeenDate: .now,
+                                                        expiry: expiry)
         return .receivedRequest(.init(userSession: UserSessionMock(.init(clientProxy: bobClientProxy)),
                                       kind: .fromOwnDevice(details)))
+    }
+}
+
+private extension NavigationRootCoordinator {
+    var sheetCoordinatorID: ObjectIdentifier? {
+        sheetCoordinator.map { ObjectIdentifier($0) }
     }
 }

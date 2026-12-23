@@ -127,6 +127,9 @@ class RootFlowCoordinator: FlowCoordinatorProtocol {
     private var shareSheetFlowCoordinator: ShareSheetFlowCoordinator?
     private var remoteLogoutFlowCoordinator: RemoteLogoutFlowCoordinator?
     
+    /// SENS: a request that came while another verification was on screen.
+    private var waitingVerificationRequest: SessionVerificationRequest?
+    
     private var callScreenPictureInPictureController: AVPictureInPictureController?
     private var callScreenCancellable: AnyCancellable?
     
@@ -422,7 +425,7 @@ class RootFlowCoordinator: FlowCoordinatorProtocol {
                 }
                 presentSessionVerificationScreen(for: request, animated: userInfo.animated)
             case (_, .dismissedSessionVerification, _):
-                break
+                presentWaitingVerificationRequest() // SENS
                 
             case (_, .presentPermalink, _):
                 guard let userInfo = context.userInfo as? EventUserInfo, let appRoute = userInfo.permalinkAppRoute else {
@@ -501,7 +504,8 @@ class RootFlowCoordinator: FlowCoordinatorProtocol {
                 switch action {
                 case .receivedRequest(let request):
                     guard !stateMachine.state.isPresenting(.sessionVerification) else {
-                        MXLog.info("Ignoring the session verification, another verification is in progress.")
+                        MXLog.info("Another verification is in progress, showing this one afterwards.")
+                        waitingVerificationRequest = request // SENS: instead of ignoring it.
                         return
                     }
                     stateMachine.tryEvent(.presentSessionVerification(userID: request.userSession.clientProxy.userID),
@@ -540,6 +544,11 @@ class RootFlowCoordinator: FlowCoordinatorProtocol {
     
     private func handleRemovedAccount(userID: String, error: UserSessionManagerError?) {
         targetContext.update()
+        
+        // SENS: its session is gone, so the request can't be answered.
+        if waitingVerificationRequest?.userSession.clientProxy.userID == userID {
+            waitingVerificationRequest = nil
+        }
         
         // Will be handled elsewhere when the manager is fleshed out.
         if stateMachine.state.presented?.sessionVerificationUserID == userID {
@@ -921,6 +930,22 @@ class RootFlowCoordinator: FlowCoordinatorProtocol {
         
         navigationRootCoordinator.setSheetCoordinator(stackCoordinator, animated: animated) { [weak self] in
             self?.stateMachine.tryEvent(.dismissedSessionVerification)
+        }
+    }
+    
+    /// SENS: shows the request that came while another verification was on screen, unless it ran out in the meantime.
+    private func presentWaitingVerificationRequest() {
+        guard waitingVerificationRequest != nil else { return }
+        
+        Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(500)) // The other sheet is still closing.
+            
+            guard let self, let request = waitingVerificationRequest, !stateMachine.state.isPresenting(.sessionVerification) else { return }
+            waitingVerificationRequest = nil
+            
+            guard !request.hasExpired else { return }
+            stateMachine.tryEvent(.presentSessionVerification(userID: request.userSession.clientProxy.userID),
+                                  userInfo: EventUserInfo(animated: true, sessionVerificationRequest: request))
         }
     }
     
@@ -1334,6 +1359,13 @@ private extension SessionVerificationRequest {
         case .fromOwnDevice(let details): .deviceResponder(requestDetails: details)
         case .fromOtherUser(let details): .userResponder(requestDetails: details)
         case .toUser(let userID): .userInitiator(userID: userID)
+        }
+    }
+    
+    var hasExpired: Bool {
+        switch kind {
+        case .fromOwnDevice(let details), .fromOtherUser(let details): details.hasExpired
+        case .toUser: false
         }
     }
 }

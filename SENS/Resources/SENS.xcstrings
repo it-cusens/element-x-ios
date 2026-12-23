@@ -9,8 +9,8 @@
     },
     "cannot_confirm_message" : {
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Write to us first: most of the time we can fix it without you losing anything. If you start over, you lose your old encrypted messages." } },
-        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Scrie-ne întâi: de cele mai multe ori se rezolvă fără să pierzi nimic. Dacă o iei de la capăt, pierzi mesajele criptate vechi." } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Write to us first: we may be able to fix it without you losing anything. If you start over, you lose your old encrypted messages." } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Scrie-ne întâi: poate reușim să rezolvăm fără să pierzi nimic. Dacă o iei de la capăt, pierzi mesajele criptate vechi." } }
       }
     },
     "cannot_confirm_title" : {
@@ -27,26 +27,26 @@
     },
     "help_mail_subject" : {
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "I'm locked out of my conversations" } },
-        "ro" : { "stringUnit" : { "state" : "translated", "value" : "M-am blocat la conversații" } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "I can't confirm my new phone" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Nu pot confirma telefonul nou" } }
       }
     },
     "server_unreachable_message" : {
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Check that you have internet, over Wi-Fi or mobile data, and try again. If your internet works, we may be working on the server: come back in a few minutes." } },
-        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Verifică dacă ai internet, prin Wi-Fi sau date mobile, și încearcă din nou. Dacă internetul merge, probabil lucrăm la server: revino peste câteva minute." } }
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Verifică dacă ai internet, pe Wi-Fi sau pe date mobile, și încearcă din nou. Dacă internetul îți merge, e posibil să lucrăm la server. Revino peste câteva minute." } }
       }
     },
     "server_unreachable_title" : {
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "We can't reach SENS" } },
-        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Nu ne putem conecta la SENS" } }
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Nu te putem conecta la SENS" } }
       }
     },
     "start_over" : {
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Start over" } },
-        "ro" : { "stringUnit" : { "state" : "translated", "value" : "O iau de la capăt" } }
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Ia-o de la capăt" } }
       }
     },
     "try_again" : {

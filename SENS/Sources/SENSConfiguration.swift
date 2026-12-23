@@ -19,6 +19,8 @@ enum SENSConfiguration {
     static let privacyURL: URL = "https://cusens.eu/politica-confidentialitate"
     static let logoURL: URL = "https://cms.cusens.eu/uploads/logo_green_1280_a0452827f0.png"
     static let guideURL: URL = "https://docs.cusens.eu/s/3607fa6e-37ae-4989-a7a3-ef9eacfad522/doc/2-intra-pe-element-4aGmdDfYVj"
+    static let lockedOutGuideURL: URL = "https://docs.cusens.eu/s/3607fa6e-37ae-4989-a7a3-ef9eacfad522/doc/daca-te-blochezi-eTdPn9DQRo"
+    static let helpAddress = "it@cusens.eu"
     
     /// Our own scheme, because an `https` address would need Apple's paid programme for every test build.
     /// The login server accepts it as long as it starts with our domain backwards.

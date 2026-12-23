@@ -265,7 +265,8 @@ class RoomScreenViewModel: RoomScreenViewModelType, RoomScreenViewModelProtocol 
         if let member = identityVerificationViolations.values.first {
             state.footerDetails = .verificationViolation(member: member,
                                                          learnMoreURL: userSettings.app.identityPinningViolationDetailsURL)
-        } else if let member = identityPinningViolations.values.first {
+        // SENS: only in private chats. In larger rooms nobody can act on it, and it taught members to ignore warnings.
+        } else if roomProxy.infoPublisher.value.isDM, let member = identityPinningViolations.values.first {
             state.footerDetails = .pinViolation(member: member,
                                                 learnMoreURL: userSettings.app.identityPinningViolationDetailsURL)
         } else {

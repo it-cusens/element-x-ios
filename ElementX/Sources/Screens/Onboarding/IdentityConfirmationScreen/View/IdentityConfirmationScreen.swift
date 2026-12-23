@@ -11,6 +11,7 @@ import SwiftUI
 
 struct IdentityConfirmationScreen: View {
     @Bindable var context: IdentityConfirmationScreenViewModel.Context
+    @State private var isOfferingHelp = false // SENS: help comes before the reset.
     
     var shouldShowSkipButton: Bool {
         #if DEBUG
@@ -79,9 +80,15 @@ struct IdentityConfirmationScreen: View {
                 .disabled(!availableActions.contains(.recovery))
                 
                 Button(L10n.screenIdentityConfirmationCannotConfirm) {
-                    context.send(viewAction: .reset)
+                    // SENS: without another way in there is nothing to help with, so the reset stays one tap away.
+                    if availableActions.isEmpty {
+                        context.send(viewAction: .reset)
+                    } else {
+                        isOfferingHelp = true
+                    }
                 }
                 .buttonStyle(.compound(availableActions.isEmpty ? .primary : .secondary))
+                .offersHelpBeforeReset(isPresented: $isOfferingHelp) { context.send(viewAction: .reset) }
             } else {
                 Button { /* Placeholder button, there is no action */ } label: {
                     Label {

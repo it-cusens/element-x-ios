@@ -20,6 +20,7 @@ from an Element release and takes in the next one about once a month. Plan and t
 | `maria.pop` instead of `@maria.pop:cusens.eu` in the conversation list, and wherever a sender has no name or shares it with someone. People on other servers keep the full address | `SENS/Sources/Names`, `RoomSummary.swift`, `TimelineItemSender.swift`, `RoomStateEventStringBuilder.swift` |
 | Names instead of Matrix addresses on all other screens. `maria.pop` shows beside a name only where it's needed to tell people apart, or where a person is the subject. The profile copies the full address without showing it | `SENS/Sources/Names`, `ShortAddress` and `SameNames` in Element's files |
 | A request to confirm a device that arrives while the app is paused still shows | `SENS/Sources/DeviceRequests`, `ClientProxy.swift` |
+| A request to confirm a device that arrives while the app is paused still shows for as long as it's valid (10 minutes) | `SENS/Sources/DeviceRequests`, `ClientProxy.swift`, `SessionVerificationControllerProxy.swift` and its protocol |
 | Logo and green background on the start and confirm screens | `app-logo.imageset`, `launch-background.imageset`, `background-bottom.imageset` |
 | No analytics, crash reports or maps from Element's services | `Components/Secrets/Secrets.swift` |
 

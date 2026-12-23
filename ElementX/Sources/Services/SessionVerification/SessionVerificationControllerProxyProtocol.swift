@@ -36,6 +36,12 @@ struct SessionVerificationRequestDetails: Equatable {
     let deviceID: String
     let deviceDisplayName: String?
     let firstSeenDate: Date
+    /// SENS: when the request runs out. Counted from its arrival, and also while the phone sleeps.
+    var expiry = ContinuousClock.now + .seconds(600)
+    
+    var hasExpired: Bool {
+        expiry <= .now
+    }
 }
 
 struct SessionVerificationEmoji: Hashable {

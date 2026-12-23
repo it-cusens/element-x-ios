@@ -74,11 +74,11 @@ extension SpaceAddRoomsScreenRoom {
 private extension RoomInfoProxyProtocol {
     var roomListDescription: String {
         if isDirect {
-            return canonicalAlias ?? ""
+            return canonicalAlias.map(ShortAddress.of) ?? "" // SENS: no Matrix address
         }
         
         if let alias = canonicalAlias {
-            return alias
+            return ShortAddress.of(alias) // SENS: no Matrix address
         }
         
         guard !heroes.isEmpty else {

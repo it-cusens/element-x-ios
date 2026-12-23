@@ -35,9 +35,10 @@ struct SelectedItemsCarousel: View {
          mediaProvider: MediaProviderProtocol?,
          isRemovable: (UserProfile) -> Bool,
          removeAction: @escaping (UserProfile) -> Void) {
+        let sameNames = SameNames(users) // SENS: tells people with the same name apart
         let items = users.map { user in
             Item(id: user.id,
-                 title: user.displayName ?? user.id,
+                 title: sameNames.title(for: user),
                  avatar: .user(url: user.avatarURL, name: user.displayName, contentID: user.id),
                  removeAction: isRemovable(user) ? { removeAction(user) } : nil)
         }
@@ -48,9 +49,10 @@ struct SelectedItemsCarousel: View {
          mediaProvider: MediaProviderProtocol?,
          isRemovable: (RoomMemberDetails) -> Bool,
          removeAction: @escaping (RoomMemberDetails) -> Void) {
+        let sameNames = SameNames(members) // SENS: tells people with the same name apart
         let items = members.map { member in
             Item(id: member.id,
-                 title: member.name ?? member.id,
+                 title: sameNames.title(for: member),
                  avatar: .user(url: member.avatarURL, name: member.name, contentID: member.id),
                  removeAction: isRemovable(member) ? { removeAction(member) } : nil)
         }

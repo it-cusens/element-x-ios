@@ -819,9 +819,9 @@ class JoinedRoomProxy: JoinedRoomProxyProtocol {
             
             let typingMembers = typingUserIDs.compactMap { userID in
                 if let member = self.membersPublisher.value.first(where: { $0.userID == userID }) {
-                    return member.displayName ?? member.userID
+                    return member.displayName ?? ShortAddress.of(userID) // SENS: no Matrix address
                 } else {
-                    return userID
+                    return ShortAddress.of(userID)
                 }
             }
             

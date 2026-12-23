@@ -41,6 +41,8 @@ struct RoomMembersListScreenViewState: BindableState {
     private var joinedMembers: [RoomMemberListScreenEntry]
     private var invitedMembers: [RoomMemberListScreenEntry]
     private var bannedMembers: [RoomMemberListScreenEntry]
+    /// SENS: tells people with the same name apart.
+    let sameNames: SameNames
     
     let joinedMembersCount: Int
     var bannedMembersCount: Int {
@@ -62,6 +64,7 @@ struct RoomMembersListScreenViewState: BindableState {
         self.joinedMembers = joinedMembers
         self.invitedMembers = invitedMembers
         self.bannedMembers = bannedMembers
+        sameNames = SameNames((joinedMembers + invitedMembers).map(\.member))
         self.bindings = bindings
     }
     

@@ -1076,10 +1076,10 @@ class TimelineViewModel: TimelineViewModelType, TimelineViewModelProtocol {
                 .map { viewState -> PillViewState in
                     if let profile = viewState.members[id] {
                         .mention(isOwnMention: isOwnMention,
-                                 displayText: PillUtilities.userPillDisplayText(username: profile.displayName, userID: id),
+                                 displayText: PillUtilities.userPillDisplayText(username: profile.displayName, userID: ShortAddress.mention(id)), // SENS: no Matrix address
                                  statusEmoji: profile.status.displayed?.emoji)
                     } else {
-                        .mention(isOwnMention: isOwnMention, displayText: id, statusEmoji: nil)
+                        .mention(isOwnMention: isOwnMention, displayText: ShortAddress.mention(id), statusEmoji: nil) // SENS: no Matrix address
                     }
                 }
                 .removeDuplicates()
@@ -1093,7 +1093,7 @@ class TimelineViewModel: TimelineViewModelType, TimelineViewModelProtocol {
             switch room {
             case .roomAlias(let alias):
                 let roomSummary = userSession.clientProxy.roomSummaryForAlias(alias)
-                pillViewState = .reference(displayText: PillUtilities.eventPillDisplayText(roomName: roomSummary?.name, rawRoomText: alias))
+                pillViewState = .reference(displayText: PillUtilities.eventPillDisplayText(roomName: roomSummary?.name, rawRoomText: ShortAddress.of(alias))) // SENS: no Matrix address
             case .roomID(let id):
                 let roomSummary = userSession.clientProxy.roomSummaryForIdentifier(id)
                 pillViewState = .reference(displayText: PillUtilities.eventPillDisplayText(roomName: roomSummary?.name, rawRoomText: id))
@@ -1101,7 +1101,7 @@ class TimelineViewModel: TimelineViewModelType, TimelineViewModelProtocol {
             pillContext.viewState = pillViewState
         case .roomAlias(let alias):
             let roomSummary = userSession.clientProxy.roomSummaryForAlias(alias)
-            pillContext.viewState = .reference(displayText: PillUtilities.roomPillDisplayText(roomName: roomSummary?.name, rawRoomText: alias))
+            pillContext.viewState = .reference(displayText: PillUtilities.roomPillDisplayText(roomName: roomSummary?.name, rawRoomText: ShortAddress.of(alias))) // SENS: no Matrix address
         case .roomID(let id):
             let roomSummary = userSession.clientProxy.roomSummaryForIdentifier(id)
             pillContext.viewState = .reference(displayText: PillUtilities.roomPillDisplayText(roomName: roomSummary?.name, rawRoomText: id))

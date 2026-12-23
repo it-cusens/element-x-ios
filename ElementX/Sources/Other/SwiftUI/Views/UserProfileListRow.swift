@@ -13,6 +13,8 @@ import SwiftUI
 struct UserProfileListRow: View {
     let user: UserProfile
     let membership: MembershipState?
+    /// SENS: shown under the name instead of the Matrix address, only where the name isn't enough.
+    var details: String?
     let mediaProvider: MediaProviderProtocol?
     
     let kind: ListRow<LoadableAvatarImage, EmptyView, EmptyView, Bool>.Kind<EmptyView, Bool>
@@ -24,17 +26,13 @@ struct UserProfileListRow: View {
     private var subtitle: String? {
         guard !isUnknownProfile else { return L10n.commonInviteUnknownProfile }
         
-        if let membershipText = membership?.localizedDescription {
-            return membershipText
-        } else if user.displayName != nil {
-            return user.id
-        } else {
-            return nil
-        }
+        // SENS: no Matrix address
+        let lines = [details, membership?.localizedDescription].compactMap(\.self)
+        return lines.isEmpty ? nil : lines.joined(separator: " · ")
     }
     
     var body: some View {
-        ListRow(label: .avatar(title: user.displayName ?? user.id,
+        ListRow(label: .avatar(title: user.displayName ?? ShortAddress.of(user.id), // SENS: no Matrix address
                                description: subtitle,
                                icon: avatar,
                                role: isUnknownProfile ? .error : nil),

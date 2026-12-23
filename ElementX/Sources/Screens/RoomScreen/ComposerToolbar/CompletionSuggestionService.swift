@@ -150,7 +150,7 @@ final class CompletionSuggestionService: CompletionSuggestionServiceProtocol {
         guard !searchText.isEmpty else {
             return true
         }
-        let containedInUserID = userID.localizedStandardContains(searchText)
+        let containedInUserID = ShortAddress.matches(userID, searchQuery: searchText) // SENS: "eu" doesn't find everyone
         
         let containedInDisplayName: Bool
         if let displayName {

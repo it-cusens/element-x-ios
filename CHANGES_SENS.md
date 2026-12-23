@@ -16,6 +16,7 @@ from an Element release and takes in the next one about once a month. Plan and t
 | The banner about a member's changed identity shows only in private chats, and always for people one has verified | `RoomScreenViewModel.swift` |
 | The conversation list shows the space under each room's name, because every branch has rooms with the same name. In several spaces, the smallest one counts | `SENS/Sources/RoomSpaces`, `HomeScreenModels.swift`, `HomeScreenViewModel.swift`, the three cells in `HomeScreen/View` |
 | `maria.pop` instead of `@maria.pop:cusens.eu` in the conversation list, and wherever a sender has no name or shares it with someone. People on other servers keep the full address | `SENS/Sources/Names`, `RoomSummary.swift`, `TimelineItemSender.swift`, `RoomStateEventStringBuilder.swift` |
+| Names instead of Matrix addresses on all other screens. `maria.pop` shows beside a name only where it's needed to tell people apart, or where a person is the subject. The profile copies the full address without showing it | `SENS/Sources/Names`, `ShortAddress` and `SameNames` in Element's files |
 | Logo and green background on the start and confirm screens | `app-logo.imageset`, `launch-background.imageset`, `background-bottom.imageset` |
 | No analytics, crash reports or maps from Element's services | `Components/Secrets/Secrets.swift` |
 

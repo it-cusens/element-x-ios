@@ -79,10 +79,13 @@ struct InviteUsersScreen: View {
     @ViewBuilder
     private var usersSection: some View {
         if !context.viewState.usersSection.users.isEmpty {
+            // SENS: tells people with the same name apart, also from those already picked
+            let sameNames = SameNames(context.viewState.usersSection.users + context.viewState.selectedUsers)
             Section {
                 ForEach(context.viewState.usersSection.users, id: \.id) { user in
                     UserProfileListRow(user: user,
                                        membership: context.viewState.membershipState(user),
+                                       details: sameNames.details(for: user),
                                        mediaProvider: context.mediaProvider,
                                        kind: .multiSelection(isSelected: context.viewState.isUserSelected(user)) {
                                            context.send(viewAction: .toggleUser(user))

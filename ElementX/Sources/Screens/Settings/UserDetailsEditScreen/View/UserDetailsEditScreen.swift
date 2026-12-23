@@ -18,7 +18,7 @@ struct UserDetailsEditScreen: View {
             Section {
                 avatar
             } footer: {
-                Text(context.viewState.currentUserProfile.id)
+                Text(ShortAddress.of(context.viewState.currentUserProfile.id)) // SENS: no Matrix address
                     .frame(maxWidth: .infinity)
                     .font(.compound.bodyLG)
                     .foregroundColor(.compound.textPrimary)

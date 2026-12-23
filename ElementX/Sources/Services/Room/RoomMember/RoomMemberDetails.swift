@@ -25,7 +25,7 @@ nonisolated struct RoomMemberDetails: Identifiable, Hashable {
     
     func matches(searchQuery: String) -> Bool {
         guard !searchQuery.isEmpty else { return true }
-        return id.localizedStandardContains(searchQuery) || name?.localizedStandardContains(searchQuery) == true
+        return ShortAddress.matches(id, searchQuery: searchQuery) || name?.localizedStandardContains(searchQuery) == true
     }
 }
 

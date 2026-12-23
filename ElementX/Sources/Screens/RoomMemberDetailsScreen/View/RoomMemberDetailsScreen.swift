@@ -20,6 +20,8 @@ struct RoomMemberDetailsScreen: View {
                 verificationSection
             }
             
+            CopyAddressSection(userID: context.viewState.userID) // SENS: the address isn't shown, but can be copied
+            
             if context.viewState.memberDetails != nil, !context.viewState.isOwnMemberDetails {
                 blockUserSection
             }
@@ -69,11 +71,11 @@ struct RoomMemberDetailsScreen: View {
     private var withdrawVerificationSection: some View {
         VStack(spacing: 16) {
             if let memberDetails = context.viewState.memberDetails {
-                Text(L10n.cryptoIdentityChangeProfilePinViolation(memberDetails.name ?? memberDetails.id))
+                Text(L10n.cryptoIdentityChangeProfilePinViolation(memberDetails.name ?? ShortAddress.of(memberDetails.id))) // SENS: no Matrix address
                     .foregroundStyle(.compound.textCriticalPrimary)
                     .font(.compound.bodyMDSemibold)
             } else {
-                Text(L10n.cryptoIdentityChangeProfilePinViolation(context.viewState.userID))
+                Text(L10n.cryptoIdentityChangeProfilePinViolation(ShortAddress.of(context.viewState.userID))) // SENS: no Matrix address
                     .foregroundStyle(.compound.textCriticalPrimary)
                     .font(.compound.bodyMDSemibold)
             }

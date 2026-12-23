@@ -56,13 +56,13 @@ struct TimelineMediaPreviewDetailsView: View {
                         .accessibilityHidden(true)
                     
                     VStack(alignment: .leading, spacing: 2) {
-                        if let displayName = item.sender.displayName {
+                        if let displayName = item.sender.displayName, displayName != ShortAddress.of(item.sender.id) { // SENS: not twice
                             Text(displayName)
                                 .font(.compound.bodyLGSemibold)
                                 .foregroundStyle(.compound.decorativeColor(for: item.sender.id).text)
                         }
                         
-                        Text(item.sender.id)
+                        Text(ShortAddress.of(item.sender.id)) // SENS: no Matrix address
                             .font(.compound.bodyMD)
                             .foregroundStyle(.compound.textSecondary)
                     }

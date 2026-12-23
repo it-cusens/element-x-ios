@@ -15,6 +15,7 @@ struct UserProfileScreen: View {
     var body: some View {
         Form {
             headerSection
+            CopyAddressSection(userID: context.viewState.userID) // SENS: the address isn't shown, but can be copied
         }
         .compoundList()
         .navigationTitle(L10n.screenRoomMemberDetailsTitle)

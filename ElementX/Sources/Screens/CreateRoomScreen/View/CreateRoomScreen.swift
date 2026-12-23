@@ -209,7 +209,7 @@ struct CreateRoomScreen: View {
         Section {
             if let selectedSpace = context.selectedSpace {
                 ListRow(label: .avatar(title: selectedSpace.name,
-                                       description: selectedSpace.canonicalAlias,
+                                       description: selectedSpace.canonicalAlias.map(ShortAddress.of), // SENS: no Matrix address
                                        icon: RoomAvatarImage(avatar: selectedSpace.avatar,
                                                              avatarSize: .room(on: .createRoomSelectSpace),
                                                              mediaProvider: context.mediaProvider)),

@@ -93,8 +93,8 @@ struct RoomMembersListScreenMemberCell: View {
     // Computed properties to hide the user's profile when banned.
     
     var title: String {
-        guard !listEntry.member.isBanned else { return listEntry.member.id }
-        return listEntry.member.name ?? listEntry.member.id
+        guard !listEntry.member.isBanned else { return ShortAddress.of(listEntry.member.id) } // SENS: no Matrix address
+        return listEntry.member.name ?? ShortAddress.of(listEntry.member.id)
     }
     
     var statusEmoji: Character? {
@@ -102,7 +102,7 @@ struct RoomMembersListScreenMemberCell: View {
     }
     
     var subtitle: String? {
-        listEntry.member.isBanned ? nil : listEntry.member.id
+        listEntry.member.isBanned ? nil : context.viewState.sameNames.details(for: listEntry.member) // SENS: only where the name isn't enough
     }
     
     var avatarName: String? {

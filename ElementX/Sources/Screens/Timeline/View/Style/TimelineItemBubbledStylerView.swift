@@ -155,7 +155,7 @@ struct TimelineItemBubbledStylerView<Content: View>: View {
                     }
                     
                     if timelineItem.sender.displayName != nil, timelineItem.sender.isDisplayNameAmbiguous {
-                        Text(timelineItem.sender.id)
+                        Text(ShortAddress.of(timelineItem.sender.id)) // SENS: no Matrix address
                             .font(.compound.bodyXS)
                             .foregroundStyle(.compound.textSecondary)
                     }

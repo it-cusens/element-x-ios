@@ -30,9 +30,9 @@ nonisolated struct TimelineItemKeyForwarder: Identifiable, Hashable {
     
     var message: String {
         if let displayName {
-            L10n.cryptoEventKeyForwardedKnownProfileDialogContent(displayName, id)
+            L10n.cryptoEventKeyForwardedKnownProfileDialogContent(displayName, ShortAddress.of(id)) // SENS: no Matrix address
         } else {
-            L10n.cryptoEventKeyForwardedUnknownProfileDialogContent(id)
+            L10n.cryptoEventKeyForwardedUnknownProfileDialogContent(ShortAddress.of(id)) // SENS: no Matrix address
         }
     }
 }

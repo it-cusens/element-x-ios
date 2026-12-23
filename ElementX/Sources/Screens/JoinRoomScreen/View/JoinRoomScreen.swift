@@ -329,7 +329,7 @@ private struct InviterView: View {
                         .multilineTextAlignment(.center)
                 }
                 
-                Text(inviter.id)
+                Text(ShortAddress.of(inviter.id)) // SENS: no Matrix address
                     .font(.compound.bodySM)
                     .foregroundStyle(.compound.textSecondary)
                     .multilineTextAlignment(.center)

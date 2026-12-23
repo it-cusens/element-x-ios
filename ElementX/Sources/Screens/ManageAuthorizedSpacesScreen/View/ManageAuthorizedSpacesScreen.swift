@@ -50,7 +50,7 @@ struct ManageAuthorizedSpacesScreen: View {
         Section {
             ForEach(context.viewState.authorizedSpacesSelection.joinedSpaces, id: \.id) { space in
                 ListRow(label: .avatar(title: space.name,
-                                       description: space.canonicalAlias,
+                                       description: space.canonicalAlias.map(ShortAddress.of), // SENS: no Matrix address
                                        icon: avatar(space: space)),
                         kind: .multiSelection(isSelected: context.viewState.selectedIDs.contains(space.id)) {
                             context.send(viewAction: .toggle(spaceID: space.id))

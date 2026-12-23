@@ -17,7 +17,7 @@ struct CopyTextButton: View {
             UIPasteboard.general.string = content
         } label: {
             Label {
-                Text(content)
+                Text(ShortAddress.of(content)) // SENS: copies the whole address, but doesn't show it
                     .lineLimit(1)
             } icon: {
                 CompoundIcon(\.copy, size: .small, relativeTo: .compound.bodyLG)

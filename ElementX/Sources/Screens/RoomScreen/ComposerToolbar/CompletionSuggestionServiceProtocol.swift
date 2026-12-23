@@ -62,7 +62,7 @@ struct SuggestionItem: Identifiable, Equatable {
         case .allUsers:
             PillUtilities.everyone
         case .user(let user):
-            user.displayName ?? user.id
+            user.displayName ?? ShortAddress.of(user.id) // SENS: no Matrix address
         case .room(let room):
             room.name
         }
@@ -82,9 +82,9 @@ struct SuggestionItem: Identifiable, Equatable {
         case .allUsers:
             PillUtilities.atRoom
         case .user(let user):
-            user.displayName == nil ? nil : user.id
+            user.displayName == nil ? nil : ShortAddress.of(user.id) // SENS: no Matrix address
         case .room(let room):
-            room.canonicalAlias
+            ShortAddress.of(room.canonicalAlias) // SENS: no Matrix address
         }
     }
 }

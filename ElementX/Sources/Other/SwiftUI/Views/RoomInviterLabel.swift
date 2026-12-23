@@ -23,12 +23,12 @@ struct RoomInviterDetails: Equatable {
         let nameOrLocalPart = if let displayName = member.displayName {
             displayName
         } else {
-            String(member.userID.dropFirst().prefix { $0 != ":" })
+            ShortAddress.of(member.userID) // SENS: the same short address everywhere
         }
         
         // Pre-compute the attributed string.
         let placeholder = "{displayname}"
-        var string = AttributedString(L10n.screenInvitesInvitedYou(placeholder, id))
+        var string = AttributedString(L10n.screenInvitesInvitedYou(placeholder, ShortAddress.of(id))) // SENS: no Matrix address
         var displayNameString = AttributedString(nameOrLocalPart)
         displayNameString.bold()
         displayNameString.foregroundColor = .compound.textPrimary

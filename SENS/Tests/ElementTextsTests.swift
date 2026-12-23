@@ -45,4 +45,31 @@ final class ElementTextsTests {
         #expect(L10n.tr("Localizable", "screen_room_multiple_knock_requests_title", "Ana", count) == "Ana și încă \(people) vor să intre în cameră")
         #expect(L10n.tr("Localizable", "screen_room_timeline_reaction_including_you_a11y", count, "👍") == "Tu și încă \(people) ați reacționat cu 👍")
     }
+    
+    @Test("A message from before joining is explained and doesn't look like a failure",
+          arguments: [("en", "Sent before you joined, so you can't see it"), ("ro", "Mesaj trimis înainte să intri tu, nu îl poți vedea")])
+    func messageFromBeforeJoining(language: String, explanation: String) {
+        Bundle.overrideLocalizations = [language]
+        
+        #expect(L10n.commonUnableToDecryptNoAccess == explanation)
+        #expect(message(cause: .sentBeforeWeJoined).icon == \.history)
+        
+        for cause in [EncryptedRoomTimelineItem.UTDCause.verificationViolation, .insecureDevice, .historicalMessageAndBackupDisabled,
+                      .historicalMessageAndDeviceIsUnverified, .witheldBySender, .withheldForUnverifiedOrInsecureDevice] {
+            #expect(message(cause: cause).icon == \.block)
+        }
+    }
+    
+    // MARK: - Helpers
+    
+    private func message(cause: EncryptedRoomTimelineItem.UTDCause) -> EncryptedRoomTimelineView {
+        EncryptedRoomTimelineView(timelineItem: .init(id: .randomEvent,
+                                                      body: "",
+                                                      encryptionType: .megolmV1AesSha2(sessionID: "", cause: cause),
+                                                      timestamp: .mock,
+                                                      isOutgoing: false,
+                                                      isEditable: false,
+                                                      canBeRepliedTo: false,
+                                                      sender: .init(id: "")))
+    }
 }

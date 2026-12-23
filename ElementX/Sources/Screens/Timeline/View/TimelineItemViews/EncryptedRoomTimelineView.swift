@@ -18,8 +18,10 @@ struct EncryptedRoomTimelineView: View {
             switch cause {
             case .unknown:
                 return \.time
-            case .sentBeforeWeJoined,
-                 .historicalMessageAndBackupDisabled,
+            // SENS: nothing is wrong with a message from before one joined, so it doesn't look like an error.
+            case .sentBeforeWeJoined:
+                return \.history
+            case .historicalMessageAndBackupDisabled,
                  .historicalMessageAndDeviceIsUnverified,
                  .verificationViolation,
                  .insecureDevice,

@@ -127,6 +127,20 @@ struct QuietHoursTests {
         #expect(!isHeardAtNight(EmptyNotificationItemProxy(roomID: "!room:example.com", receiverID: "@me:example.com")))
     }
     
+    @Test("What may come through is still known once the sender and the text are filled in", arguments: [true, false])
+    func filledInNotification(isMention: Bool) async {
+        let item = makeItem(rawContent: #"{ "m.mentions": { "user_ids": ["@me:example.com"] } }"#, hasMention: isMention)
+        var content = UNMutableNotificationContent()
+        content.setComesThroughQuietHours(quietHours.letsThrough(item))
+        
+        await makeContentBuilder().process(notificationContent: &content, notificationItem: item, mediaProvider: MediaProviderMock(.init()))
+        
+        #expect(content.body == "Hello")
+        #expect(content.sound != nil)
+        #expect(content.comesThroughQuietHours == isMention)
+        #expect((quietHours.applied(to: content, at: night).sound != nil) == isMention)
+    }
+    
     @Test("Calls and mentions are quiet at night too if the member wants that, but not by day")
     func withoutExceptions() {
         let quietHours = QuietHours(isOn: true, letsCallsAndMentionsThrough: false)
@@ -181,6 +195,13 @@ struct QuietHoursTests {
         return content
     }
     
+    private func makeContentBuilder() -> NotificationContentBuilder {
+        let attributedStringBuilder = AttributedStringBuilder(mentionBuilder: PlainMentionBuilder(), permalinkBuilder: .mock, rendersEmoticonsAsImages: false)
+        return NotificationContentBuilder(messageEventStringBuilder: .init(attributedStringBuilder: attributedStringBuilder, style: .plain),
+                                          userSession: NSEUserSessionMock(.init()),
+                                          isRoomJoinedByOtherAccounts: false)
+    }
+    
     /// What the notification extension does with an item, at 23:00.
     private func isHeardAtNight(_ item: NotificationItemProxyProtocol) -> Bool {
         let content = makeContent()
@@ -194,6 +215,9 @@ struct QuietHoursTests {
                           rawContent: String = "{}",
                           hasMention: Bool = true) -> NotificationItemProxy {
         let event = TimelineEventSDKMock()
+        event.eventIdReturnValue = "$event"
+        event.senderIdReturnValue = "@ana:example.com"
+        event.timestampReturnValue = 0
         event.contentReturnValue = .messageLike(content: content)
         let item = NotificationItem(event: .timeline(event: event),
                                     rawEvent: #"{ "type": "m.room.message", "content": \#(rawContent) }"#,

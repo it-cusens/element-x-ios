@@ -18,7 +18,7 @@ Our code lives in `SENS/`. In Element's files, look for `SENS:`.
 `xcodegen`, then open `ElementX.xcodeproj`. Don't commit the project it generates: Element's version stays in the
 repository, so that taking in a release doesn't conflict.
 
-On one's own iPhone with a free Apple ID (7 days per build, no notifications):
+On one's own iPhone with a free Apple ID (7 days per build, no notifications, no sharing from other apps):
 
 ```bash
 SENS_FREE_APPLE_ID=YES xcodegen

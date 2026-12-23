@@ -1,22 +1,21 @@
 # For test builds on one's own iPhone with a free Apple ID. Apple gives those no notifications and no
 # web links into the app, and a build runs for 7 days. The identifier is a temporary one, because the
 # final one must stay free for SENS's own Apple account.
+#
+# Xcode doesn't attach an app group for a free Apple ID on the command line, so these builds have none.
+# The app then keeps its data in its own folder (see `appGroupContainerDirectory`), and sharing into it
+# from other apps doesn't work. Without "group." the name below is an ordinary settings file.
 settings:
-  APP_GROUP_IDENTIFIER: group.eu.cusens.chat.local
+  APP_GROUP_IDENTIFIER: eu.cusens.chat.local.settings
   BASE_BUNDLE_IDENTIFIER: eu.cusens.chat.local
 
 targets:
   ElementX:
-    entitlements:
+    entitlements: &entitlements
       properties:REPLACE:
-        com.apple.security.application-groups:
-        - $(APP_GROUP_IDENTIFIER)
         keychain-access-groups:
         - $(KEYCHAIN_ACCESS_GROUP_IDENTIFIER)
   NSE:
-    entitlements:
-      properties:REPLACE:
-        com.apple.security.application-groups:
-        - $(APP_GROUP_IDENTIFIER)
-        keychain-access-groups:
-        - $(KEYCHAIN_ACCESS_GROUP_IDENTIFIER)
+    entitlements: *entitlements
+  ShareExtension:
+    entitlements: *entitlements

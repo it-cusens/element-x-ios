@@ -24,6 +24,7 @@ from an Element release and takes in the next one about once a month. Plan and t
 | Members add a computer or a second phone by scanning a code (Element has it switched off). The steps name our button on Element's sign-in page, and closing the web page early no longer looks like a failure | `AddComputer.xcstrings`, `AppSettings.swift`, `QRCodeLoginScreenModels.swift`, `QRCodeLoginScreenViewModel.swift` |
 | Logo and green background on the start and confirm screens | `app-logo.imageset`, `launch-background.imageset`, `background-bottom.imageset` |
 | Compiles with Xcode 26.6 as well, for GitHub's ordinary Macs | `Backports.swift` |
+| A debug build started with `SENS_TEST_SERVER_PORT` signs in at a test server on the same computer, never at another address | `SENSConfiguration.swift` |
 | No analytics, crash reports or maps from Element's services | `Components/Secrets/Secrets.swift` |
 
 Our code lives in `SENS/`. In Element's files, look for `SENS:`.

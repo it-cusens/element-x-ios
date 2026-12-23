@@ -10,9 +10,10 @@ import Foundation
 /// The addresses of SENS's services.
 enum SENSConfiguration {
     nonisolated static let serverName = "cusens.eu"
-    static let accountProvider = AccountProvider.managed(serverName: serverName, baseURL: "https://matrix.cusens.eu")
+    static let accountProvider = testServer.map { AccountProvider.managed(serverName: "sens.test", baseURL: $0, canUseServerName: false) }
+        ?? .managed(serverName: serverName, baseURL: "https://matrix.cusens.eu")
     static let elementWebHost = "element.cusens.eu"
-    static let keyServiceURL: URL = "https://element.cusens.eu/sens-key"
+    static let keyServiceURL: URL = testServer?.appending(path: "sens-key") ?? "https://element.cusens.eu/sens-key"
     /// Not running yet. Notifications start to work once it is.
     static let pushGatewayURL: URL = "https://push.cusens.eu"
     
@@ -32,5 +33,17 @@ enum SENSConfiguration {
     static var signInRedirectURL: URL {
         // swiftlint:disable:next force_unwrapping
         URL(string: "\(InfoPlistReader.main.bundleIdentifier):/")!
+    }
+    
+    /// The private copy of our server that `SENS/Tests/WholeApp` signs in to instead.
+    private static let testServer = testServer(in: ProcessInfo.processInfo.environment)
+    
+    static func testServer(in environment: [String: String]) -> URL? {
+        #if DEBUG
+        // A port and no address: the builds on our own iPhones are debug builds too, and must never sign in anywhere else.
+        environment["SENS_TEST_SERVER_PORT"].flatMap(UInt16.init).flatMap { URL(string: "https://localhost:\($0)") }
+        #else
+        nil
+        #endif
     }
 }

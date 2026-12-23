@@ -144,7 +144,7 @@ final class RecoveryKeeperTests {
     }
     
     @Test("When storing fails, no key that nobody knows is left as the main one", arguments: ["OWN", nil])
-    func storingFails(ownKeyID: String?) async throws {
+    func storingFails(ownKeyID: String?) async {
         if let ownKeyID { server.addKey(ownKeyID, asMain: true) }
         server.failures = ["PUT /sens-key"]
         
@@ -232,7 +232,7 @@ final class RecoveryKeeperTests {
 
 // MARK: - The stand-in
 
-private nonisolated final class StandInServer: @unchecked Sendable {
+private final nonisolated class StandInServer: @unchecked Sendable {
     var accountData: [String: [String: Any]] = [:]
     var storedKey: (id: String, key: String)?
     var isMain = false
@@ -310,7 +310,7 @@ private nonisolated final class StandInServer: @unchecked Sendable {
     }
 }
 
-private nonisolated final class StandInProtocol: URLProtocol {
+private final nonisolated class StandInProtocol: URLProtocol {
     nonisolated(unsafe) static var server: StandInServer?
     
     override class func canInit(with request: URLRequest) -> Bool { true }

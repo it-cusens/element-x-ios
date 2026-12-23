@@ -406,7 +406,7 @@ final nonisolated class AppSettings: @unchecked Sendable {
     @UserPreference(defaultValue: AppBuildType.current != .release)
     var jumpToReadMarkerEnabled: Bool
     
-    @UserPreference(defaultValue: false)
+    @UserPreference(defaultValue: true) // SENS: members can add a computer by scanning a code.
     var linkNewDeviceEnabled: Bool
     
     @UserPreference(key: "clientPausingAndResumingEnabledV2", defaultValue: false, volatile: true)

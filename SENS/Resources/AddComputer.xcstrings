@@ -1,0 +1,12 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "sign_in_with_phone_button" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "“Sign in with your phone”" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "„Intră cu telefonul”" } }
+      }
+    }
+  },
+  "version" : "1.0"
+}

@@ -250,7 +250,7 @@ struct QRCodeLoginScreenInstructions {
     private static let linkDesktopItem2 = {
         let boldPlaceholder = "{bold}"
         var finalString = AttributedString(L10n.screenLinkNewDeviceMobileStep2(boldPlaceholder))
-        var boldString = AttributedString(L10n.screenLinkNewDeviceMobileStep2Action)
+        var boldString = AttributedString(String(localized: "sign_in_with_phone_button", table: "AddComputer")) // SENS: our button on Element's sign-in page.
         boldString.bold()
         finalString.replace(boldPlaceholder, with: boldString)
         return finalString

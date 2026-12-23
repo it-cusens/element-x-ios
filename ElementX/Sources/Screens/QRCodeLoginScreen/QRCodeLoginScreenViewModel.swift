@@ -19,6 +19,8 @@ class QRCodeLoginScreenViewModel: QRCodeLoginScreenViewModelType, QRCodeLoginScr
     ///
     /// The generated QR code handles this automatically when linking a mobile device and QR login doesn't need it.
     private let linkDesktopTimeout: Duration
+    /// SENS: How long the other device may take to finish once the web page is closed.
+    private let closedPageTimeout: Duration
     
     private let actionsSubject: PassthroughSubject<QRCodeLoginScreenViewModelAction, Never> = .init()
     var actionsPublisher: AnyPublisher<QRCodeLoginScreenViewModelAction, Never> {
@@ -33,10 +35,12 @@ class QRCodeLoginScreenViewModel: QRCodeLoginScreenViewModelType, QRCodeLoginScr
          canSignInManually: Bool,
          elementProAppStoreURL: URL,
          appMediator: AppMediatorProtocol,
-         linkDesktopTimeout: Duration = .seconds(120)) {
+         linkDesktopTimeout: Duration = .seconds(120),
+         closedPageTimeout: Duration = .seconds(15)) {
         self.elementProAppStoreURL = elementProAppStoreURL
         self.appMediator = appMediator
         self.linkDesktopTimeout = linkDesktopTimeout
+        self.closedPageTimeout = closedPageTimeout
         
         let initialViewState: QRCodeLoginState = switch mode {
         case .login: .loginInstructions
@@ -315,9 +319,16 @@ class QRCodeLoginScreenViewModel: QRCodeLoginScreenViewModelType, QRCodeLoginScr
         let (stream, continuation) = AsyncStream<Result<Void, OAuthError>>.makeStream()
         actionsSubject.send(.requestOAuthAuthorisation(url, continuation))
         
-        oAuthResultTask = Task { [weak self] in
+        oAuthResultTask = Task { [weak self, closedPageTimeout] in
             for await result in stream {
-                guard let self else { return }
+                // SENS: the page says that it can be closed up to 5 seconds before the other device finishes.
+                if case .failure(.userCancellation) = result {
+                    try? await Task.sleep(for: closedPageTimeout)
+                }
+                
+                // SENS: an error that appeared behind the page is still to be read.
+                guard !Task.isCancelled, let self, !state.state.isError else { return }
+                
                 switch result {
                 case .success:
                     break // The state will be updated by the status publisher.
@@ -390,6 +401,7 @@ class QRCodeLoginScreenViewModel: QRCodeLoginScreenViewModelType, QRCodeLoginScr
         elementProAppStoreURL = "https://apps.apple.com"
         appMediator = AppMediatorMock(.init())
         linkDesktopTimeout = .seconds(3600)
+        closedPageTimeout = .seconds(3600)
         super.init(initialViewState: .init(state: state,
                                            mode: mode,
                                            canSignInManually: canSignInManually,

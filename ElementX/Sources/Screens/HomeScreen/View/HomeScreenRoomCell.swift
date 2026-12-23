@@ -58,6 +58,10 @@ struct HomeScreenRoomCell: View {
     private var content: some View {
         VStack(alignment: .leading, spacing: 2) {
             header
+            // SENS: tells rooms with the same name apart.
+            if let spaceName = room.spaceName {
+                RoomSpaceLabel(name: spaceName)
+            }
             footer
         }
         // Hide the normal content for Skeletons and overlay centre aligned placeholders.
@@ -77,6 +81,7 @@ struct HomeScreenRoomCell: View {
             HStack(spacing: 4) {
                 Text(room.name)
                     .lineLimit(1)
+                    .accessibilityLabel(room.nameWithSpace) // SENS
                 
                 if let statusEmoji = room.statusEmoji {
                     Text(String(statusEmoji))
@@ -98,7 +103,7 @@ struct HomeScreenRoomCell: View {
         HStack(alignment: .firstTextBaseline, spacing: 0) {
             ZStack(alignment: .topLeading) {
                 // Hidden text with 2 lines to maintain consistent height, scaling with dynamic text.
-                Text(" \n ")
+                Text(lastMessageLineLimit == 1 ? " " : " \n ") // SENS
                     .lastMessageFormatting(hasFailed: false)
                     .hidden()
                     .environment(\.redactionReasons, []) // Always maintain consistent height
@@ -165,11 +170,18 @@ struct HomeScreenRoomCell: View {
             .accessibilityLabel(L10n.a11yNotificationsNewMentions)
     }
     
+    /// SENS: the space takes the place of the message's second line, so that as many rooms fit on the screen as before.
+    /// With the largest text sizes, one line would hold only a word or two.
+    private var lastMessageLineLimit: Int {
+        room.spaceName == nil || dynamicTypeSize.isAccessibilitySize ? 2 : 1
+    }
+    
     @ViewBuilder
     private var lastMessage: some View {
         if let displayedLastMessage = room.displayedLastMessage {
             Text(displayedLastMessage)
                 .font(.compound.bodyMD)
+                .lineLimit(lastMessageLineLimit) // SENS
                 .lastMessageFormatting(hasFailed: room.lastMessageState == .failed)
         }
     }

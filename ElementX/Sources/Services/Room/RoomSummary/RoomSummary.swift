@@ -89,6 +89,9 @@ nonisolated extension RoomSummary: CustomStringConvertible {
     /// Used where summaries are shown in a list e.g. message forwarding,
     /// global search, share destination list etc.
     var roomListDescription: String {
+        // SENS: the short address instead of the Matrix one.
+        let canonicalAlias = canonicalAlias.map(ShortAddress.of)
+        
         if isDirect {
             return canonicalAlias ?? ""
         }

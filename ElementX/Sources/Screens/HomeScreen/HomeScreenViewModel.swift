@@ -23,6 +23,9 @@ class HomeScreenViewModel: HomeScreenViewModelType, HomeScreenViewModelProtocol 
     
     private let roomSummaryProvider: RoomSummaryProviderProtocol?
     
+    /// SENS: the name of each room's space, by the room's ID.
+    private var spaceNames = [String: String]()
+    
     private var actionsSubject: PassthroughSubject<HomeScreenViewModelAction, Never> = .init()
     var actions: AnyPublisher<HomeScreenViewModelAction, Never> {
         actionsSubject.eraseToAnyPublisher()
@@ -107,6 +110,16 @@ class HomeScreenViewModel: HomeScreenViewModelType, HomeScreenViewModelProtocol 
                     // Clear the spaces filter if the space has been left.
                     spaceFilterSubject.send(nil)
                 }
+            }
+            .store(in: &cancellables)
+        
+        // SENS: worked out only when a space changes, not with every message.
+        userSession.clientProxy.spaceService.spaceFilterPublisher
+            .map(\.spaceNames)
+            .removeDuplicates()
+            .sink { [weak self] spaceNames in
+                self?.spaceNames = spaceNames
+                self?.updateRooms()
             }
             .store(in: &cancellables)
         
@@ -422,9 +435,10 @@ class HomeScreenViewModel: HomeScreenViewModelType, HomeScreenViewModelProtocol 
         let seenInvites = userSettings.account.seenInvites
         
         for summary in roomSummaryProvider.roomListPublisher.value {
-            let room = HomeScreenRoom(summary: summary,
+            var room = HomeScreenRoom(summary: summary,
                                       showAllActivity: userSettings.account.showAllRoomListActivity,
                                       seenInvites: seenInvites)
+            room.spaceName = summary.isDirect ? nil : spaceNames[summary.id] // SENS: a private chat belongs to no branch.
             rooms.append(room)
         }
         

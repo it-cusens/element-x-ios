@@ -9,7 +9,8 @@ import Foundation
 
 /// The addresses of SENS's services.
 enum SENSConfiguration {
-    static let accountProvider = AccountProvider.managed(serverName: "cusens.eu", baseURL: "https://matrix.cusens.eu")
+    nonisolated static let serverName = "cusens.eu"
+    static let accountProvider = AccountProvider.managed(serverName: serverName, baseURL: "https://matrix.cusens.eu")
     static let elementWebHost = "element.cusens.eu"
     static let keyServiceURL: URL = "https://element.cusens.eu/sens-key"
     /// Not running yet. Notifications start to work once it is.

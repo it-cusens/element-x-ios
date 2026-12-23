@@ -31,16 +31,17 @@ nonisolated struct TimelineItemSender: Identifiable, Hashable {
     }
     
     init(senderID: String, senderProfile: ProfileDetails) {
+        // SENS: someone without a name shows with their short address, not the Matrix one.
         switch senderProfile {
         case let .ready(displayName, isDisplayNameAmbiguous, avatarURL, status, call):
             self.init(id: senderID,
-                      displayName: displayName,
+                      displayName: displayName ?? ShortAddress.of(senderID),
                       isDisplayNameAmbiguous: isDisplayNameAmbiguous,
                       avatarURL: avatarURL.flatMap(URL.init(string:)),
                       status: .init(rustStatus: status, rustCall: call))
         default:
             self.init(id: senderID,
-                      displayName: nil,
+                      displayName: ShortAddress.of(senderID),
                       isDisplayNameAmbiguous: false,
                       avatarURL: nil)
         }
@@ -51,6 +52,7 @@ nonisolated struct TimelineItemSender: Identifiable, Hashable {
             return nil
         }
         
-        return isDisplayNameAmbiguous ? "\(displayName) (\(id))" : displayName
+        // SENS: no Matrix address for people on our server.
+        return isDisplayNameAmbiguous ? "\(displayName) (\(ShortAddress.of(id)))" : displayName
     }
 }

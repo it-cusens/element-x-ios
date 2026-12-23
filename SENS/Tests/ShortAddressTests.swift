@@ -6,6 +6,7 @@
 //
 
 @testable import ElementX
+import MatrixRustSDK
 import Testing
 
 struct ShortAddressTests {
@@ -20,5 +21,48 @@ struct ShortAddressTests {
     ])
     func addresses(address: String, expected: String) {
         #expect(ShortAddress.of(address) == expected)
+    }
+    
+    @Test("A sender shows with their name, and with the short address if others have the same name or there is none", arguments: [
+        ("Maria Pop", false, "Maria Pop"),
+        ("Maria Pop", true, "Maria Pop (maria.pop)"),
+        (nil, false, "maria.pop")
+    ])
+    func sender(name: String?, isAmbiguous: Bool, expected: String) {
+        let sender = makeSender("@maria.pop:cusens.eu", name: name, isAmbiguous: isAmbiguous)
+        #expect(sender.disambiguatedDisplayName == expected)
+        #expect(sender.id == "@maria.pop:cusens.eu")
+    }
+    
+    @Test("A sender from another server keeps the full address")
+    func strangeSender() {
+        #expect(makeSender("@maria.pop:example.org", name: "Maria Pop", isAmbiguous: true).disambiguatedDisplayName == "Maria Pop (@maria.pop:example.org)")
+        #expect(makeSender("@maria.pop:example.org", name: nil, isAmbiguous: false).displayName == "@maria.pop:example.org")
+    }
+    
+    @Test("Invitations and name changes show the short address instead of a missing name")
+    func roomEvents() {
+        let builder = RoomStateEventStringBuilder(userID: "@me:cusens.eu")
+        
+        let invitation = builder.buildString(for: .invited,
+                                             reason: nil,
+                                             memberUserID: "@ion.radu:cusens.eu",
+                                             memberDisplayName: nil,
+                                             sender: makeSender("@maria.pop:cusens.eu", name: nil, isAmbiguous: false),
+                                             isOutgoing: false)
+        #expect(invitation == L10n.stateEventRoomInvite("maria.pop", "ion.radu"))
+        
+        let nameChange = builder.buildProfileChangeString(displayName: "Maria Pop",
+                                                          previousDisplayName: "Maria",
+                                                          avatarURLString: nil,
+                                                          previousAvatarURLString: nil,
+                                                          memberID: "@maria.pop:cusens.eu",
+                                                          memberDisplayName: "Maria Pop",
+                                                          memberIsYou: false)
+        #expect(nameChange == L10n.stateEventDisplayNameChangedFrom("maria.pop", "Maria", "Maria Pop"))
+    }
+    
+    private func makeSender(_ id: String, name: String?, isAmbiguous: Bool) -> TimelineItemSender {
+        TimelineItemSender(senderID: id, senderProfile: .ready(displayName: name, displayNameAmbiguous: isAmbiguous, avatarUrl: nil, status: nil, call: nil))
     }
 }

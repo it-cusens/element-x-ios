@@ -15,7 +15,7 @@ from an Element release and takes in the next one about once a month. Plan and t
 | Members stay signed in when an update moves the app's folder (builds for a free Apple ID) | `SENS/Sources/SessionFolders.swift`, `RestorationToken.swift` |
 | The banner about a member's changed identity shows only in private chats, and always for people one has verified | `RoomScreenViewModel.swift` |
 | The conversation list shows the space under each room's name, because every branch has rooms with the same name. In several spaces, the smallest one counts | `SENS/Sources/RoomSpaces`, `HomeScreenModels.swift`, `HomeScreenViewModel.swift`, the three cells in `HomeScreen/View` |
-| `maria.pop` instead of `@maria.pop:cusens.eu` in the conversation list. People on other servers keep the full address | `SENS/Sources/Names`, `RoomSummary.swift` |
+| `maria.pop` instead of `@maria.pop:cusens.eu` in the conversation list, and wherever a sender has no name or shares it with someone. People on other servers keep the full address | `SENS/Sources/Names`, `RoomSummary.swift`, `TimelineItemSender.swift`, `RoomStateEventStringBuilder.swift` |
 | Logo and green background on the start and confirm screens | `app-logo.imageset`, `launch-background.imageset`, `background-bottom.imageset` |
 | No analytics, crash reports or maps from Element's services | `Components/Secrets/Secrets.swift` |
 

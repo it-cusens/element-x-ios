@@ -25,7 +25,7 @@ nonisolated struct RoomStateEventStringBuilder {
         
         let senderIsYou = isOutgoing
         let memberIsYou = memberUserID == userID
-        let member = memberDisplayName ?? memberUserID
+        let member = memberDisplayName ?? ShortAddress.of(memberUserID) // SENS
         let senderDisplayName = sender.disambiguatedDisplayName ?? sender.id
         
         switch change {
@@ -102,6 +102,7 @@ nonisolated struct RoomStateEventStringBuilder {
                                   memberID: String,
                                   memberDisplayName: String,
                                   memberIsYou: Bool) -> String? {
+        let memberID = ShortAddress.of(memberID) // SENS
         let displayNameChanged = displayName != previousDisplayName
         let avatarChanged = avatarURLString != previousAvatarURLString
         

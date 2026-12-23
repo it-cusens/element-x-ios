@@ -57,7 +57,7 @@ struct HomeScreenKnockedCell: View {
                 Text(L10n.screenRoomlistKnockEventSentDescription)
                     .font(.compound.bodyMD)
                     .foregroundStyle(.compound.textSecondary)
-                    .padding(.top, room.canonicalAlias == nil ? 0 : 4)
+                    .padding(.top, subtitle == nil ? 0 : 4)
                     .padding(.trailing, 16)
             }
             .fixedSize(horizontal: false, vertical: true)
@@ -92,7 +92,7 @@ struct HomeScreenKnockedCell: View {
     }
     
     private var subtitle: String? {
-        room.canonicalAlias
+        room.spaceName // SENS: instead of the room's Matrix address.
     }
 }
 

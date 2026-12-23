@@ -140,7 +140,8 @@ struct HomeScreenInviteCell: View {
     }
     
     private var subtitle: String? {
-        room.isDirect ? room.inviter?.id : nil
+        // SENS: no Matrix address, and the room's space.
+        room.isDirect ? room.inviter.map { ShortAddress.of($0.id) } : room.spaceName
     }
     
     @ViewBuilder

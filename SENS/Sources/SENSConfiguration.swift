@@ -21,6 +21,10 @@ enum SENSConfiguration {
     static let logoURL: URL = "https://cms.cusens.eu/uploads/logo_green_1280_a0452827f0.png"
     static let guideURL: URL = "https://docs.cusens.eu/s/3607fa6e-37ae-4989-a7a3-ef9eacfad522/doc/2-intra-pe-element-4aGmdDfYVj"
     static let lockedOutGuideURL: URL = "https://docs.cusens.eu/s/3607fa6e-37ae-4989-a7a3-ef9eacfad522/doc/daca-te-blochezi-eTdPn9DQRo"
+    /// What to do when the app asks to confirm that it's you, in "Dacă te blochezi".
+    static let confirmGuideURL: URL = "https://docs.cusens.eu/s/3607fa6e-37ae-4989-a7a3-ef9eacfad522/doc/daca-te-blochezi-eTdPn9DQRo#h-element-imi-cere-identitatea-sau-cheia"
+    /// What the app's serious-sounding messages mean, in "2. Intră pe Element".
+    static let messagesGuideURL: URL = "https://docs.cusens.eu/s/3607fa6e-37ae-4989-a7a3-ef9eacfad522/doc/2-intra-pe-element-4aGmdDfYVj#h-mesaje-pe-care-e-bine-sa-le-recunosti"
     static let helpAddress = "it@cusens.eu"
     
     /// Our own scheme, because an `https` address would need Apple's paid programme for every test build.

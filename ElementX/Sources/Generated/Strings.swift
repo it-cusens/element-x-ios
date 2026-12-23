@@ -4366,7 +4366,9 @@ nonisolated extension L10n {
 
   private static func trIn(_ language: String, _ table: String, _ key: String, _ args: CVarArg...) -> String? {
     guard let bundle = Bundle.lprojBundle(for: language) else { return nil }
-    let format = NSLocalizedString(key, tableName: table, bundle: bundle, comment: "")
+    // SENS: a text in ElementTexts.xcstrings with the same key replaces Element's.
+    let own = NSLocalizedString(key, tableName: "ElementTexts", bundle: bundle, comment: "")
+    let format = own != key ? own : NSLocalizedString(key, tableName: table, bundle: bundle, comment: "")
     let translation = String(format: format, locale: Locale(identifier: language), arguments: args)
     guard translation != key, 
           translation != "\(key) \(key)" // Handle double pseudo for tests

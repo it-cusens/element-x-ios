@@ -1,0 +1,4 @@
+31fcf0b329fa909e050c1bc615bdb0fd6180add1043c2612f5acd5a086449c0b  embedded-postgres-binaries-darwin-arm64v8-17.12.0.jar
+7a8951dc117490f2d4161600836c8b1055306aff86e0a472aad55457651e5cbd  embedded-postgres-binaries-linux-amd64-17.12.0.jar
+8eb7dfbcffa88eeaabec0210a6280c736d5f8bad169eb36ac3e9251a3fb9692d  mas-cli-x86_64-linux.tar.gz
+e049fab16cd56bc6d57622becc9b1f8278b4582b8a898f58d0da2d42724f9333  mas-cli-aarch64-linux.tar.gz

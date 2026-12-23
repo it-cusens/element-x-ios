@@ -1,0 +1,29 @@
+# The test server in Docker. server.sh sets the versions and the folder.
+name: sens-whole-app
+
+services:
+  synapse:
+    image: matrixdotorg/synapse:v${SYNAPSE_VERSION:?use server.sh}
+    entrypoint: [python, -m, synapse.app.homeserver, -c, "${DATA:?use server.sh}/synapse.yaml"]
+    volumes: ["${DATA}:${DATA}"]
+    ports: ["127.0.0.1:8448:8448", "127.0.0.1:8449:8449"]
+
+  # These two share Synapse's network, so that all addresses are the same as without Docker.
+  postgres:
+    image: postgres:${POSTGRES_VERSION:?use server.sh}-alpine
+    command: [-p, "8447"]
+    environment:
+      POSTGRES_HOST_AUTH_METHOD: trust
+    network_mode: service:synapse
+    healthcheck:
+      test: [CMD, pg_isready, -h, localhost, -p, "8447", -U, postgres]
+      interval: 1s
+      retries: 60
+
+  mas:
+    image: ghcr.io/element-hq/matrix-authentication-service:${MAS_VERSION:?use server.sh}
+    command: [-c, "${DATA}/mas.yaml", -c, "${DATA}/mas-secrets.yaml", server]
+    volumes: ["${DATA}:${DATA}"]
+    network_mode: service:synapse
+    depends_on:
+      postgres: {condition: service_healthy}

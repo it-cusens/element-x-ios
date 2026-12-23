@@ -156,7 +156,10 @@ class AuthenticationStartScreenViewModel: AuthenticationStartScreenViewModelType
             } else {
                 // As the server was provisioned, we don't worry about the specifics and show a generic error to the user.
                 // Element Classic accounts aren't shown for unsupported servers either, so nothing to do here.
-                displayError()
+                // SENS: say what is wrong and offer to try again.
+                state.bindings.alertInfo = .serverUnreachable { [weak self] in
+                    Task { await self?.loginDirectly(using: serverNameOrBaseURL, loginHint: loginHint, fallbackHomeserverURL: fallbackHomeserverURL) }
+                }
                 return
             }
         }

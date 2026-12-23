@@ -79,6 +79,7 @@ struct AuthenticationStartScreenViewStateBindings {
 enum AuthenticationStartScreenAlertType {
     case genericError
     case accountAlreadyLoggedIn
+    case serverUnreachable // SENS
 }
 
 enum AuthenticationStartScreenViewAction {

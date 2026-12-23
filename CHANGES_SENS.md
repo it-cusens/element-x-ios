@@ -9,6 +9,7 @@ from an Element release and takes in the next one about once a month. Plan and t
 | Signs in to SENS only, with our links and no "Create account" | `SENS/Sources`, `AppSettings.swift` |
 | A new phone confirms itself with the recovery key that SENS keeps, and a confirmed one stores it when it's missing | `SENS/Sources/Keys`, one place in `AuthenticationService.swift` |
 | "Can't confirm?" offers help before the identity reset | `SENS/Sources/HelpBeforeReset.swift`, `IdentityConfirmationScreen.swift` |
+| "We can't reach SENS" with "Try again" instead of a bare "Error" at sign-in | `SENS/Sources/ServerUnreachable.swift`, `AuthenticationStartScreenViewModel.swift` |
 | The banner about a member's changed identity shows only in private chats, and always for people one has verified | `RoomScreenViewModel.swift` |
 | Logo and green background on the start and confirm screens | `app-logo.imageset`, `launch-background.imageset`, `background-bottom.imageset` |
 | No analytics, crash reports or maps from Element's services | `Components/Secrets/Secrets.swift` |

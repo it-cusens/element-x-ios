@@ -25,7 +25,8 @@ struct HelpMailTests {
         let folder = try #require(Bundle.app.path(forResource: language, ofType: "lproj"))
         let bundle = try #require(Bundle(path: folder))
         
-        for key in ["ask_for_help", "cannot_confirm_message", "cannot_confirm_title", "help_mail_body", "help_mail_subject", "start_over"] {
+        for key in ["ask_for_help", "cannot_confirm_message", "cannot_confirm_title", "help_mail_body", "help_mail_subject", "server_unreachable_message",
+                    "server_unreachable_title", "start_over", "try_again"] {
             #expect(bundle.localizedString(forKey: key, value: nil, table: "SENS") != key)
         }
     }

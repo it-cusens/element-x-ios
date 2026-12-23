@@ -228,6 +228,64 @@ final class RecoveryKeeperTests {
         #expect(server.accountData["m.secret_storage.key.OURS"]?.isEmpty == true)
         #expect(!encryption.enableRecoveryWaitForBackupsToUploadKeyProgressListenerCalled)
     }
+    
+    // MARK: - The settings
+    
+    @Test("Opting out in the settings leads to a key of one's own, and opting back in stores one again")
+    func optsOutAndBackIn() async {
+        server.storedKey = ("OURS", VaultFixture.recoveryKey)
+        server.isMain = true
+        server.addKey("OURS", asMain: true, name: "SENS")
+        let settings = StoredKeySettings(keeper: keeper)
+        
+        await settings.load()
+        #expect(settings.status == .kept(isMain: true))
+        #expect(settings.replacesElementsSettings)
+        
+        await settings.showKey()
+        #expect(settings.recoveryKey == VaultFixture.recoveryKey)
+        
+        await settings.choose(.optOut)
+        #expect(settings.status == .optedOut)
+        #expect(settings.recoveryKey == nil)
+        #expect(settings.needsOwnKey)
+        #expect(server.keyIDs.isEmpty)
+        
+        await settings.choose(.optIn)
+        #expect(settings.status == .kept(isMain: true))
+        #expect(settings.uses.map(\.action) == ["viewed", "opted_out", "opted_in", "stored"])
+        #expect(!settings.hasFailed)
+    }
+    
+    @Test("A member who lost their own key gets the stored one as the main one")
+    func replacesLostKey() async {
+        server.storedKey = ("OURS", VaultFixture.recoveryKey)
+        server.addKey("OURS", asMain: false, name: "SENS")
+        server.addKey("OWN", asMain: true)
+        let settings = StoredKeySettings(keeper: keeper)
+        
+        await settings.load()
+        #expect(settings.status == .kept(isMain: false))
+        #expect(!settings.replacesElementsSettings)
+        
+        await settings.choose(.makeDefault)
+        #expect(settings.status == .kept(isMain: true))
+        #expect(server.mainKeyID == "OURS")
+    }
+    
+    @Test("When the key service is down, Element's own settings stay")
+    func settingsWithoutService() async {
+        server.failures = ["GET /sens-key/state", "POST /sens-key/choice"]
+        let settings = StoredKeySettings(keeper: keeper)
+        
+        await settings.load()
+        #expect(settings.status == .unreachable)
+        #expect(!settings.replacesElementsSettings)
+        
+        await settings.choose(.optOut)
+        #expect(settings.hasFailed)
+        #expect(!settings.needsOwnKey)
+    }
 }
 
 // MARK: - The stand-in
@@ -243,6 +301,7 @@ private final nonisolated class StandInServer: @unchecked Sendable {
     /// Requests that fail, as "METHOD path".
     var failures: Set<String> = []
     private(set) var log: [String] = []
+    private var uses: [String] = []
     
     let urlSession: URLSession
     
@@ -271,7 +330,7 @@ private final nonisolated class StandInServer: @unchecked Sendable {
         if asMain { accountData["m.secret_storage.default_key"] = ["key": keyID] }
     }
     
-    func answer(_ method: String, _ path: String, body: [String: Any]) -> (Int, [String: Any]) {
+    func answer(_ method: String, _ path: String, body: [String: Any]) -> (Int, Any) {
         log.append("\(method) \(path)")
         if refusals > 0 {
             refusals -= 1
@@ -289,6 +348,21 @@ private final nonisolated class StandInServer: @unchecked Sendable {
             guard let keyID = body["keyId"] as? String, let key = body["recoveryKey"] as? String, let isDefault = body["isDefault"] as? Bool else { return (400, [:]) }
             storedKey = (keyID, key)
             isMain = isDefault
+            uses.append("stored")
+            return (204, [:])
+        case ("POST", "/sens-key/show"):
+            guard let storedKey else { return (404, [:]) }
+            uses.append("viewed")
+            return (200, ["recoveryKey": storedKey.key])
+        case ("GET", "/sens-key/uses"):
+            return (200, uses.map { ["at": "2026-12-23T19:00:00+00:00", "action": $0] })
+        case ("POST", "/sens-key/choice"):
+            switch body["choice"] as? String {
+            case "opt_out": (optedOut, storedKey, isMain) = (true, nil, false); uses.append("opted_out")
+            case "opt_in": optedOut = false; uses.append("opted_in")
+            case "make_default": makeDefault = true
+            default: return (400, [:])
+            }
             return (204, [:])
         case ("POST", "/sens-key/default"):
             guard let isDefault = body["isDefault"] as? Bool else { return (400, [:]) }

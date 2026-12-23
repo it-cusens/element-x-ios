@@ -31,6 +31,66 @@
         "ro" : { "stringUnit" : { "state" : "translated", "value" : "Nu pot confirma telefonul nou" } }
       }
     },
+    "key_history" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Key history" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Istoricul cheii" } }
+      }
+    },
+    "key_settings_failed" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "That didn't work. Try again in a few minutes." } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "N-a mers. Încearcă din nou peste câteva minute." } }
+      }
+    },
+    "key_use_opened" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Element was opened on a new device" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Element a fost deschis pe un dispozitiv nou" } }
+      }
+    },
+    "key_use_opted_in" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "You chose to have SENS keep the key again" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Ai ales ca SENS să păstreze din nou cheia" } }
+      }
+    },
+    "key_use_opted_out" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "You chose that SENS no longer keeps the key" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Ai ales ca SENS să nu mai păstreze cheia" } }
+      }
+    },
+    "key_use_stored" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "SENS saved the key" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "SENS a salvat cheia" } }
+      }
+    },
+    "key_use_viewed" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The key was shown" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Cheia a fost afișată" } }
+      }
+    },
+    "opt_out_confirm" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "I'll keep the key" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Păstrez eu cheia" } }
+      }
+    },
+    "opt_out_message" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "We delete our copy, and you create a new key right away that only you have. Write it down somewhere safe. If you lose it and have Element on no device any more, you lose your old messages. The old key stays in our backups, encrypted, for about six more months." } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Ștergem copia noastră, iar tu îți faci pe loc o cheie nouă, pe care o ai doar tu. Noteaz-o într-un loc sigur. Dacă o pierzi și nu mai ai Element pe niciun dispozitiv, pierzi mesajele vechi. Cheia veche mai rămâne, criptată, încă aproximativ șase luni în copiile noastre de siguranță." } }
+      }
+    },
+    "opt_out_title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Keep the key yourself?" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Vrei să păstrezi tu cheia?" } }
+      }
+    },
     "server_unreachable_message" : {
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Check that you have internet, over Wi-Fi or mobile data, and try again. If your internet works, we may be working on the server: come back in a few minutes." } },
@@ -47,6 +107,66 @@
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Start over" } },
         "ro" : { "stringUnit" : { "state" : "translated", "value" : "Ia-o de la capăt" } }
+      }
+    },
+    "stored_key_access" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Someone in IT with access to the server could, technically, read your encrypted messages, and you wouldn't get an e-mail about it. If you don't want that, switch this off." } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Cineva de la IT care are acces la server ar putea, tehnic vorbind, să-ți citească mesajele criptate, iar tu n-ai primi niciun e-mail despre asta. Dacă nu vrei așa ceva, oprește opțiunea." } }
+      }
+    },
+    "stored_key_copy" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Copy the key" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Copiază cheia" } }
+      }
+    },
+    "stored_key_lost_own" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "I lost my key" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Mi-am pierdut cheia" } }
+      }
+    },
+    "stored_key_not_yet" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "We don't have your key yet. The app saves it by itself in a moment." } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Încă nu avem cheia ta. Aplicația o salvează singură, în câteva momente." } }
+      }
+    },
+    "stored_key_opted_out" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "SENS doesn't keep your key. If you lose it, we can't give it back to you." } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "SENS nu-ți păstrează cheia. Dacă o pierzi, noi nu ți-o putem da." } }
+      }
+    },
+    "stored_key_own_note" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "You also have a recovery key you made yourself, and Element asks for that one. If you lost it, you can replace it with the one SENS keeps." } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Ai și o cheie făcută de tine, iar Element ți-o cere pe aceea. Dacă ai pierdut-o, o poți înlocui cu cea păstrată de SENS." } }
+      }
+    },
+    "stored_key_show" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Show my key" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Arată-mi cheia" } }
+      }
+    },
+    "stored_key_show_note" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "You usually only need it if you also use another version of Element. Don't send it to anyone." } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "De obicei ai nevoie de ea doar dacă folosești și o altă versiune de Element. Nu o trimite nimănui." } }
+      }
+    },
+    "stored_key_toggle" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "SENS keeps my key" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "SENS îmi păstrează cheia" } }
+      }
+    },
+    "stored_key_toggle_note" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Your old messages open on a new phone without you writing anything down." } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Îți vezi mesajele vechi și pe un telefon nou, fără să notezi nimic." } }
       }
     },
     "try_again" : {

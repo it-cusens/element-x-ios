@@ -22,6 +22,19 @@ struct StoredKey: Codable, Equatable {
     let recoveryKey: String
 }
 
+/// One line of the key's history.
+struct KeyUse: Decodable, Equatable {
+    let at: Date
+    let action: String
+}
+
+enum KeyChoice: String {
+    case optOut = "opt_out"
+    case optIn = "opt_in"
+    /// The member lost a recovery key of their own.
+    case makeDefault = "make_default"
+}
+
 /// Requests to the homeserver and the key service, signed in with the member's own session.
 ///
 /// They read account data from the server on purpose. The SDK answers from its saved copy,
@@ -50,6 +63,22 @@ struct MemberRequests {
     
     func setIsDefault(_ isDefault: Bool) async throws {
         try await send("POST", keyServiceURL.appending(path: "default"), body: ["isDefault": isDefault])
+    }
+    
+    /// The key for the member to see. This too sends an e-mail.
+    func showStoredKey() async throws -> String {
+        struct ShownKey: Decodable { let recoveryKey: String }
+        return try await JSONDecoder().decode(ShownKey.self, from: send("POST", keyServiceURL.appending(path: "show"))).recoveryKey
+    }
+    
+    func uses() async throws -> [KeyUse] {
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        return try await decoder.decode([KeyUse].self, from: send("GET", keyServiceURL.appending(path: "uses")))
+    }
+    
+    func choose(_ choice: KeyChoice) async throws {
+        try await send("POST", keyServiceURL.appending(path: "choice"), body: ["choice": choice.rawValue])
     }
     
     // MARK: - Homeserver

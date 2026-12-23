@@ -20,7 +20,7 @@ final class RecoveryKeeper {
     private static let keyDescriptionType = "m.secret_storage.key."
     
     private let client: ClientProtocol
-    private let requests: MemberRequests
+    let requests: MemberRequests
     private let userDefaults: UserDefaults
     
     init(client: ClientProtocol, requests: MemberRequests? = nil, userDefaults: UserDefaults = .standard) {
@@ -39,8 +39,18 @@ final class RecoveryKeeper {
         }
     }
     
+    /// The accounts in use, for the settings: Element hides the SDK's client behind its own types.
+    private static var clients: [String: () -> ClientProtocol?] = [:]
+    
+    static func keeper(for userID: String) -> RecoveryKeeper? {
+        clients[userID]?().map { RecoveryKeeper(client: $0) }
+    }
+    
     /// Makes sure SENS has a key, as soon as the phone is confirmed.
     static func keepKeyStored(for client: ClientProtocol) {
+        if let userID = try? client.userId() {
+            clients[userID] = { [weak client] in client }
+        }
         Task { [weak client] in
             await client?.encryption().waitForE2eeInitializationTasks()
             var nextTry: Date? = .now

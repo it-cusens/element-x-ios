@@ -94,7 +94,7 @@ struct SearchScreenRoom: Identifiable, Equatable {
         
         id = summary.id
         title = summary.name
-        description = identifier ?? ""
+        description = identifier.map(ShortAddress.of) ?? "" // SENS: no Matrix address
         avatar = summary.avatar
     }
 }

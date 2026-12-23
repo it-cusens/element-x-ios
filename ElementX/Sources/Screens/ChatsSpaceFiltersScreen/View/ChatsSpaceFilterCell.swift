@@ -72,7 +72,7 @@ struct ChatsSpaceFilterCell: View {
                     .lineLimit(1)
                 
                 if let alias = filter.room.canonicalAlias {
-                    Text(alias)
+                    Text(ShortAddress.of(alias)) // SENS: no Matrix address
                         .font(.compound.bodyMD)
                         .foregroundColor(.compound.textSecondary)
                         .lineLimit(1)

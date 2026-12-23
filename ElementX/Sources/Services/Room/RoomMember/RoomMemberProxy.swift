@@ -29,7 +29,7 @@ final nonisolated class RoomMemberProxy: RoomMemberProxyProtocol {
             return nil
         }
         
-        return member.isNameAmbiguous ? "\(displayName) (\(userID))" : displayName
+        return member.isNameAmbiguous ? "\(displayName) (\(ShortAddress.of(userID)))" : displayName // SENS: no Matrix address
     }
     
     var avatarURL: URL? {

@@ -33,8 +33,8 @@ struct BlockedUsersScreen: View {
         } else {
             Form {
                 ForEach(context.viewState.blockedUsers, id: \.self) { user in
-                    ListRow(label: .avatar(title: user.displayName ?? user.id,
-                                           description: user.displayName != nil ? user.id : nil,
+                    ListRow(label: .avatar(title: user.displayName ?? ShortAddress.of(user.id), // SENS: no Matrix address
+                                           description: user.displayName != nil ? ShortAddress.of(user.id) : nil,
                                            icon: avatar(for: user)),
                             details: .isWaiting(context.viewState.processingUserID == user.id),
                             kind: .button { context.send(viewAction: .unblockUser(user)) })

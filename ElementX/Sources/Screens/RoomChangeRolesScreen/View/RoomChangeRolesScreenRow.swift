@@ -18,9 +18,9 @@ struct RoomChangeRolesScreenRow: View {
     let action: () -> Void
     
     var body: some View {
-        ListRow(label: .avatar(title: member.name ?? member.id,
+        ListRow(label: .avatar(title: member.name ?? ShortAddress.of(member.id), // SENS: no Matrix address
                                status: member.isInvited ? L10n.screenRoomMemberListPendingStatus : nil,
-                               description: member.name == nil ? nil : member.id,
+                               description: member.name == nil ? nil : ShortAddress.of(member.id),
                                icon: avatar),
                 kind: .multiSelection(isSelected: isSelected, action: action))
     }

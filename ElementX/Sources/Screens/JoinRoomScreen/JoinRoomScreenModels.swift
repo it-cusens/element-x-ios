@@ -70,7 +70,7 @@ struct JoinRoomScreenViewState: BindableState {
     
     var title: String {
         if isDMInvite, let inviter = roomDetails?.inviter {
-            return inviter.displayName ?? inviter.id
+            return inviter.displayName ?? ShortAddress.of(inviter.id) // SENS: no Matrix address
         } else {
             return roomDetails?.name ?? L10n.screenJoinRoomTitleNoPreview
         }
@@ -83,13 +83,13 @@ struct JoinRoomScreenViewState: BindableState {
             switch mode {
             case .invited(isDM: true):
                 if let inviter = roomDetails?.inviter {
-                    return inviter.displayName != nil ? inviter.id : nil
+                    return inviter.displayName != nil ? ShortAddress.of(inviter.id) : nil // SENS: no Matrix address
                 }
                 return nil
             case .loading, .unknown, .knocked:
                 return nil
             default:
-                return roomDetails?.canonicalAlias
+                return roomDetails?.canonicalAlias.map(ShortAddress.of) // SENS: no Matrix address
             }
         }
     }

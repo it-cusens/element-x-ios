@@ -20,7 +20,7 @@ struct RoomDirectorySearchCell: View {
         }
         
         if result.name != nil, let alias = result.alias {
-            return alias
+            return ShortAddress.of(alias) // SENS: no Matrix address
         } else if result.name == nil, result.alias == nil {
             return nil
         }
@@ -29,7 +29,7 @@ struct RoomDirectorySearchCell: View {
     }
     
     var body: some View {
-        ListRow(label: .avatar(title: result.name ?? result.alias ?? result.id,
+        ListRow(label: .avatar(title: result.name ?? ShortAddress.of(result.alias ?? result.id), // SENS: no Matrix address
                                description: description,
                                icon: avatar),
                 kind: result.canBeJoined ? .navigationLink(action: joinAction) : .label)

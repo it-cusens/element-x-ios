@@ -44,12 +44,12 @@ extension AccountPicker {
                     .accessibilityHidden(true)
                 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(profile.displayName ?? profile.id)
+                    Text(profile.displayName ?? ShortAddress.of(profile.id)) // SENS: no Matrix address
                         .font(.compound.headingMD)
                         .foregroundStyle(.compound.textPrimary)
                     
                     if profile.displayName != nil {
-                        Text(profile.id)
+                        Text(ShortAddress.of(profile.id)) // SENS: no Matrix address
                             .font(.compound.bodySM)
                             .foregroundStyle(.compound.textSecondary)
                     }

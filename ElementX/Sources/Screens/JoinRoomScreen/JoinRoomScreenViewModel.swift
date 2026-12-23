@@ -276,7 +276,7 @@ class JoinRoomScreenViewModel: JoinRoomScreenViewModelType, JoinRoomScreenViewMo
             case .knocked:
                 state.mode = .knocked
             case .banned:
-                state.mode = .banned(sender: membershipDetails?.senderRoomMember?.displayName ?? membershipDetails?.senderRoomMember?.userID,
+                state.mode = .banned(sender: membershipDetails?.senderRoomMember.map { $0.displayName ?? ShortAddress.of($0.userID) }, // SENS: no Matrix address
                                      reason: membershipDetails?.ownRoomMember.membershipChangeReason)
             default:
                 switch roomPreview.info.joinRule {
@@ -436,7 +436,7 @@ class JoinRoomScreenViewModel: JoinRoomScreenViewModelType, JoinRoomScreenViewMo
         } else {
             state.bindings.alertInfo = .init(id: .declineInviteAndBlock,
                                              title: L10n.screenJoinRoomDeclineAndBlockAlertTitle,
-                                             message: L10n.screenJoinRoomDeclineAndBlockAlertMessage(userID),
+                                             message: L10n.screenJoinRoomDeclineAndBlockAlertMessage(ShortAddress.of(userID)), // SENS: no Matrix address
                                              primaryButton: .init(title: L10n.actionCancel, role: .cancel, action: nil),
                                              secondaryButton: .init(title: L10n.screenJoinRoomDeclineAndBlockAlertConfirmation, role: .destructive) { Task { await self.declineAndBlock(userID: userID) } })
         }

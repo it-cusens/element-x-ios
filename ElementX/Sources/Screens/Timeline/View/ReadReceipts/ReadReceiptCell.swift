@@ -14,14 +14,19 @@ struct ReadReceiptCell: View {
     let mediaProvider: MediaProviderProtocol?
     
     private var title: String {
-        memberState?.displayName ?? readReceipt.userID
+        memberState?.displayName ?? address
     }
     
     private var subtitle: String {
-        guard title != readReceipt.userID else {
+        guard title != address else {
             return ""
         }
-        return readReceipt.userID
+        return address
+    }
+    
+    /// SENS: no Matrix address
+    private var address: String {
+        ShortAddress.of(readReceipt.userID)
     }
     
     var body: some View {

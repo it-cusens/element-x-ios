@@ -421,7 +421,7 @@ extension TimelineViewState {
                 if let displayName = members[userID]?.displayName {
                     attributedString.replaceCharacters(in: range, with: "@\(displayName)")
                 } else {
-                    attributedString.replaceCharacters(in: range, with: userID)
+                    attributedString.replaceCharacters(in: range, with: ShortAddress.mention(userID)) // SENS: no Matrix address
                 }
             }
             
@@ -431,7 +431,7 @@ extension TimelineViewState {
             
             if let roomAlias = attributes[.MatrixRoomAlias] as? String {
                 let roomName = roomNameForAliasResolver?(roomAlias)
-                attributedString.replaceCharacters(in: range, with: PillUtilities.roomPillDisplayText(roomName: roomName, rawRoomText: roomAlias))
+                attributedString.replaceCharacters(in: range, with: PillUtilities.roomPillDisplayText(roomName: roomName, rawRoomText: ShortAddress.of(roomAlias))) // SENS: no Matrix address
             }
             
             if let roomID = attributes[.MatrixRoomID] as? String {
@@ -448,7 +448,7 @@ extension TimelineViewState {
             if let eventOnRoomAlias = attributes[.MatrixEventOnRoomAlias] as? EventOnRoomAliasAttribute.Value {
                 let roomAlias = eventOnRoomAlias.alias
                 let roomName = roomNameForAliasResolver?(roomAlias)
-                attributedString.replaceCharacters(in: range, with: PillUtilities.eventPillDisplayText(roomName: roomName, rawRoomText: eventOnRoomAlias.alias))
+                attributedString.replaceCharacters(in: range, with: PillUtilities.eventPillDisplayText(roomName: roomName, rawRoomText: ShortAddress.of(roomAlias))) // SENS: no Matrix address
             }
         }
         

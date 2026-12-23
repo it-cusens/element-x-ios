@@ -107,7 +107,7 @@ private struct ReactionSummarySenderView: View {
     let mediaProvider: MediaProviderProtocol?
     
     var displayName: String {
-        member?.displayName ?? sender.id
+        member?.displayName ?? ShortAddress.of(sender.id) // SENS: no Matrix address
     }
     
     var body: some View {
@@ -127,7 +127,7 @@ private struct ReactionSummarySenderView: View {
                         .font(.compound.bodyXS)
                         .foregroundColor(.compound.textSecondary)
                 }
-                Text(sender.id)
+                Text(ShortAddress.of(sender.id)) // SENS: no Matrix address
                     .font(.compound.bodySM)
                     .foregroundColor(.compound.textSecondary)
             }

@@ -37,7 +37,8 @@ struct ShortAddressTests {
     @Test("A sender from another server keeps the full address")
     func strangeSender() {
         #expect(makeSender("@maria.pop:example.org", name: "Maria Pop", isAmbiguous: true).disambiguatedDisplayName == "Maria Pop (@maria.pop:example.org)")
-        #expect(makeSender("@maria.pop:example.org", name: nil, isAmbiguous: false).displayName == "@maria.pop:example.org")
+        // Without a name, Element shows the full address by itself, and the avatar the "M" instead of an "@".
+        #expect(makeSender("@maria.pop:example.org", name: nil, isAmbiguous: false).displayName == nil)
     }
     
     @Test("Invitations and name changes show the short address instead of a missing name")

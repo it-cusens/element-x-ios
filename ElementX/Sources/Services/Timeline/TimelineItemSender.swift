@@ -31,17 +31,20 @@ nonisolated struct TimelineItemSender: Identifiable, Hashable {
     }
     
     init(senderID: String, senderProfile: ProfileDetails) {
-        // SENS: someone without a name shows with their short address, not the Matrix one.
+        // SENS: someone on our server without a name shows with their short address, not the Matrix one.
+        let shortAddress = ShortAddress.of(senderID)
+        let nameFromAddress = shortAddress == senderID ? nil : shortAddress
+        
         switch senderProfile {
         case let .ready(displayName, isDisplayNameAmbiguous, avatarURL, status, call):
             self.init(id: senderID,
-                      displayName: displayName ?? ShortAddress.of(senderID),
+                      displayName: displayName ?? nameFromAddress,
                       isDisplayNameAmbiguous: isDisplayNameAmbiguous,
                       avatarURL: avatarURL.flatMap(URL.init(string:)),
                       status: .init(rustStatus: status, rustCall: call))
         default:
             self.init(id: senderID,
-                      displayName: ShortAddress.of(senderID),
+                      displayName: nameFromAddress,
                       isDisplayNameAmbiguous: false,
                       avatarURL: nil)
         }

@@ -9,6 +9,7 @@ from an Element release and takes in the next one about once a month. Plan and t
 | Signs in to SENS only, with our links and no "Create account" | `SENS/Sources`, `AppSettings.swift` |
 | A new phone confirms itself with the recovery key that SENS keeps, also later if the key service was down, and a confirmed one stores it when it's missing | `SENS/Sources/Keys`, one place in `AuthenticationService.swift` |
 | Our own wording for Element's texts: a text with the same key replaces Element's (first on the confirm screen) | `SENS/Resources/ElementTexts.xcstrings`, one place in `Strings.swift` and its template |
+| The key that SENS keeps, its history and the opt-out in the settings, instead of Element's key settings | `StoredKeySection.swift`, `StoredKeySettings.swift` in `SENS/Sources/Keys`, `SecureBackupScreen.swift` |
 | "Can't confirm?" offers help before the identity reset | `SENS/Sources/HelpBeforeReset.swift`, `IdentityConfirmationScreen.swift` |
 | "We can't reach SENS" with "Try again" instead of a bare "Error" at sign-in | `SENS/Sources/ServerUnreachable.swift`, `AuthenticationStartScreenViewModel.swift` |
 | Members stay signed in when an update moves the app's folder (builds for a free Apple ID) | `SENS/Sources/SessionFolders.swift`, `RestorationToken.swift` |

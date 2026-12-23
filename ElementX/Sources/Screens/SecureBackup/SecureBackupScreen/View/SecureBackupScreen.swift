@@ -12,12 +12,21 @@ import SwiftUI
 
 struct SecureBackupScreen: View {
     @Bindable var context: SecureBackupScreenViewModel.Context
+    var storedKey: StoredKeySettings? // SENS: the key that SENS keeps.
+    @State private var isAskingToOptOut = false // SENS
     
     var body: some View {
         Form {
+            // SENS: as long as SENS keeps the main key, there is nothing to set up by hand.
+            if let storedKey {
+                StoredKeySection(settings: storedKey, isAskingToOptOut: $isAskingToOptOut)
+            }
+            
             // Show recovery options for confirming the recovery key and
             // getting access to secrets and implicitly the key backup
-            if context.viewState.recoveryState == .incomplete {
+            if storedKey?.replacesElementsSettings == true {
+                EmptyView() // SENS
+            } else if context.viewState.recoveryState == .incomplete {
                 recoveryKeySection
             } else {
                 keyBackupSection
@@ -32,6 +41,9 @@ struct SecureBackupScreen: View {
         .navigationTitle(L10n.commonEncryption)
         .navigationBarTitleDisplayMode(.inline)
         .alert(item: $context.alertInfo)
+        .storedKey(storedKey, isAskingToOptOut: $isAskingToOptOut, recoveryState: context.viewState.recoveryState) { // SENS
+            context.send(viewAction: .recoveryKey)
+        }
     }
     
     // MARK: - Private

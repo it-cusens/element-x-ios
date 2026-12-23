@@ -1,6 +1,12 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "common_encryption" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Recovery key" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Cheia de recuperare" } }
+      }
+    },
     "screen_identity_confirmation_cannot_confirm" : {
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Can't confirm?" } },

@@ -14,6 +14,7 @@ from an Element release and takes in the next one about once a month. Plan and t
 | "We can't reach SENS" with "Try again" instead of a bare "Error" at sign-in | `SENS/Sources/ServerUnreachable.swift`, `AuthenticationStartScreenViewModel.swift` |
 | Members stay signed in when an update moves the app's folder (builds for a free Apple ID) | `SENS/Sources/SessionFolders.swift`, `RestorationToken.swift` |
 | The banner about a member's changed identity shows only in private chats, and always for people one has verified | `RoomScreenViewModel.swift` |
+| `maria.pop` instead of `@maria.pop:cusens.eu` in the conversation list. People on other servers keep the full address | `SENS/Sources/Names`, `RoomSummary.swift` |
 | Logo and green background on the start and confirm screens | `app-logo.imageset`, `launch-background.imageset`, `background-bottom.imageset` |
 | No analytics, crash reports or maps from Element's services | `Components/Secrets/Secrets.swift` |
 

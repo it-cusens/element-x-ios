@@ -114,7 +114,7 @@ struct SpaceScreen: View {
         
         if isEditModeActive {
             ToolbarItem(placement: .primaryAction) {
-                ToolbarButton(role: .destructive(title: L10n.actionRemove)) {
+                ToolbarButton(role: .destructive(title: String(localized: "take_out_of_space", table: "SENS"))) { // SENS
                     context.send(viewAction: .removeSelectedChildren)
                 }
                 .disabled(context.viewState.editModeSelectedIDs.isEmpty)

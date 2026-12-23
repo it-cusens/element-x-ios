@@ -169,6 +169,12 @@
         "ro" : { "stringUnit" : { "state" : "translated", "value" : "Îți vezi mesajele vechi și pe un telefon nou, fără să notezi nimic." } }
       }
     },
+    "take_out_of_space" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Remove" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Scoate" } }
+      }
+    },
     "try_again" : {
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Try again" } },

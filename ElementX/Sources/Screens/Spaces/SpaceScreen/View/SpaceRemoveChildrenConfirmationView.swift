@@ -41,7 +41,8 @@ struct SpaceRemoveChildrenConfirmationView: View {
     
     var buttons: some View {
         VStack(spacing: 16) {
-            Button(L10n.actionRemove, role: .destructive, action: action)
+            // SENS: the rooms stay, so not the word for deleting.
+            Button(String(localized: "take_out_of_space", table: "SENS"), role: .destructive, action: action)
                 .buttonStyle(.compound(.primary))
             
             Button(L10n.actionCancel, action: dismiss.callAsFunction)

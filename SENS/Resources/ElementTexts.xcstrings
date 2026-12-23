@@ -1,0 +1,54 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "screen_identity_confirmation_cannot_confirm" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Can't confirm?" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Nu poți confirma?" } }
+      }
+    },
+    "screen_identity_confirmation_sign_out" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Sign out" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Ieși din cont" } }
+      }
+    },
+    "screen_identity_confirmation_subtitle" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "This lets you read your older messages on this phone too. You need your recovery key or another device where you already use the chat." } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Așa vezi mesajele vechi și pe acest telefon. Ai nevoie de cheia de recuperare sau de un alt dispozitiv pe care folosești deja chatul." } }
+      }
+    },
+    "screen_identity_confirmation_title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Confirm it's you" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Confirmă că ești tu" } }
+      }
+    },
+    "screen_identity_confirmation_use_another_device" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Use another device" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Folosește alt dispozitiv" } }
+      }
+    },
+    "screen_identity_confirmation_use_recovery_key" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Enter recovery key" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Introdu cheia de recuperare" } }
+      }
+    },
+    "screen_identity_confirmed_subtitle" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Your older messages appear bit by bit over the next few minutes." } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Mesajele vechi apar treptat, în următoarele minute." } }
+      }
+    },
+    "screen_identity_confirmed_title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Done, you've confirmed it's you" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Gata, ai confirmat că ești tu" } }
+      }
+    }
+  },
+  "version" : "1.0"
+}

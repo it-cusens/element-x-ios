@@ -83,6 +83,39 @@ final class RecoveryKeeperTests {
         await #expect(throws: MemberRequests.Failure.self) { try await keeper.confirm() }
     }
     
+    @Test("A phone in use confirms itself once the key service can be reached again")
+    func confirmsLater() async {
+        server.storedKey = ("OURS", VaultFixture.recoveryKey)
+        server.addKey("OURS", asMain: true)
+        server.failures = ["GET /sens-key/state"]
+        
+        #expect(await keeper.tryStoredKey() == false)
+        #expect(!encryption.recoverRecoveryKeyCalled)
+        
+        server.failures = []
+        #expect(await keeper.tryStoredKey())
+        #expect(encryption.recoverRecoveryKeyReceivedInvocations == [VaultFixture.recoveryKey])
+    }
+    
+    @Test("A phone in use can't take a stored key that isn't the main one, so no e-mail goes out")
+    func leavesSecondKeyClosed() async {
+        server.storedKey = ("OURS", VaultFixture.recoveryKey)
+        server.addKey("OURS", asMain: false)
+        server.addKey("OWN", asMain: true)
+        
+        #expect(await keeper.tryStoredKey())
+        #expect(!server.log.contains("POST /sens-key/open"))
+    }
+    
+    @Test("A stored key that doesn't work is tried only once")
+    func triesOnce() async {
+        server.storedKey = ("OURS", VaultFixture.recoveryKey)
+        server.addKey("OURS", asMain: true)
+        encryption.recoverRecoveryKeyThrowableError = MemberRequests.Failure.unexpectedAnswer
+        
+        #expect(await keeper.tryStoredKey())
+    }
+    
     // MARK: - A confirmed phone
     
     @Test("A member without any key gets one that SENS keeps")

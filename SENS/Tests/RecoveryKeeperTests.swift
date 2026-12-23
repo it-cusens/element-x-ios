@@ -29,7 +29,7 @@ final class RecoveryKeeperTests {
         userDefaults.removePersistentDomain(forName: "RecoveryKeeperTests")
         client.userIdReturnValue = "@ana:example.com"
         client.sessionReturnValue = Session(accessToken: "token", refreshToken: nil, userId: "@ana:example.com", deviceId: "PHONE",
-                                            homeserverUrl: "https://matrix.example", oauthData: nil, slidingSyncVersion: .native)
+                                            homeserverUrl: "https://matrix.example", oauthData: nil, slidingSyncVersion: .unstable)
         client.encryptionReturnValue = encryption
         encryption.recoveryStateReturnValue = .enabled
         encryption.backupExistsOnServerReturnValue = true

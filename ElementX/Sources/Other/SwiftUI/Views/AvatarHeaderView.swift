@@ -43,10 +43,10 @@ struct AvatarHeaderView<Footer: View>: View {
         title = room.name ?? room.id
         
         if let roomAlias = room.canonicalAlias {
-            subtitle = roomAlias
+            subtitle = ShortAddress.of(roomAlias) // SENS: no Matrix address
             status = nil
         } else if room.isDirect, case let .heroes(heroes) = room.avatar, heroes.count == 1 {
-            subtitle = heroes[0].id
+            subtitle = ShortAddress.of(heroes[0].id) // SENS: no Matrix address
             status = heroes[0].status
         } else {
             subtitle = nil
@@ -76,8 +76,9 @@ struct AvatarHeaderView<Footer: View>: View {
          @ViewBuilder footer: @escaping () -> Footer) {
         let dmRecipientProfile = UserProfile(member: dmRecipient)
         avatarInfo = .room(.heroes([dmRecipientProfile, UserProfile(member: accountOwner)]))
-        title = dmRecipientProfile.displayName ?? dmRecipientProfile.id
-        subtitle = dmRecipientProfile.displayName == nil ? nil : dmRecipientProfile.id
+        // SENS: no Matrix address
+        title = dmRecipientProfile.displayName ?? ShortAddress.of(dmRecipientProfile.id)
+        subtitle = dmRecipientProfile.displayName == nil ? nil : ShortAddress.of(dmRecipientProfile.id)
         status = dmRecipientProfile.status
         
         avatarSize = .user(on: .dmDetails)
@@ -111,9 +112,11 @@ struct AvatarHeaderView<Footer: View>: View {
          onAvatarTap: ((URL) -> Void)? = nil,
          @ViewBuilder footer: @escaping () -> Footer) {
         avatarInfo = .user(user)
-        title = user.displayName ?? user.id
+        // SENS: no Matrix address, and not twice for someone without a name
+        let address = ShortAddress.of(user.id)
+        title = user.displayName ?? address
         status = user.status
-        subtitle = user.displayName == nil ? nil : user.id
+        subtitle = title == address ? nil : address
         
         self.avatarSize = avatarSize
         self.mediaProvider = mediaProvider

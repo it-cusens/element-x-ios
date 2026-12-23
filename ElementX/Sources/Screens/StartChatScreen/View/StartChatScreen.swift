@@ -111,10 +111,12 @@ struct StartChatScreen: View {
     @ViewBuilder
     private var usersSection: some View {
         if !context.viewState.usersSection.users.isEmpty {
+            let sameNames = SameNames(context.viewState.usersSection.users) // SENS: tells people with the same name apart
             Section {
                 ForEach(context.viewState.usersSection.users, id: \.id) { user in
                     UserProfileListRow(user: user,
                                        membership: nil,
+                                       details: sameNames.details(for: user),
                                        mediaProvider: context.mediaProvider,
                                        kind: .button {
                                            context.send(viewAction: .selectUser(user))

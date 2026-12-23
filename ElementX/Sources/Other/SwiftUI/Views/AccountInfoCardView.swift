@@ -71,12 +71,12 @@ private struct UserProfileDetailsView: View {
                 .accessibilityHidden(true)
             
             VStack(alignment: .leading, spacing: 2) {
-                Text(userProfile.displayName ?? userProfile.id)
+                Text(userProfile.displayName ?? ShortAddress.of(userProfile.id)) // SENS: no Matrix address
                     .font(.compound.bodyMDSemibold)
                     .foregroundStyle(.compound.textPrimary)
                 
                 if userProfile.displayName != nil {
-                    Text(userProfile.id)
+                    Text(ShortAddress.of(userProfile.id)) // SENS: no Matrix address
                         .font(.compound.bodyMD)
                         .foregroundStyle(.compound.textSecondary)
                 }

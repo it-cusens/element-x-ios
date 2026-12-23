@@ -25,6 +25,7 @@ struct InviteUsersConfirmationSheetView: View {
                     ForEach(users, id: \.id) { user in
                         UserProfileListRow(user: user,
                                            membership: nil,
+                                           details: SameNames(users).details(for: user), // SENS: tells people with the same name apart
                                            mediaProvider: context.mediaProvider,
                                            kind: .label)
                             .rowDivider(alignment: .top)

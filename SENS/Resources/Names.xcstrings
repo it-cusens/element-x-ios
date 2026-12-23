@@ -1,0 +1,18 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "address_copied" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Chat address copied" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Adresa de chat a fost copiată" } }
+      }
+    },
+    "copy_address" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Copy chat address" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Copiază adresa de chat" } }
+      }
+    }
+  },
+  "version" : "1.0"
+}

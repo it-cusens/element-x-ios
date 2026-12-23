@@ -4418,7 +4418,7 @@
     "screen_qr_code_login_device_code_title" : {
       "extractionState" : "manual",
       "localizations" : {
-        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Scrie numărul de mai jos pe celălalt dispozitiv" } }
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Scrie pe celălalt dispozitiv numărul de mai jos" } }
       }
     },
     "screen_qr_code_login_device_not_signed_in_scan_state_description" : {

@@ -40,16 +40,17 @@ struct RoomSpacesTests {
         #expect(room.nameWithSpace == "\(room.name), Filiala Cluj")
     }
     
-    @Test("The room list shows each room's space, and follows when a space is joined, renamed or left")
+    @Test("The room list shows each room's space, except for private chats, and follows when a space is joined, renamed or left")
     mutating func roomList() async throws {
         let spaces = CurrentValueSubject<[SpaceServiceFilter], Never>([])
         setupViewModel(spaces: spaces.asCurrentValuePublisher())
         let context = viewModel.context
-        #expect(context.viewState.rooms.count > 1)
+        #expect(context.viewState.rooms.first { $0.id == "1" }?.isDirect == false)
+        #expect(context.viewState.rooms.first { $0.id == "5" }?.isDirect == true)
         #expect(context.viewState.rooms.allSatisfy { $0.spaceName == nil })
         
-        for (space, name) in [(makeSpace("Filiala Cluj", members: 40, rooms: ["1"]), "Filiala Cluj"),
-                              (makeSpace("Filiala Cluj", renamedTo: "Cluj-Napoca", members: 40, rooms: ["1"]), "Cluj-Napoca")] {
+        for (space, name) in [(makeSpace("Filiala Cluj", members: 40, rooms: ["1", "5"]), "Filiala Cluj"),
+                              (makeSpace("Filiala Cluj", renamedTo: "Cluj-Napoca", members: 40, rooms: ["1", "5"]), "Cluj-Napoca")] {
             let deferred = deferFulfillment(context.$viewState) { $0.rooms.first { $0.id == "1" }?.spaceName == name }
             spaces.send([space])
             try await deferred.fulfill()

@@ -104,7 +104,7 @@ struct MemberRequests {
     
     // MARK: - Private
     
-    private var homeserverURL: URL {
+    var homeserverURL: URL {
         get throws {
             guard let url = try URL(string: client.session().homeserverUrl) else { throw Failure.unexpectedAnswer }
             return url
@@ -116,7 +116,7 @@ struct MemberRequests {
     }
     
     @discardableResult
-    private func send(_ method: String, _ url: URL, body: [String: Any]? = nil) async throws -> Data {
+    func send(_ method: String, _ url: URL, body: [String: Any]? = nil) async throws -> Data {
         var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 10)
         request.httpMethod = method
         if let body {

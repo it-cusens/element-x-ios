@@ -33,6 +33,8 @@ class ClientProxy: ClientProxyProtocol {
     // periphery: ignore - only for retain
     private var syncServiceStateUpdateTaskHandle: TaskHandle?
     
+    private lazy var newDeviceCheck = NewDeviceCheck(client: client) // SENS
+    
     private var userProfileListenerTaskHandle: TaskHandle?
     
     // periphery:ignore - required for instance retention in the rust codebase
@@ -1122,6 +1124,11 @@ class ClientProxy: ClientProxyProtocol {
                 return
             }
             
+            // SENS: a new device's request to be confirmed would get lost otherwise.
+            if await newDeviceCheck.needsFreshSync() {
+                await syncService.expireSessions()
+            }
+            
             MXLog.info("Starting sync")
             await syncService.start()
             
@@ -1142,6 +1149,7 @@ class ClientProxy: ClientProxyProtocol {
             
             MXLog.info("Stopping sync")
             await syncService.stop()
+            newDeviceCheck.syncDidStop() // SENS
             MXLog.info("Sync stopped")
             
             if userSettings.app.clientPausingAndResumingEnabled {
@@ -1189,6 +1197,8 @@ class ClientProxy: ClientProxyProtocol {
         
         do {
             let sessionVerificationController = try await client.getSessionVerificationController()
+            // SENS: two updates in a row both get here. The first proxy would switch off the requests as it goes.
+            guard self.sessionVerificationController == nil else { return }
             self.sessionVerificationController = SessionVerificationControllerProxy(sessionVerificationController: sessionVerificationController)
         } catch {
             MXLog.error("Failed retrieving session verification controller proxy with error: \(error)")

@@ -19,6 +19,7 @@ from an Element release and takes in the next one about once a month. Plan and t
 | The conversation list shows the space under each room's name, because every branch has rooms with the same name. In several spaces, the smallest one counts | `SENS/Sources/RoomSpaces`, `HomeScreenModels.swift`, `HomeScreenViewModel.swift`, the three cells in `HomeScreen/View` |
 | `maria.pop` instead of `@maria.pop:cusens.eu` in the conversation list, and wherever a sender has no name or shares it with someone. People on other servers keep the full address | `SENS/Sources/Names`, `RoomSummary.swift`, `TimelineItemSender.swift`, `RoomStateEventStringBuilder.swift` |
 | Names instead of Matrix addresses on all other screens. `maria.pop` shows beside a name only where it's needed to tell people apart, or where a person is the subject. The profile copies the full address without showing it | `SENS/Sources/Names`, `ShortAddress` and `SameNames` in Element's files |
+| A request to confirm a device that arrives while the app is paused still shows | `SENS/Sources/DeviceRequests`, `ClientProxy.swift` |
 | Logo and green background on the start and confirm screens | `app-logo.imageset`, `launch-background.imageset`, `background-bottom.imageset` |
 | No analytics, crash reports or maps from Element's services | `Components/Secrets/Secrets.swift` |
 
@@ -45,7 +46,9 @@ git fetch https://github.com/element-hq/element-x-ios tag release/<version>
 git merge release/<version>
 ```
 
-Then check that `RecoveryKeeper.confirm` is still called right after sign-in, before the first sync.
+Then check that `RecoveryKeeper.confirm` is still called right after sign-in, before the first sync, and that
+`NewDeviceCheck` is still asked before each start of the sync. It can go once the SDK no longer drops a request from a device
+it doesn't know yet (`VerificationMachine::receive_any_event` in `matrix-sdk-crypto`; still so in 26.12.17).
 
 `SENS/Tools/check-romanian.py` lists the texts that need ours: new ones that Element has only in English or with
 "dumneavoastră", and ours that no longer fit Element's. GitHub runs it too. New texts for members go past a Romanian reviewer.

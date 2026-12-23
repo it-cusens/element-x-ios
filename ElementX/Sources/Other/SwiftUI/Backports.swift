@@ -87,11 +87,15 @@ extension ToolbarContent {
 extension View {
     /// iOS 27 only detaches the search tab and docks its field at the bottom when selecting the tab activates search.
     @ViewBuilder func backportTabViewSearchActivationOnSearchTabSelection() -> some View {
+        #if compiler(>=6.4) // SENS: GitHub builds with Xcode 26.6, which doesn't have the iOS 27 SDK.
         if #available(iOS 27.0, *) {
             tabViewSearchActivation(.searchTabSelection)
         } else {
             self
         }
+        #else
+        self
+        #endif
     }
 }
 
@@ -99,10 +103,14 @@ extension View {
 
 extension EnvironmentValues {
     var backportToolbarVerticalEdge: HorizontalEdge? {
+        #if compiler(>=6.4) // SENS: as above.
         if #available(iOS 27.1, *) {
             toolbarVerticalEdge
         } else {
             nil
         }
+        #else
+        nil
+        #endif
     }
 }

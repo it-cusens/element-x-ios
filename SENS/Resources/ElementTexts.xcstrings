@@ -1393,7 +1393,7 @@
     "common_unable_to_decrypt_verification_violation" : {
       "extractionState" : "manual",
       "localizations" : {
-        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Mesaj blocat: identitatea digitală a persoanei care l-a trimis a fost resetată" } }
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Mesaj blocat: persoana care l-a trimis are o identitate digitală nouă" } }
       }
     },
     "common_unable_to_invite_message" : {
@@ -1411,7 +1411,7 @@
     "common_unmute" : {
       "extractionState" : "manual",
       "localizations" : {
-        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Pornește notificările" } }
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Primește notificări" } }
       }
     },
     "common_unsupported_call" : {
@@ -1609,19 +1609,19 @@
     "crypto_identity_change_pin_violation_new" : {
       "extractionState" : "manual",
       "localizations" : {
-        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Identitatea digitală a fost resetată pentru %1$@ %2$@. Se întâmplă, de exemplu, când cineva își pierde cheia de recuperare. Dacă ceva ți se pare ciudat, întreabă la telefon. %3$@" } }
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "%1$@ %2$@ are o identitate digitală nouă. Se întâmplă, de exemplu, când cineva își pierde cheia de recuperare. Dacă ceva ți se pare ciudat, întreabă persoana la telefon. %3$@" } }
       }
     },
     "crypto_identity_change_profile_pin_violation" : {
       "extractionState" : "manual",
       "localizations" : {
-        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Identitatea digitală, pe care ai confirmat-o, a fost resetată pentru %1$@. Dacă ceva ți se pare ciudat, întreabă la telefon." } }
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "%1$@ are o identitate digitală nouă, alta decât cea confirmată de tine. Dacă ceva ți se pare ciudat, întreabă persoana la telefon." } }
       }
     },
     "crypto_identity_change_verification_violation_new" : {
       "extractionState" : "manual",
       "localizations" : {
-        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Identitatea digitală, pe care ai confirmat-o, a fost resetată pentru %1$@ %2$@. Dacă ceva ți se pare ciudat, întreabă la telefon. %3$@" } }
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "%1$@ %2$@ are o identitate digitală nouă, alta decât cea confirmată de tine. Dacă ceva ți se pare ciudat, întreabă persoana la telefon. %3$@" } }
       }
     },
     "crypto_identity_change_withdraw_verification_action" : {
@@ -2614,13 +2614,13 @@
     "screen_chat_backup_key_backup_action_disable" : {
       "extractionState" : "manual",
       "localizations" : {
-        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Șterge cheile mesajelor" } }
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Șterge cheile de pe server" } }
       }
     },
     "screen_chat_backup_key_backup_description" : {
       "extractionState" : "manual",
       "localizations" : {
-        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Cu cheile mesajelor păstrate pe server îți vezi mesajele vechi și pe un dispozitiv nou. Fără ele nu poți avea o cheie de recuperare. %1$@." } }
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Dacă păstrezi cheile mesajelor pe server, îți vezi mesajele vechi și pe un dispozitiv nou. Fără ele nu poți avea o cheie de recuperare. %1$@." } }
       }
     },
     "screen_chat_backup_key_backup_title" : {
@@ -2632,7 +2632,7 @@
     "screen_chat_backup_key_storage_disabled_error" : {
       "extractionState" : "manual",
       "localizations" : {
-        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Ca să-ți vezi mesajele vechi și pe un dispozitiv nou, păstrează cheile mesajelor pe server." } }
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Pornește această setare ca să-ți vezi mesajele vechi și pe un dispozitiv nou." } }
       }
     },
     "screen_chat_backup_key_storage_toggle_title" : {
@@ -3088,7 +3088,7 @@
     "screen_encryption_reset_bullet_3" : {
       "extractionState" : "manual",
       "localizations" : {
-        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Ceilalți văd că identitatea ta digitală a fost resetată" } }
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Ceilalți văd că ai o identitate digitală nouă" } }
       }
     },
     "screen_encryption_reset_bullet_4" : {
@@ -3408,7 +3408,7 @@
     "screen_key_backup_disable_confirmation_title" : {
       "extractionState" : "manual",
       "localizations" : {
-        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Sigur vrei să ștergi cheile păstrate?" } }
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Sigur vrei să ștergi cheile mesajelor de pe server?" } }
       }
     },
     "screen_key_backup_disable_description" : {
@@ -3432,7 +3432,7 @@
     "screen_key_backup_disable_title" : {
       "extractionState" : "manual",
       "localizations" : {
-        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Sigur vrei să oprești păstrarea cheilor și să le ștergi?" } }
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Sigur vrei să ștergi cheile mesajelor de pe server?" } }
       }
     },
     "screen_knock_requests_list_accept_all_alert_confirm_button_title" : {
@@ -4864,7 +4864,7 @@
     "screen_resolve_send_failure_changed_identity_title" : {
       "extractionState" : "manual",
       "localizations" : {
-        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Mesajul nu a fost trimis, pentru că %1$@ are o identitate digitală nouă, pe care nu ai confirmat-o" } }
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Mesajul nu a fost trimis, pentru că %1$@ are o identitate digitală nouă, alta decât cea confirmată de tine" } }
       }
     },
     "screen_resolve_send_failure_unsigned_device_primary_button_title" : {
@@ -6166,7 +6166,7 @@
     "screen_session_verification_user_initiator_subtitle" : {
       "extractionState" : "manual",
       "localizations" : {
-        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Ca să știi sigur cu cine vorbești, comparați împreună câteva imagini. Faceți asta când sunteți față în față sau la telefon." } }
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Ca să știi sigur cu cine vorbești, comparați împreună câteva imagini care vă apar pe ecran. Faceți asta când sunteți față în față sau la telefon." } }
       }
     },
     "screen_session_verification_user_initiator_title" : {
@@ -6184,7 +6184,7 @@
     "screen_session_verification_user_responder_subtitle" : {
       "extractionState" : "manual",
       "localizations" : {
-        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Cineva vrea să știe sigur că vorbește cu tine. Veți compara câteva imagini." } }
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Cineva vrea să știe sigur că vorbește cu tine. Veți compara câteva imagini care vă apar pe ecran." } }
       }
     },
     "screen_settings_add_account" : {
@@ -6544,7 +6544,7 @@
     "screen_timeline_item_menu_send_failure_changed_identity" : {
       "extractionState" : "manual",
       "localizations" : {
-        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Mesajul nu a fost trimis, pentru că %1$@ are o identitate digitală nouă, pe care nu ai confirmat-o." } }
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Mesajul nu a fost trimis, pentru că %1$@ are o identitate digitală nouă, alta decât cea confirmată de tine." } }
       }
     },
     "screen_timeline_item_menu_send_failure_unsigned_device" : {

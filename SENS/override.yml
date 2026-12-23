@@ -40,3 +40,8 @@ targets:
   UnitTests:
     sources:
     - path: Tests
+      excludes: [WholeApp]
+  IntegrationTests:
+    sources:
+    - path: Tests/WholeApp
+      includes: ["*.swift"]

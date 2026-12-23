@@ -74,6 +74,9 @@ private final class WeakSessionVerificationControllerProxy: SessionVerificationC
 class SessionVerificationControllerProxy: SessionVerificationControllerProxyProtocol {
     private let sessionVerificationController: SessionVerificationController
     
+    /// SENS: gives up an incoming request that nobody answered in time.
+    @CancellableTask private var expiryTask: Task<Void, Never>?
+    
     init(sessionVerificationController: SessionVerificationController) {
         self.sessionVerificationController = sessionVerificationController
         sessionVerificationController.setDelegate(delegate: WeakSessionVerificationControllerProxy(proxy: self))
@@ -90,6 +93,7 @@ class SessionVerificationControllerProxy: SessionVerificationControllerProxyProt
         
         do {
             try await sessionVerificationController.acknowledgeVerificationRequest(senderId: details.senderProfile.id, flowId: details.flowID)
+            giveUp(at: details.expiry) // SENS
             return .success(())
         } catch {
             MXLog.error("Failed requesting session verification with error: \(error)")
@@ -102,6 +106,7 @@ class SessionVerificationControllerProxy: SessionVerificationControllerProxyProt
         
         do {
             try await sessionVerificationController.acceptVerificationRequest()
+            expiryTask = nil // SENS
             
             MXLog.info("Accepted verification request")
             actions.send(.acceptedVerificationRequest)
@@ -187,6 +192,16 @@ class SessionVerificationControllerProxy: SessionVerificationControllerProxyProt
     
     // MARK: - Private
     
+    /// SENS: ends the request when it runs out, which also closes its screen.
+    private func giveUp(at expiry: ContinuousClock.Instant) {
+        // The SDK's own clock stands still while the phone sleeps, and it turns down the next request as long as an old one is open.
+        expiryTask = Task { [weak self] in
+            try? await Task.sleep(until: expiry, clock: .continuous)
+            guard !Task.isCancelled else { return }
+            _ = await self?.cancelVerification()
+        }
+    }
+    
     fileprivate func didReceiveVerificationRequest(details: MatrixRustSDK.SessionVerificationRequestDetails) {
         MXLog.info("Received verification request \(details)")
         
@@ -225,10 +240,12 @@ class SessionVerificationControllerProxy: SessionVerificationControllerProxyProt
     }
     
     fileprivate func didFinish() {
+        expiryTask = nil // SENS
         actions.send(.finished)
     }
     
     fileprivate func didCancel() {
+        expiryTask = nil // SENS
         actions.send(.cancelled)
     }
 }

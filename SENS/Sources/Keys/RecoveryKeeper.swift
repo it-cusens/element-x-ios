@@ -43,7 +43,14 @@ final class RecoveryKeeper {
     static func keepKeyStored(for client: ClientProtocol) {
         Task { [weak client] in
             await client?.encryption().waitForE2eeInitializationTasks()
+            var nextTry: Date? = .now
+            var pause: TimeInterval = 10
             while let state = client?.encryption().verificationState(), state != .verified {
+                if state == .unverified, let client, let time = nextTry, time <= .now {
+                    let isDone = await RecoveryKeeper(client: client).tryStoredKey()
+                    nextTry = isDone ? nil : .now + pause
+                    pause = min(pause * 2, 300)
+                }
                 try? await Task.sleep(for: .seconds(2))
             }
             guard let client else { return } // Signed out in the meantime.
@@ -84,6 +91,29 @@ final class RecoveryKeeper {
         let bundle = try SecretsBundleWithUserId.fromStr(userId: client.userId(), bundle: secrets.json, backupInfo: backup)
         try await client.encryption().importSecretsBundle(secretsBundle: bundle)
         MXLog.info("[SENS] This phone is confirmed")
+        return true
+    }
+    
+    /// Confirms a phone that is already in use, because the key service couldn't be reached at sign-in. Returns `false`
+    /// as long as it can't be reached. After that there is no second try, because the member gets an e-mail about each use.
+    func tryStoredKey() async -> Bool {
+        do {
+            // Once the first sync has run, the SDK takes a key only as if the member had typed it, so only the main one.
+            guard let keyID = try await requests.state().keyId, try await mainKeyID() == keyID, try await vault().isComplete(for: keyID) else {
+                MXLog.info("[SENS] No stored key for this phone")
+                return true
+            }
+        } catch {
+            MXLog.info("[SENS] Can't reach the key service: \(error)")
+            return false
+        }
+        
+        do {
+            try await client.encryption().recover(recoveryKey: requests.openStoredKey().recoveryKey)
+            MXLog.info("[SENS] This phone is confirmed")
+        } catch {
+            MXLog.error("[SENS] The stored key didn't confirm this phone: \(error)")
+        }
         return true
     }
     

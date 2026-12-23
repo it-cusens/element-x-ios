@@ -62,6 +62,9 @@ nonisolated class NotificationHandler {
             return
         }
         
+        // SENS: calls and mentions may come through at night.
+        notificationContent.setComesThroughQuietHours(QuietHours.saved().letsThrough(notificationItemProxy))
+        
         switch await preprocessNotification(notificationItemProxy) {
         case .processedShouldDiscard, .unsupportedShouldDiscard:
             discardNotification()
@@ -208,7 +211,7 @@ nonisolated class NotificationHandler {
         // - the main app picks this up in `PKPushRegistry.didReceiveIncomingPushWith` and
         // `CXProvider.reportNewIncomingCall` to show the system UI and handle actions on it.
         // N.B. this flow works properly only when background processing capabilities are enabled
-        guard notificationType == .ring else {
+        guard notificationType == .ring, QuietHours.saved().letsCallsRing() else { // SENS: no ringing at night if the member doesn't want it.
             MXLog.info("Non-ringing call notification, handling as push notification")
             return .shouldDisplay
         }

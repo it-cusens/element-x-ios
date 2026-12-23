@@ -41,6 +41,7 @@ final nonisolated class NotificationServiceExtension: UNNotificationServiceExten
     /// this error, and then we handle all the concurrency logic inside the actor that the NSE delegates all the logic to.
     override func didReceive(_ request: UNNotificationRequest, withContentHandler contentHandler: @escaping @Sendable (UNNotificationContent) -> Void) {
         let actor = actor
+        let contentHandler = QuietHours.applied(to: contentHandler) // SENS: at night, notifications arrive without a sound.
         Task { await actor.handle(request, withContentHandler: contentHandler) }
     }
     
@@ -257,7 +258,9 @@ actor NotificationServiceExtensionActor {
         content.body = L10n.notificationReceivedWhileOfflineIos
         content.sound = NotificationTone.default.notificationSound // Use the default sound as missed notifications could be for any account.
         
-        let request = UNNotificationRequest(identifier: Self.receivedWhileOfflineNotificationID, content: content, trigger: nil)
+        let request = UNNotificationRequest(identifier: Self.receivedWhileOfflineNotificationID,
+                                            content: QuietHours.saved().applied(to: content), // SENS: quiet at night too.
+                                            trigger: nil)
         UNUserNotificationCenter.current().add(request)
     }
     

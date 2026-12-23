@@ -1,6 +1,8 @@
-"NSCameraUsageDescription" = "To take pictures or videos and send them as a message Element X needs access to the camera.";
-"NSFaceIDUsageDescription" = "Face ID is used to protect access to your account.";
-"NSLocationAlwaysAndWhenInUseUsageDescription" = "To share your location live in chats, location access is needed when the app is in the background.";
-"NSLocationWhenInUseUsageDescription" = "This lets you send your current location or nearby places in chats.";
-"NSMicrophoneUsageDescription" = "To record and send messages with audio, Element X needs to access the microphone.";
-"NSPhotoLibraryUsageDescription" = "This lets you save images and videos to your photo library.";
+/* SENS: our own wording. */
+"NSCameraUsageDescription" = "To take photos and videos for your chats, turn on your video in calls and scan QR codes.";
+"NSFaceIDUsageDescription" = "To unlock the app with Face ID instead of typing your PIN.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "To share your live location in a chat, even when the app isn't open.";
+"NSLocationWhenInUseUsageDescription" = "To send your location in a chat.";
+"NSMicrophoneUsageDescription" = "To talk in calls and record voice messages.";
+"NSPhotoLibraryAddUsageDescription" = "To save photos and videos from your chats to your phone.";
+"NSPhotoLibraryUsageDescription" = "To save photos and videos from your chats to your phone.";

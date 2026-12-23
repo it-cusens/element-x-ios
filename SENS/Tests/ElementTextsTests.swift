@@ -60,6 +60,23 @@ final class ElementTextsTests {
         }
     }
     
+    @Test("Every permission that the app asks for is explained in Romanian")
+    func permissions() throws {
+        let romanian = try #require(Bundle.lprojBundle(for: "ro"))
+        let permissions = try #require(Bundle.app.infoDictionary).keys.filter { $0.hasSuffix("UsageDescription") }
+        
+        #expect(!permissions.isEmpty)
+        for permission in permissions {
+            #expect(romanian.localizedString(forKey: permission, value: nil, table: "InfoPlist") != permission)
+        }
+    }
+    
+    @Test("The pictures compared on two devices have Romanian names")
+    func comparedPictures() {
+        #expect(SASL10n.localizedDescription(for: 0) == "Câine")
+        #expect(SASL10n.localizedDescription(for: 63) == "Piuneză")
+    }
+    
     // MARK: - Helpers
     
     private func message(cause: EncryptedRoomTimelineItem.UTDCause) -> EncryptedRoomTimelineView {

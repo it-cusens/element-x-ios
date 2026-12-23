@@ -1,6 +1,8 @@
-"NSCameraUsageDescription" = "Pentru a face fotografii sau videoclipuri și a le trimite ca mesaje, Element X are nevoie de acces la cameră.";
-"NSFaceIDUsageDescription" = "Face ID este utilizat pentru a proteja accesul la cont.";
-"NSLocationAlwaysAndWhenInUseUsageDescription" = "Pentru a partaja locația în timp real în conversații, este necesar accesul la locație atunci când aplicația este în fundal.";
-"NSLocationWhenInUseUsageDescription" = "Această funcție vă permite să partajați locația actuală sau locuri din apropiere în conversații.";
-"NSMicrophoneUsageDescription" = "Pentru a înregistra și trimite mesaje audio, Element X trebuie să acceseze microfonul.";
-"NSPhotoLibraryUsageDescription" = "Acest lucru vă permite să salvați imagini și videoclipuri în biblioteca dvs. foto.";
+/* SENS: our own wording. */
+"NSCameraUsageDescription" = "Ca să faci poze și videoclipuri pentru conversații, să pornești camera în apeluri și să scanezi coduri QR.";
+"NSFaceIDUsageDescription" = "Ca să deblochezi aplicația cu Face ID, fără să mai scrii codul PIN.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "Ca să trimiți într-o conversație locația ta în timp real, chiar și când nu ai aplicația deschisă.";
+"NSLocationWhenInUseUsageDescription" = "Ca să trimiți într-o conversație locul în care ești.";
+"NSMicrophoneUsageDescription" = "Ca să vorbești în apeluri și să înregistrezi mesaje vocale.";
+"NSPhotoLibraryAddUsageDescription" = "Ca să salvezi în telefon poze și videoclipuri din conversații.";
+"NSPhotoLibraryUsageDescription" = "Ca să salvezi în telefon poze și videoclipuri din conversații.";

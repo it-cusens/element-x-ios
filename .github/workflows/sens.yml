@@ -66,3 +66,70 @@ jobs:
             -skipMacroValidation -skipPackagePluginValidation \
             COMPILATION_CACHE_ENABLE_CACHING=YES COMPILATION_CACHE_CAS_PATH=$HOME/Library/Developer/Xcode/CompilationCache.noindex \
             | xcbeautify -q --disable-logging --is-ci --renderer github-actions
+
+  whole-app:
+    name: Test the whole app
+    runs-on: macos-26
+    timeout-minutes: 90
+
+    concurrency:
+      group: ${{ format('sens-whole-app-{0}', github.ref) }}
+      cancel-in-progress: true
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Xcode
+        run: |
+          sudo xcode-select -s /Applications/Xcode_26.6.app
+          brew install xcodegen
+          sed -i '' '/projectFileFormat: xcproj/d' project.yml
+          rm ElementX.xcodeproj/project.xcproj
+
+      - name: Restore the test server
+        id: server
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/Library/Caches/sens-whole-app
+          key: sens-whole-app-${{ hashFiles('SENS/Tests/WholeApp/server/server.sh') }}
+
+      - name: Prepare the test server
+        run: SENS/Tests/WholeApp/server/server.sh prepare
+
+      - name: Save the test server
+        if: steps.server.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/Library/Caches/sens-whole-app
+          key: ${{ steps.server.outputs.cache-primary-key }}
+
+      - name: Restore compilation cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/Library/Developer/Xcode/CompilationCache.noindex
+          key: sens-whole-app-xcode-26.6-${{ github.sha }}
+          restore-keys: |
+            sens-whole-app-xcode-26.6-
+            sens-xcode-26.6-
+
+      - name: Sign in, open an old message, confirm a device
+        env:
+          SENS_TEST_RESULTS: ${{ runner.temp }}/whole-app
+          XCODE_XCCONFIG_FILE: ${{ runner.temp }}/compilation-cache.xcconfig
+        run: |
+          echo "COMPILATION_CACHE_ENABLE_CACHING = YES" >"$XCODE_XCCONFIG_FILE"
+          echo "COMPILATION_CACHE_CAS_PATH = $HOME/Library/Developer/Xcode/CompilationCache.noindex" >>"$XCODE_XCCONFIG_FILE"
+          SENS/Tests/WholeApp/run.sh
+
+      - name: Keep the video and logs of a failed test
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: whole-app
+          path: |
+            ${{ runner.temp }}/whole-app/*.log
+            ${{ runner.temp }}/whole-app/*.xcresult
+            ${{ runner.temp }}/whole-app/server/*.log
+          retention-days: 7

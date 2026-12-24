@@ -20,6 +20,7 @@ struct TimelineScrollButton: View {
     let direction: Direction
     let isHidden: Bool
     let showsBadge: Bool
+    let label: String? // SENS
     let onLongPress: (() -> Void)?
     let callback: () -> Void
     
@@ -41,11 +42,13 @@ struct TimelineScrollButton: View {
     init(direction: Direction = .down,
          isHidden: Bool = false,
          showsBadge: Bool = false,
+         label: String? = nil, // SENS
          onLongPress: (() -> Void)? = nil,
          callback: @escaping () -> Void) {
         self.direction = direction
         self.isHidden = isHidden
         self.showsBadge = showsBadge
+        self.label = label
         self.onLongPress = onLongPress
         self.callback = callback
     }
@@ -95,7 +98,7 @@ struct TimelineScrollButton: View {
         .opacity(isHidden ? 0 : 1)
         .allowsHitTesting(!isHidden)
         .accessibilityHidden(isHidden)
-        .accessibilityLabel(direction == .down ? L10n.a11yJumpToBottom : L10n.a11yJumpToUnread)
+        .accessibilityLabel(label ?? (direction == .down ? L10n.a11yJumpToBottom : L10n.a11yJumpToUnread))
         .animation(.elementDefault, value: isHidden)
     }
     

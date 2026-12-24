@@ -750,8 +750,10 @@ class RoomFlowCoordinator: FlowCoordinatorProtocol {
     }
     
     private func presentThreadList(animated: Bool) async {
+        let unreadThreadsPublisher = userSession.clientProxy.threads.unreadThreadsPublisher(roomID: roomID) // SENS
         let coordinator = RoomThreadListScreenCoordinator(parameters: .init(threadListServiceProxy: roomProxy.threadListService(),
-                                                                            mediaProvider: userSession.mediaProvider))
+                                                                            mediaProvider: userSession.mediaProvider,
+                                                                            unreadThreadsPublisher: unreadThreadsPublisher))
         
         coordinator.actionsPublisher.sink { [weak self] action in
             guard let self else { return }

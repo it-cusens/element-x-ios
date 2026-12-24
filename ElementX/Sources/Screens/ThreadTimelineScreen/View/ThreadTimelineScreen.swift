@@ -40,9 +40,19 @@ struct ThreadTimelineScreen: View {
                 .padding(.top, 13)
             }
             .overlay(alignment: .bottomTrailing) {
-                TimelineScrollButton(isHidden: !timelineContext.viewState.shouldShowScrollToBottomButton) {
-                    timelineContext.send(viewAction: .scrollToBottom)
+                VStack(spacing: 16) {
+                    // SENS: up to the message that started the thread.
+                    TimelineScrollButton(direction: .up,
+                                         isHidden: !timelineContext.viewState.shouldShowJumpToThreadStart,
+                                         label: String(localized: "jump_to_thread_start", table: "SENS")) {
+                        timelineContext.send(viewAction: .scrollToThreadStart)
+                    }
+                    
+                    TimelineScrollButton(isHidden: !timelineContext.viewState.shouldShowScrollToBottomButton) {
+                        timelineContext.send(viewAction: .scrollToBottom)
+                    }
                 }
+                .padding() // SENS: like in a conversation.
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 VStack(spacing: 0) {

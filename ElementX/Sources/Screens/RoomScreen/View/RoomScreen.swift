@@ -353,7 +353,14 @@ struct RoomScreen: View {
                     context.send(viewAction: .displayThreadList)
                 } label: {
                     CompoundIcon(\.threads)
+                        .overlay(alignment: .topTrailing) { // SENS
+                            if context.viewState.hasUnreadThreads {
+                                UnreadRepliesDot()
+                            }
+                        }
                 }
+                .accessibilityLabel(L10n.commonThreads) // SENS
+                .accessibilityValue(context.viewState.hasUnreadThreads ? L10n.a11yNotificationsNewMessages : "")
             }
         }
     }

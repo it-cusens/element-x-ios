@@ -14,6 +14,7 @@ import SwiftUI
 
 typealias TimelineViewModelType = StateStoreViewModel<TimelineViewState, TimelineViewAction>
 
+// swiftlint:disable:next type_body_length - SENS
 class TimelineViewModel: TimelineViewModelType, TimelineViewModelProtocol {
     private enum Constants {
         static let paginationEventLimit: UInt16 = 20
@@ -53,6 +54,9 @@ class TimelineViewModel: TimelineViewModelType, TimelineViewModelProtocol {
     private let reactionEffectsStartDate = Date()
     private var playedReactionEffects: Set<ReactionSender> = []
     @CancellableTask private var pendingReactionEffectTask: Task<Void, Never>?
+    
+    private lazy var roomThreads = RoomThreads(roomID: roomProxy.id, threads: userSession.clientProxy.threads) // SENS
+    private var threadStartTask: Task<Void, Never>? // SENS
     
     init(roomProxy: JoinedRoomProxyProtocol,
          focussedEventID: String? = nil,
@@ -187,6 +191,10 @@ class TimelineViewModel: TimelineViewModelType, TimelineViewModelProtocol {
             state.timelineState.scrollToFirstItemForDatePublisher.send()
         case .scrollToReadMarker:
             Task { await scrollToReadMarker() }
+        case .scrollToThreadStart:
+            scrollToThreadStart()
+        case .threadSummaryChanged(let itemID, let threadSummary):
+            Task { await updateThreadOnServer(for: itemID, threadSummary: threadSummary) }
         case .markAllAsRead:
             state.bindings.hasNewMessagesAtBottom = false
             Task {
@@ -194,6 +202,8 @@ class TimelineViewModel: TimelineViewModelType, TimelineViewModelProtocol {
                 // Clear locally so the jump-to-unread button hides without waiting
                 // for the timeline to publish the new marker once it syncs back.
                 state.timelineState.fullyReadEventID = nil
+                // SENS: otherwise the marks for unread replies would stay.
+                await userSession.clientProxy.threads.markAllAsRead(roomID: roomProxy.id, isPrivate: !userSettings.account.sharePresence)
             }
         case .displayTimelineItemMenu(let itemID):
             timelineInteractionHandler.displayTimelineItemActionMenu(for: itemID)
@@ -597,6 +607,8 @@ class TimelineViewModel: TimelineViewModelType, TimelineViewModelProtocol {
             .weakAssign(to: \.state.areThreadsEnabled, on: self)
             .store(in: &cancellables)
         
+        setupUnreadThreadsSubscription() // SENS
+        
         userSettings.app.jumpToReadMarkerEnabledPublisher
             .weakAssign(to: \.state.jumpToReadMarkerEnabled, on: self)
             .store(in: &cancellables)
@@ -728,6 +740,7 @@ class TimelineViewModel: TimelineViewModelType, TimelineViewModelProtocol {
         guard appMediator.appState == .active else { return }
         
         await timelineController.sendReadReceipt(for: lastVisibleItemID)
+        markThreadAsReadIfNeeded(lastVisibleItemID: lastVisibleItemID) // SENS
     }
     
     private func handleMediaTapped(with itemID: TimelineItemIdentifier, galleryIndex: Int? = nil) async {
@@ -959,6 +972,7 @@ class TimelineViewModel: TimelineViewModelType, TimelineViewModelProtocol {
         
         state.timelineState.itemsDictionary = timelineItemsDictionary
         state.timelineState.recomputeReadMarkerUniqueID()
+        loadThreadsOnServer(for: timelineItems) // SENS
     }
     
     private func updateViewState(item: RoomTimelineItemProtocol, groupStyle: TimelineGroupStyle) -> RoomTimelineItemViewState {
@@ -1371,6 +1385,106 @@ extension TimelineViewModel {
                                                               type: .toast,
                                                               title: L10n.screenRoomMaximumMessagesSelected,
                                                               icon: \.info))
+    }
+}
+
+// MARK: - Threads (SENS)
+
+private extension TimelineViewModel {
+    func setupUnreadThreadsSubscription() {
+        userSession.clientProxy.threads.unreadThreadsPublisher(roomID: roomProxy.id)
+            .weakAssign(to: \.state.unreadThreadRootEventIDs, on: self)
+            .store(in: &cancellables)
+    }
+    
+    /// Takes the unread marks off the thread once its newest reply is on screen.
+    func markThreadAsReadIfNeeded(lastVisibleItemID: TimelineItemIdentifier) {
+        guard let threadRootEventID = state.timelineKind.threadRootEventID,
+              state.timelineState.isLive || timelineController.paginationState.forward == .endReached,
+              let newestReply = timelineController.timelineItems.last(where: { $0 is EventBasedTimelineItemProtocol }) as? EventBasedTimelineItemProtocol,
+              let newestEventID = newestReply.id.eventID,
+              newestEventID == lastVisibleItemID.eventID else { return }
+        
+        let threads = userSession.clientProxy.threads
+        threads.didRead(threadRootEventID: threadRootEventID,
+                        roomID: roomProxy.id,
+                        until: newestReply.timestamp,
+                        isPrivate: !userSettings.account.sharePresence)
+        
+        if !state.timelineState.isLive {
+            // Replies that arrive after such a timeline has opened don't show in it.
+            threads.scheduleRefresh(isUrgent: false)
+        }
+    }
+    
+    /// Asks the server which of the messages in the conversation have started a thread.
+    func loadThreadsOnServer(for timelineItems: [RoomTimelineItemProtocol]) {
+        guard state.areThreadsEnabled, state.timelineKind == .live, state.timelineState.isLive,
+              let oldestMessage = timelineItems.first(where: { $0 is EventBasedTimelineItemProtocol }) as? EventBasedTimelineItemProtocol else { return }
+        
+        Task {
+            let threads = await roomThreads.load(since: oldestMessage.timestamp)
+            guard !threads.isEmpty else { return }
+            state.threadsOnServer.merge(threads.mapValues(withoutUntrustedText)) { $1 }
+        }
+    }
+    
+    /// Asks the server for the right number of replies, see `TimelineViewState.threadSummary`.
+    func updateThreadOnServer(for itemID: TimelineItemIdentifier, threadSummary: TimelineItemThreadSummary?) async {
+        guard let eventID = itemID.eventID,
+              let thread = await roomThreads.thread(eventID, summary: threadSummary).map(withoutUntrustedText),
+              state.threadsOnServer[eventID] != thread else { return }
+        state.threadsOnServer[eventID] = thread
+    }
+    
+    /// In an encrypted room, text that the server can read isn't to be trusted.
+    private func withoutUntrustedText(_ thread: ThreadOnServer) -> ThreadOnServer {
+        guard !roomProxy.infoPublisher.value.isKnownUnencrypted else { return thread }
+        var thread = thread
+        thread.latestReply.body = nil
+        return thread
+    }
+    
+    /// Shows the message that started the thread. A thread opens with its newest replies, so the older ones may have to load first.
+    func scrollToThreadStart() {
+        guard threadStartTask == nil, let threadRootEventID = state.timelineKind.threadRootEventID else { return }
+        
+        guard !state.timelineState.hasLoadedItem(with: threadRootEventID) else {
+            state.timelineState.focussedEvent = .init(eventID: threadRootEventID, appearance: .animated)
+            return
+        }
+        
+        showFocusLoadingIndicator()
+        // Keeps the view model only while a page loads, so that this ends when the member leaves the thread.
+        threadStartTask = Task { [weak self, userIndicatorController] in
+            while await self?.loadOlderReplies(until: threadRootEventID) == true { }
+            userIndicatorController.retractIndicatorWithId(Constants.focusTimelineToastIndicatorID)
+            self?.threadStartTask = nil
+        }
+    }
+    
+    /// Loads a page of older replies, and shows the message that started the thread if it's there.
+    /// - Returns: Whether there is more to load.
+    private func loadOlderReplies(until threadRootEventID: String) async -> Bool {
+        let isLastTry = timelineController.paginationState.backward == .endReached
+        
+        if timelineController.paginationState.backward == .idle,
+           case .failure = await timelineController.paginateBackwards(requestSize: 100) {
+            displayErrorToast(L10n.errorFailedLoadingMessages)
+            return false
+        }
+        
+        // Loaded replies arrive here a moment later, and the timeline can be loading some by itself.
+        try? await Task.sleep(for: .milliseconds(100))
+        
+        if state.timelineState.hasLoadedItem(with: threadRootEventID) {
+            state.timelineState.focussedEvent = .init(eventID: threadRootEventID, appearance: .immediate)
+            return false
+        }
+        if isLastTry {
+            displayErrorToast(L10n.errorMessageNotFound)
+        }
+        return !isLastTry
     }
 }
 

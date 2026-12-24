@@ -26,7 +26,7 @@ from an Element release and takes in the next one about once a month. Plan and t
 | Names instead of Matrix addresses on all other screens. `maria.pop` shows beside a name only where it's needed to tell people apart, or where a person is the subject. The profile copies the full address without showing it | `SENS/Sources/Names`, `ShortAddress` and `SameNames` in Element's files |
 | A request to confirm a device that arrives while the app is paused, or during another confirmation, still shows for as long as it's valid (10 minutes) | `SENS/Sources/DeviceRequests`, `ClientProxy.swift`, `SessionVerificationControllerProxy.swift` and its protocol, `RootFlowCoordinator.swift` |
 | Quiet hours: between two times that the member sets, notifications arrive without a sound and wait in the list. Private calls and messages that name the member still make a sound, if the member wants that. An "@room" doesn't | `SENS/Sources/QuietHours`, `NotificationServiceExtension.swift`, `NotificationHandler.swift`, `NotificationSettingsScreen.swift` |
-| Members add a computer or a second phone by scanning a code (Element has it switched off). The steps name our button on Element's sign-in page, and closing the web page early no longer looks like a failure | `AddComputer.xcstrings`, `AppSettings.swift`, `QRCodeLoginScreenModels.swift`, `QRCodeLoginScreenViewModel.swift` |
+| Members add a computer or a second phone by scanning a code (Element has it switched off). The steps name an address of ours that shows the code at once, and closing the web page early no longer looks like a failure | `AddComputer.xcstrings`, `AppSettings.swift`, `QRCodeLoginScreenModels.swift`, `QRCodeLoginScreenViewModel.swift` |
 | iOS says our name, not "ElementX", when it asks whether to open the sign-in page | `SENS/override.yml`, `ElementX/SupportingFiles/Info.plist` |
 | Logo and green background on the start and confirm screens | `app-logo.imageset`, `launch-background.imageset`, `background-bottom.imageset` |
 | Compiles with Xcode 26.6 as well, for GitHub's ordinary Macs | `Backports.swift` |
@@ -78,8 +78,8 @@ it doesn't know yet (`VerificationMachine::receive_any_event` in `matrix-sdk-cry
 
 ## Not there yet
 
-- Adding a computer: the button on Element's sign-in page and 5 minutes instead of 60 seconds for the code come from the
-  `element_web` and `matrix` roles in the Infrastructure repository. Until they're live, a computer has no button to press.
+- Adding a computer: the address in the first step, element.cusens.eu/telefon, comes from the `element_web` role in the
+  Infrastructure repository. Until that's live, the address shows an error.
 - Notifications: they need SENS's Apple account and our push server (`push.cusens.eu`).
 - The recovery key: Element Web doesn't store keys yet. Until it does, only this app gives SENS one, from a phone that is confirmed.
 

@@ -20,10 +20,10 @@ struct AddComputerTests {
         #expect(AppSettings.volatile().linkNewDeviceEnabled)
     }
     
-    @Test("The steps name our button on Element's sign-in page, and the way to a second phone keeps Element's")
+    @Test("The steps name the address that shows the code at once, and the way to a second phone keeps Element's steps")
     func instructions() {
         let instructions = QRCodeLoginScreenInstructions()
-        #expect(instructions.linkDesktopItems.map { String($0.characters) }[1] == "Select “Sign in with your phone”")
+        #expect(instructions.linkDesktopItems.map { String($0.characters) } == ["On the computer, open element.cusens.eu/telefon", "Scan the QR code with this device"])
         #expect(instructions.linkMobileItems.map { String($0.characters) }[1] == "Select “Sign in with QR code”")
     }
     

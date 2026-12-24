@@ -124,6 +124,7 @@ class RoomScreenViewModel: RoomScreenViewModelType, RoomScreenViewModelProtocol 
     }
     
     func stop() {
+        clientProxy.threads.didLeave(roomID: roomProxy.id) // SENS
         Task {
             // When navigating away from the room, we need to mark the room as both read
             // and fully read for Synapse to clear this room from the app's badge count.
@@ -174,6 +175,13 @@ class RoomScreenViewModel: RoomScreenViewModelType, RoomScreenViewModelProtocol 
         clientProxy.threads.unreadThreadsPublisher(roomID: roomProxy.id)
             .map { !$0.isEmpty }
             .weakAssign(to: \.state.hasUnreadThreads, on: self)
+            .store(in: &cancellables)
+        clientProxy.threads.didOpen(roomID: roomProxy.id)
+        NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)
+            .sink { [weak self] _ in
+                guard let self else { return }
+                clientProxy.threads.didLeave(roomID: roomProxy.id)
+            }
             .store(in: &cancellables)
         
         userSettings.account.liveLocationSharingSessionsByRoomIDPublisher

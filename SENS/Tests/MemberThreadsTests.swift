@@ -13,16 +13,17 @@ import Testing
 /// Runs against a stand-in for the homeserver.
 final class MemberThreadsTests {
     private let room = "!room:example.com"
+    private let settings = UserSettings.mock().account
     private let threads: MemberThreads
     
-    private var unread: [String: MemberThreads.Unread] {
+    private var unread: [String: UnreadReplies] {
         threads.unreadPublisher.value[room] ?? [:]
     }
     
     init() {
         ThreadsServer.reset()
         let client = ClientSDKMock(.init())
-        threads = MemberThreads(client: client, urlSession: ThreadsServer.urlSession)
+        threads = MemberThreads(client: client, settings: settings, urlSession: ThreadsServer.urlSession)
     }
     
     isolated deinit {
@@ -147,6 +148,154 @@ final class MemberThreadsTests {
         threads.didRead(threadRootEventID: "$one", roomID: room, until: ThreadsServer.start.addingTimeInterval(60), isPrivate: false)
         #expect(unread == ["$one": .init(notifications: 1, mentions: 1)])
     }
+    
+    // MARK: - The number beside a room
+    
+    @Test("Replies count for their room until the member opens it, also after a restart, and their thread keeps its mark")
+    func openRoom() async {
+        ThreadsServer.setUnread([room: ["$one": (3, 1), "$two": (1, 0)], "!other:example.com": ["$other": (2, 0)]])
+        await threads.refresh()
+        #expect(threads.unseenReplies(roomID: room) == .init(notifications: 4, mentions: 1))
+        
+        threads.didOpen(roomID: room)
+        #expect(threads.unseenReplies(roomID: room) == .init())
+        #expect(threads.unseenReplies(roomID: "!other:example.com") == .init(notifications: 2, mentions: 0))
+        #expect(unread == ["$one": .init(notifications: 3, mentions: 1), "$two": .init(notifications: 1, mentions: 0)])
+        
+        let afterRestart = makeThreadsAfterRestart()
+        await afterRestart.refresh()
+        #expect(afterRestart.unreadPublisher.value[room]?.count == 2)
+        #expect(afterRestart.unseenReplies(roomID: room) == .init())
+        #expect(afterRestart.unseenReplies(roomID: "!other:example.com") == .init(notifications: 2, mentions: 0))
+    }
+    
+    @Test("A reply after the member has opened the room counts until they leave it, and only that one")
+    func replyInOpenRoom() async {
+        ThreadsServer.setUnread([room: ["$one": (3, 0)]])
+        await threads.refresh()
+        threads.didOpen(roomID: room)
+        
+        threads.add(makeReply("$new", in: "$one", at: 20, isMention: true))
+        #expect(threads.unseenReplies(roomID: room) == .init(notifications: 1, mentions: 1))
+        
+        for seconds in [30.0, 90] {
+            ThreadsServer.setUnread([room: ["$one": (4, 1)]], at: seconds)
+            await threads.refresh()
+            #expect(threads.unseenReplies(roomID: room) == .init(notifications: 1, mentions: 1))
+        }
+        
+        threads.didLeave(roomID: room)
+        #expect(threads.unseenReplies(roomID: room) == .init())
+        await threads.refresh()
+        #expect(threads.unseenReplies(roomID: room) == .init())
+    }
+    
+    @Test("A reply that the library doesn't report counts from the server's next answer, one that it reports twice counts once")
+    func unreportedReply() async {
+        ThreadsServer.setUnread([room: ["$one": (3, 0)]])
+        await threads.refresh()
+        threads.add(makeReply("$seen", in: "$one", at: 10))
+        threads.didOpen(roomID: room)
+        threads.add(makeReply("$seen", in: "$one", at: 10))
+        threads.add(makeReply("$new", in: "$one", at: 20))
+        #expect(threads.unseenReplies(roomID: room).notifications == 1)
+        
+        ThreadsServer.setUnread([room: ["$one": (5, 0)]], at: 30)
+        await threads.refresh()
+        #expect(threads.unseenReplies(roomID: room).notifications == 1)
+        
+        ThreadsServer.setUnread([room: ["$one": (6, 0)]], at: 90)
+        await threads.refresh()
+        #expect(threads.unseenReplies(roomID: room).notifications == 2)
+    }
+    
+    @Test("Replies don't count in a room that the member opened before the server's first answer, except those since then")
+    func openRoomBeforeAnswer() async {
+        threads.didOpen(roomID: room)
+        threads.add(makeReply("$new", in: "$one", at: secondsUntilNow + 60))
+        
+        ThreadsServer.setUnread([room: ["$one": (4, 0)]], at: secondsUntilNow + 120)
+        await threads.refresh()
+        #expect(unread["$one"]?.notifications == 4)
+        #expect(threads.unseenReplies(roomID: room).notifications == 1)
+    }
+    
+    @Test("Replies count in a room that the member hasn't opened since they last opened the app")
+    func openApp() async throws {
+        threads.didOpen(roomID: room)
+        
+        ThreadsServer.setUnread([room: ["$one": (3, 0)]])
+        let answered = deferFulfillment(threads.unreadPublisher) { !$0.isEmpty }
+        threads.scheduleRefresh(isUrgent: true)
+        // The room was still open. The member leaves it, for example for the room of a notification.
+        threads.didLeave(roomID: room)
+        try await answered.fulfill()
+        #expect(threads.unseenReplies(roomID: room).notifications == 3)
+    }
+    
+    @Test("New replies count after the member has read the thread, here or on another device, no matter how many there were before",
+          arguments: [true, false], [2, 3, 4])
+    func replyAfterReading(isReadHere: Bool, numberOfReplies: Int) async {
+        ThreadsServer.setUnread([room: ["$one": (3, 0)]])
+        await threads.refresh()
+        threads.didOpen(roomID: room)
+        #expect(threads.unseenReplies(roomID: room) == .init())
+        
+        if isReadHere {
+            threads.didRead(threadRootEventID: "$one", roomID: room, until: time(10), isPrivate: false)
+        }
+        for number in 1...numberOfReplies {
+            threads.add(makeReply("$new\(number)", in: "$one", at: 20))
+        }
+        #expect(threads.unseenReplies(roomID: room).notifications == UInt(numberOfReplies))
+        
+        ThreadsServer.setUnread([room: ["$one": (numberOfReplies, 0)]], at: 60)
+        await threads.refresh()
+        #expect(threads.unseenReplies(roomID: room).notifications == UInt(numberOfReplies))
+    }
+    
+    @Test("New replies count after the member has read the thread on another device while the app was closed")
+    func replyWhileClosed() async {
+        ThreadsServer.setUnread([room: ["$one": (3, 0)]])
+        await threads.refresh()
+        threads.didOpen(roomID: room)
+        #expect(threads.unseenReplies(roomID: room) == .init())
+        
+        let afterRestart = makeThreadsAfterRestart()
+        ThreadsServer.setUnread([room: ["$one": (2, 0)]], at: 60)
+        await afterRestart.refresh()
+        #expect(afterRestart.unseenReplies(roomID: room).notifications == 2)
+    }
+    
+    @Test("A new mention counts as one after a restart, although the server doesn't know about the older one")
+    func mentionAfterRestart() async {
+        ThreadsServer.setUnread([:])
+        await threads.refresh()
+        threads.add(makeReply("$hidden", in: "$one", at: 10, isMention: true))
+        threads.didOpen(roomID: room)
+        #expect(threads.unseenReplies(roomID: room) == .init())
+        
+        let afterRestart = makeThreadsAfterRestart()
+        ThreadsServer.setUnread([room: ["$one": (1, 0)]], at: 20)
+        await afterRestart.refresh()
+        #expect(afterRestart.unseenReplies(roomID: room) == .init())
+        
+        afterRestart.add(makeReply("$new", in: "$one", at: 30, isMention: true))
+        #expect(afterRestart.unseenReplies(roomID: room) == .init(notifications: 1, mentions: 1))
+    }
+    
+    @Test("Nothing is remembered about a member who signs out while a room is open")
+    func signOut() async {
+        ThreadsServer.setUnread([room: ["$one": (3, 0)]])
+        await threads.refresh()
+        
+        threads.forgetSettings()
+        threads.didLeave(roomID: room)
+        #expect(threads.unseenReplies(roomID: room) == .init())
+        #expect(settings.seenRepliesByRoomID.isEmpty)
+    }
+    
+    // MARK: - Reading threads
     
     @Test("The server hears again about a thread that the member read while the phone was offline")
     func readOffline() async {
@@ -287,8 +436,21 @@ final class MemberThreadsTests {
     
     // MARK: - Helpers
     
+    /// For replies that arrive before the server's first answer. Until then the phone's clock counts.
+    private var secondsUntilNow: TimeInterval {
+        max(Date.now.timeIntervalSince(ThreadsServer.start), 0)
+    }
+    
+    private func makeThreadsAfterRestart() -> MemberThreads {
+        MemberThreads(client: ClientSDKMock(.init()), settings: settings, urlSession: ThreadsServer.urlSession)
+    }
+    
+    private func time(_ seconds: TimeInterval) -> Date {
+        ThreadsServer.start.addingTimeInterval(seconds)
+    }
+    
     private func makeReply(_ eventID: String, in thread: String, at seconds: TimeInterval, isMention: Bool = false) -> MemberThreads.Reply {
-        .init(eventID: eventID, threadRootEventID: thread, roomID: room, date: ThreadsServer.start.addingTimeInterval(seconds), isMention: isMention)
+        .init(eventID: eventID, threadRootEventID: thread, roomID: room, date: time(seconds), isMention: isMention)
     }
 }
 

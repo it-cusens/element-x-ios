@@ -22,7 +22,7 @@ from an Element release and takes in the next one about once a month. Plan and t
 | The conversation list shows the space under each room's name, because every branch has rooms with the same name. In several spaces, the smallest one counts | `SENS/Sources/RoomSpaces`, `HomeScreenModels.swift`, `HomeScreenViewModel.swift`, the three cells in `HomeScreen/View` |
 | A notification or a ringing call names the branch beside the room, for example "Anunțuri · Cluj" | `NotificationSpace.swift` in `SENS/Sources/RoomSpaces`, `AccountSettings.swift`, `HomeScreenViewModel.swift`, `NotificationContentBuilder.swift`, `NotificationHandler.swift` |
 | Members can jump to the first unread message in a conversation (Element has it only in test versions). When many unread messages load while scrolling up, the SDK can put the line "New" up to 20 messages too low, with and without the button | `AppSettings.swift` |
-| Threads are on for everyone (Element has them in Labs). Unread replies count in the conversation list and on the app's icon, and have a dot on the threads button, in the list of threads and under the message that started the thread | `SENS/Sources/Threads`, `AppSettings.swift`, `ClientProxy.swift`, `HomeScreenViewModel.swift`, `NotificationService.swift`, `RoomScreen.swift`, `RoomThreadListScreen` |
+| Threads are on for everyone (Element has them in Labs). Unread replies count in the conversation list and on the app's icon until the member has been in the conversation. They have a dot on the threads button, in the list of threads and under the message that started the thread until the member has read them | `SENS/Sources/Threads`, `AppSettings.swift`, `AccountSettings.swift`, `ClientProxy.swift`, `HomeScreenViewModel.swift`, `NotificationService.swift`, `RoomScreen.swift`, `RoomScreenViewModel.swift`, `RoomThreadListScreen` |
 | The line under a message shows the server's number of replies, because the SDK's is often too low, and it no longer looks as if it's loading for good. It also stays under older messages when the app is opened again. In a thread, a button goes up to the message that started it | `RoomThreads.swift`, `ThreadsInTimeline.swift`, `TimelineViewModel.swift`, `TimelineThreadSummaryView.swift`, `TimelineTableViewController.swift`, `ThreadTimelineScreen.swift` |
 | `maria.pop` instead of `@maria.pop:cusens.eu` in the conversation list, and wherever a sender has no name or shares it with someone. People on other servers keep the full address | `SENS/Sources/Names`, `RoomSummary.swift`, `TimelineItemSender.swift`, `RoomStateEventStringBuilder.swift` |
 | Names instead of Matrix addresses on all other screens. `maria.pop` shows beside a name only where it's needed to tell people apart, or where a person is the subject. The profile copies the full address without showing it | `SENS/Sources/Names`, `ShortAddress` and `SameNames` in Element's files |
@@ -89,6 +89,9 @@ The SDK counts unread replies for each thread, but its Swift interface doesn't p
 room's numbers. So `MemberThreads` asks the server when the app opens and then at most once a minute, while something changes
 in the list. In between it adds the replies that the SDK reports.
 
+The number beside a conversation leaves out the replies that were there when the member was last in it. The phone remembers how
+many that were in each thread (`seenRepliesByRoomID`), because the server only knows whether a thread was read.
+
 Our server has an address of its own for this, `/_synapse/client/eu.cusens/unread_threads` (`unread_threads.py`, role `matrix` in
 the Infrastructure repository). A server without it is asked through `/sync`, at most every ten minutes, because it goes through
 all of the member's rooms: about a second of work for 200 rooms, also if the filter names only some of them. **Never add `since`
@@ -102,6 +105,12 @@ Known limits:
 
 - "Unread" above the conversation list is the SDK's filter. It leaves out a conversation that has only unread replies.
 - A thread that was read on another device keeps its mark here until the next time the app asks.
+- Each phone or tablet remembers for itself which conversations the member has been in since the last reply.
+- If a thread is read on another device while the app is closed, and at least as many new replies arrive as there were before,
+  the number beside the conversation is too low or missing. The thread has its dot. To put that right, the server's answer would
+  have to say when each thread was last read.
+- If someone deletes an unread reply that no longer counted, the other unread replies of that thread count again until the
+  member opens the conversation.
 - In an encrypted room the server can't see who a reply names. The "@" is there as long as the app runs, and after that the
   thread has an ordinary mark.
 - Without a connection, older messages have no line for their thread. The threads button at the top still leads there.

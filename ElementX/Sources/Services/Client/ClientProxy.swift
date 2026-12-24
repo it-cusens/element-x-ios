@@ -34,7 +34,7 @@ class ClientProxy: ClientProxyProtocol {
     private var syncServiceStateUpdateTaskHandle: TaskHandle?
     
     private lazy var newDeviceCheck = NewDeviceCheck(client: client) // SENS
-    private(set) lazy var threads = MemberThreads(client: client) // SENS
+    private(set) lazy var threads = MemberThreads(client: client, settings: userSettings.account) // SENS
     private(set) lazy var plannedMessages = PlannedMessages(client: client, file: .init(userID: userID), settings: userSettings.account) // SENS
     private(set) lazy var eventCards = EventCards(client: client) // SENS
     private(set) lazy var apps = MemberApps(client: client) // SENS
@@ -747,6 +747,7 @@ class ClientProxy: ClientProxyProtocol {
     }
     
     func logout() async {
+        threads.forgetSettings() // SENS: open rooms close only after the account's settings are gone.
         do {
             try await client.logout()
         } catch {

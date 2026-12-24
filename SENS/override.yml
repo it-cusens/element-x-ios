@@ -39,10 +39,12 @@ targets:
     - path: Sources/QuietHours/QuietHours.swift
     - path: Sources/RoomSpaces/NotificationSpace.swift
     - path: Sources/SendLater/PlannedMessage.swift
+    - path: Sources/Threads/UnreadReplies.swift
   ShareExtension:
     sources:
     - path: Sources/SessionFolders.swift
     - path: Sources/SendLater/PlannedMessage.swift
+    - path: Sources/Threads/UnreadReplies.swift
   UnitTests:
     sources:
     - path: Tests

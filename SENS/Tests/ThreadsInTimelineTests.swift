@@ -9,6 +9,7 @@ import Combine
 @testable import ElementX
 import Foundation
 import MatrixRustSDKMocks
+import SwiftUI
 import Testing
 import UserNotifications
 
@@ -28,8 +29,9 @@ final class ThreadsInTimelineTests {
     
     // MARK: - List of conversations
     
-    @Test("Unread replies count for their conversation and for the app's icon, and go once the thread is read")
-    func roomList() async throws {
+    @Test("Unread replies count for their conversation and for the app's icon until the member has read the thread or been in the conversation",
+          arguments: [true, false])
+    func roomList(isThreadRead: Bool) async throws {
         let clientProxy = ClientProxyMock(.init(roomSummaryProvider: RoomSummaryProviderMock(.init(state: .loaded(.mockRooms))),
                                                 totalUnreadNotifications: 5,
                                                 threads: threads))
@@ -48,9 +50,38 @@ final class ThreadsInTimelineTests {
         #expect(clientProxy.unreadCount == 7)
         
         let deferred = deferFulfillment(viewModel.context.$viewState) { [room] in $0.rooms.first { $0.id == room }?.badges.isDotShown == false }
-        threads.didRead(threadRootEventID: "$root", roomID: room, until: .now, isPrivate: false)
+        if isThreadRead {
+            threads.didRead(threadRootEventID: "$root", roomID: room, until: .now, isPrivate: false)
+        } else {
+            threads.didOpen(roomID: room)
+        }
         try await deferred.fulfill()
         #expect(clientProxy.unreadCount == 5)
+        #expect(threads.unreadPublisher.value.isEmpty == isThreadRead)
+    }
+    
+    @Test("Opening a conversation takes the replies out of its number, and so does leaving it or the app. The button for its threads keeps the mark",
+          arguments: [true, false])
+    func conversation(isLeavingApp: Bool) {
+        #expect(threads.unseenReplies(roomID: room).notifications == 2)
+        let userSession = UserSessionMock(.init(clientProxy: ClientProxyMock(.init(threads: threads))))
+        let viewModel = RoomScreenViewModel(userSession: userSession,
+                                            roomProxy: JoinedRoomProxyMock(.init(id: room, name: "")),
+                                            initialSelectedPinnedEventID: nil,
+                                            analyticsService: AnalyticsServiceMock(.init()),
+                                            userIndicatorController: UserIndicatorControllerMock())
+        #expect(threads.unseenReplies(roomID: room) == .init())
+        #expect(viewModel.state.hasUnreadThreads)
+        
+        threads.add(.init(eventID: "$new", threadRootEventID: "$root", roomID: room, date: .now + 60, isMention: false))
+        #expect(threads.unseenReplies(roomID: room).notifications == 1)
+        if isLeavingApp {
+            NotificationCenter.default.post(name: UIApplication.willResignActiveNotification, object: nil)
+        } else {
+            viewModel.stop()
+        }
+        #expect(threads.unseenReplies(roomID: room) == .init())
+        #expect(viewModel.state.hasUnreadThreads)
     }
     
     @Test("The notification of a reply goes only once the server has said that its thread is read")

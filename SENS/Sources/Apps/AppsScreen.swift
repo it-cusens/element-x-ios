@@ -180,10 +180,12 @@ enum AppsTexts {
 struct AppsScreen_Previews: PreviewProvider {
     private static let apps = [
         app("Docs", "Ghidurile și documentele SENS, scrise împreună."),
-        app("Drive SENS", "Fișierele tale și ale filialei, la un loc."),
         app("Email SENS", "Căsuța ta de e-mail SENS."),
-        app("Comisii și departamente", "Cere să te alături unei comisii sau unui departament."),
-        app("Plan", "")
+        app("Drive SENS", "Fișierele tale și ale filialei, la un loc."),
+        app("Plan", ""),
+        app("Meet", "Ședințe video, direct din browser."),
+        app("Forms", "Formulare: cereri, înscrieri, sondaje."),
+        app("Comisii și departamente", "Cere să te alături unei comisii sau unui departament.")
     ]
     
     static var previews: some View {

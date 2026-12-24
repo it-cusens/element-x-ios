@@ -47,8 +47,9 @@ xcrun devicectl device install app --device '<iPhone>' build/Build/Products/Debu
 ## Tests
 
 For each pull request into `sens`, GitHub checks the Romanian texts and runs our own tests (`.github/workflows/sens.yml`). It does
-that on its ordinary Mac (`macos-26`, Xcode 26.6), because Element's choice, `xcode-27`, never gave us a machine. Code that needs
-the iOS 27 SDK therefore goes between `#if compiler(>=6.4)` and `#endif`. A new test class only runs there once it's in that file.
+that on its ordinary Mac (`macos-26`, Xcode 26.6), because Element's choice, `xcode-27`, rarely gave us a machine. When GitHub
+has no Mac at all, it cancels the job after about 20 minutes: start it again later, or run the tests on one's own Mac. Code that
+needs the iOS 27 SDK goes between `#if compiler(>=6.4)` and `#endif`. A new test class only runs there once it's in that file.
 
 `SENS/Tests/WholeApp/run.sh` tests the whole app, on GitHub and on one's own Mac: sign in, read an old message on a new device,
 and confirm a device. It starts a private copy of our servers with made-up people, plays the member's other device itself, and

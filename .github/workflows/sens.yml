@@ -25,9 +25,10 @@ jobs:
 
   tests:
     name: Build and test
-    # Element uses `xcode-27`, but our jobs there never got a machine.
+    # Element uses `xcode-27`, which gave 2 of our first 41 jobs a machine. Intel Macs would be another choice, but Element's
+    # library has no part for them. One job for everything, so that we need only one machine.
     runs-on: macos-26
-    timeout-minutes: 60
+    timeout-minutes: 120
 
     concurrency:
       group: ${{ format('sens-{0}', github.ref) }}
@@ -50,44 +51,6 @@ jobs:
           rm ElementX.xcodeproj/project.xcproj
           xcodegen
 
-      - name: Restore compilation cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/Library/Developer/Xcode/CompilationCache.noindex
-          key: sens-xcode-26.6-${{ github.sha }}
-          restore-keys: sens-xcode-26.6-
-
-      # Only what we added. Element tests the rest before each release.
-      - name: Build the app and run our tests
-        run: |
-          set -o pipefail
-          xcodebuild test -scheme UnitTests -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.5,arch=arm64' \
-            -only-testing:UnitTests/VaultKeyTests -only-testing:UnitTests/RecoveryKeeperTests -only-testing:UnitTests/HelpMailTests -only-testing:UnitTests/ServerUnreachableTests -only-testing:UnitTests/SessionFoldersTests -only-testing:UnitTests/RoomSpacesTests -only-testing:UnitTests/ShortAddressTests -only-testing:UnitTests/SameNamesTests -only-testing:UnitTests/NamesOnScreensTests -only-testing:UnitTests/ElementTextsTests -only-testing:UnitTests/NewDeviceCheckTests -only-testing:UnitTests/SessionVerificationControllerProxyTests -only-testing:UnitTests/SENSConfigurationTests -only-testing:UnitTests/RootFlowCoordinatorTests -only-testing:UnitTests/QuietHoursTests -only-testing:UnitTests/AddComputerTests -only-testing:UnitTests/QRCodeLoginScreenViewModelTests \
-            -skipMacroValidation -skipPackagePluginValidation \
-            COMPILATION_CACHE_ENABLE_CACHING=YES COMPILATION_CACHE_CAS_PATH=$HOME/Library/Developer/Xcode/CompilationCache.noindex \
-            | xcbeautify -q --disable-logging --is-ci --renderer github-actions
-
-  whole-app:
-    name: Test the whole app
-    runs-on: macos-26
-    timeout-minutes: 90
-
-    concurrency:
-      group: ${{ format('sens-whole-app-{0}', github.ref) }}
-      cancel-in-progress: true
-
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Set up Xcode
-        run: |
-          sudo xcode-select -s /Applications/Xcode_26.6.app
-          brew install xcodegen
-          sed -i '' '/projectFileFormat: xcproj/d' project.yml
-          rm ElementX.xcodeproj/project.xcproj
-
       - name: Restore the test server
         id: server
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -109,19 +72,33 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/Library/Developer/Xcode/CompilationCache.noindex
-          key: sens-whole-app-xcode-26.6-${{ github.sha }}
-          restore-keys: |
-            sens-whole-app-xcode-26.6-
-            sens-xcode-26.6-
+          key: sens-xcode-26.6-${{ github.sha }}
+          restore-keys: sens-xcode-26.6-
 
-      - name: Sign in, open an old message, confirm a device
+      - name: Turn on the compilation cache
+        env:
+          SETTINGS: ${{ runner.temp }}/compilation-cache.xcconfig
+        run: |
+          echo "COMPILATION_CACHE_ENABLE_CACHING = YES" >"$SETTINGS"
+          echo "COMPILATION_CACHE_CAS_PATH = $HOME/Library/Developer/Xcode/CompilationCache.noindex" >>"$SETTINGS"
+
+      # Only what we added. Element tests the rest before each release.
+      - name: Build the app and run our tests
+        env:
+          XCODE_XCCONFIG_FILE: ${{ runner.temp }}/compilation-cache.xcconfig
+        run: |
+          set -o pipefail
+          xcodebuild test -scheme UnitTests -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.5,arch=arm64' \
+            -only-testing:UnitTests/VaultKeyTests -only-testing:UnitTests/RecoveryKeeperTests -only-testing:UnitTests/HelpMailTests -only-testing:UnitTests/ServerUnreachableTests -only-testing:UnitTests/SessionFoldersTests -only-testing:UnitTests/RoomSpacesTests -only-testing:UnitTests/ShortAddressTests -only-testing:UnitTests/SameNamesTests -only-testing:UnitTests/NamesOnScreensTests -only-testing:UnitTests/ElementTextsTests -only-testing:UnitTests/NewDeviceCheckTests -only-testing:UnitTests/SessionVerificationControllerProxyTests -only-testing:UnitTests/SENSConfigurationTests -only-testing:UnitTests/RootFlowCoordinatorTests -only-testing:UnitTests/QuietHoursTests -only-testing:UnitTests/AddComputerTests -only-testing:UnitTests/QRCodeLoginScreenViewModelTests \
+            -skipMacroValidation -skipPackagePluginValidation \
+            | xcbeautify -q --disable-logging --is-ci --renderer github-actions
+
+      - name: Test the whole app
+        if: ${{ !cancelled() }}
         env:
           SENS_TEST_RESULTS: ${{ runner.temp }}/whole-app
           XCODE_XCCONFIG_FILE: ${{ runner.temp }}/compilation-cache.xcconfig
-        run: |
-          echo "COMPILATION_CACHE_ENABLE_CACHING = YES" >"$XCODE_XCCONFIG_FILE"
-          echo "COMPILATION_CACHE_CAS_PATH = $HOME/Library/Developer/Xcode/CompilationCache.noindex" >>"$XCODE_XCCONFIG_FILE"
-          SENS/Tests/WholeApp/run.sh
+        run: SENS/Tests/WholeApp/run.sh
 
       - name: Keep the video and logs of a failed test
         if: failure()

@@ -138,10 +138,8 @@ Known limits:
 
 ## Not there yet
 
-- Adding a computer: the address in the first step, element.cusens.eu/telefon, comes from the `element_web` role in the
-  Infrastructure repository. Until that's live, the address shows an error.
-- Unread replies in threads: until `unread_threads.py` runs on our server (same role), the app asks through `/sync`.
-- The bell in a thread: it shows once `thread_notifications.py` runs on our server (role `matrix` in the Infrastructure repository).
+- The bell in a thread: it shows for the accounts that `thread_notifications.py` covers on our server (role `matrix` in the
+  Infrastructure repository). For now that's a trial, not every member.
 - Notifications: they need SENS's Apple account and our push server (`push.cusens.eu`).
 - The recovery key: Element Web doesn't store keys yet. Until it does, only this app gives SENS one, from a phone that is confirmed.
 

@@ -21,6 +21,7 @@ from an Element release and takes in the next one about once a month. Plan and t
 | Names instead of Matrix addresses on all other screens. `maria.pop` shows beside a name only where it's needed to tell people apart, or where a person is the subject. The profile copies the full address without showing it | `SENS/Sources/Names`, `ShortAddress` and `SameNames` in Element's files |
 | A request to confirm a device that arrives while the app is paused, or during another confirmation, still shows for as long as it's valid (10 minutes) | `SENS/Sources/DeviceRequests`, `ClientProxy.swift`, `SessionVerificationControllerProxy.swift` and its protocol, `RootFlowCoordinator.swift` |
 | Logo and green background on the start and confirm screens | `app-logo.imageset`, `launch-background.imageset`, `background-bottom.imageset` |
+| Compiles with Xcode 26.6 as well, for GitHub's ordinary Macs | `Backports.swift` |
 | No analytics, crash reports or maps from Element's services | `Components/Secrets/Secrets.swift` |
 
 Our code lives in `SENS/`. In Element's files, look for `SENS:`.
@@ -39,6 +40,12 @@ xcodebuild -scheme ElementX -destination 'platform=iOS,name=<iPhone>' -derivedDa
 xcrun devicectl device install app --device '<iPhone>' build/Build/Products/Debug-iphoneos/ElementX.app
 ```
 
+## Tests
+
+For each pull request into `sens`, GitHub checks the Romanian texts and runs our own tests (`.github/workflows/sens.yml`). It does
+that on its ordinary Mac (`macos-26`, Xcode 26.6), because Element's choice, `xcode-27`, never gave us a machine. Code that needs
+the iOS 27 SDK therefore goes between `#if compiler(>=6.4)` and `#endif`. A new test class only runs there once it's in that file.
+
 ## Take in a new Element release
 
 ```bash
@@ -51,7 +58,7 @@ Then check that `RecoveryKeeper.confirm` is still called right after sign-in, be
 it doesn't know yet (`VerificationMachine::receive_any_event` in `matrix-sdk-crypto`; still so in 26.12.17).
 
 `SENS/Tools/check-romanian.py` lists the texts that need ours: new ones that Element has only in English or with
-"dumneavoastră", and ours that no longer fit Element's. GitHub runs it too. New texts for members go past a Romanian reviewer.
+"dumneavoastră", and ours that no longer fit Element's. New texts for members go past a Romanian reviewer.
 
 ## Not there yet
 

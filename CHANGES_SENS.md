@@ -33,6 +33,7 @@ from an Element release and takes in the next one about once a month. Plan and t
 | "Send later": holding the send button, or "+", schedules a message for a time in the next 24 hours. A line above the composer leads to the room's scheduled messages, to change or cancel them. A row in the settings leads to those of all rooms, to change their time or cancel them. One that the server didn't send says so there | `SENS/Sources/SendLater`, `ComposerToolbar.swift`, `RoomAttachmentPicker.swift`, `RoomScreen.swift`, `RoomScreenCoordinator.swift`, `SettingsScreen.swift` and its coordinator, `AccountSettings.swift`, `ClientProxy.swift` and its protocol |
 | Event cards: "Event" under "+" sends a meeting with its time, place and details, and members answer "I'm coming" or "I can't" on the card. Everyone sees who's coming. Whoever made the card can change or cancel it, and the others are told. "Add to calendar" opens Apple's own page | `SENS/Sources/Events`, `Events.xcstrings`, `PollRoomTimelineItem.swift`, `PollView.swift`, `RoomTimelineItemFactory.swift`, `RoomEventStringBuilder.swift`, `TimelineItemMenuActionProvider.swift`, `TimelineModels.swift`, `TimelineViewModel.swift`, `TimelineView.swift`, `RoomAttachmentPicker.swift`, `RoomScreenCoordinator.swift`, `RoomFlowCoordinator.swift`, `ClientProxy.swift` and its protocol |
 | Members add a computer or a second phone by scanning a code (Element has it switched off). The steps name an address of ours that shows the code at once, and closing the web page early no longer looks like a failure | `AddComputer.xcstrings`, `AppSettings.swift`, `QRCodeLoginScreenModels.swift`, `QRCodeLoginScreenViewModel.swift` |
+| A third tab beside the conversations with all SENS apps that the member may open. A tap opens the browser, where the member is usually signed in already ("Apps" below). The list, the lines and the pictures come from Authentik through our server, so nothing here has to follow a new app | `SENS/Sources/Apps`, `UserSessionFlowCoordinator.swift`, `ClientProxy.swift` and its protocol |
 | iOS says our name, not "ElementX", when it asks whether to open the sign-in page | `SENS/override.yml`, `ElementX/SupportingFiles/Info.plist` |
 | Logo and green background on the start and confirm screens | `app-logo.imageset`, `launch-background.imageset`, `background-bottom.imageset` |
 | Compiles with Xcode 26.6 as well, for GitHub's ordinary Macs | `Backports.swift` |
@@ -164,10 +165,26 @@ Known limits:
 
 After an Element release, `EventsInTimelineTests` shows whether polls still become cards.
 
+## Apps
+
+A tap hands the address to iOS. An installed app only opens instead of the browser if that app and the address name each other.
+None of ours is known to do that, so the page says "browser".
+
+Whether the member has to sign in there:
+
+- Usually not: our app signs in through Safari's own window, which shares Authentik's cookie with Safari. It lasts 60 days.
+- Once, if the phone was added by scanning a code, if another browser is the default one, after signing out of SENS, or when the 60
+  days are over.
+- The webmail always asks for the address and the password. It doesn't use the SENS sign-in.
+
+The list stays when the server can't be reached. An SVG picture shows as the app's first letter, because iOS can't read it.
+
 ## Not there yet
 
 - The bell in a thread: it shows for the accounts that `thread_notifications.py` covers on our server (role `matrix` in the
   Infrastructure repository). For now that's a trial, not every member.
+- The tab with the apps: its list needs `menu.py` on our server (role `element_keys` in the Infrastructure repository). Until then the
+  tab offers the page with the apps in the browser.
 - Notifications: they need SENS's Apple account and our push server (`push.cusens.eu`).
 - The recovery key: Element Web doesn't store keys yet. Until it does, only this app gives SENS one, from a phone that is confirmed.
 

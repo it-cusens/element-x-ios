@@ -18,6 +18,8 @@ enum SENSConfiguration {
     static let pushGatewayURL: URL = "https://push.cusens.eu"
     
     static let websiteURL: URL = "https://cusens.eu"
+    /// The page with all of SENS's apps that members see after signing in.
+    static let appsPageURL: URL = "https://authentik.cusens.eu/if/user/"
     static let privacyURL: URL = "https://cusens.eu/politica-confidentialitate"
     static let logoURL: URL = "https://cms.cusens.eu/uploads/logo_green_1280_a0452827f0.png"
     static let guideURL: URL = "https://docs.cusens.eu/s/3607fa6e-37ae-4989-a7a3-ef9eacfad522/doc/2-intra-pe-element-4aGmdDfYVj"

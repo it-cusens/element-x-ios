@@ -1,0 +1,48 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "apps" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Apps" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Aplicații" } }
+      }
+    },
+    "apps_footer" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The apps open in your browser." } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Aplicațiile se deschid în browser." } }
+      }
+    },
+    "apps_none" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "You don't have any SENS apps yet" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Încă nu ai aplicații SENS" } }
+      }
+    },
+    "apps_none_message" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "When you get access to one, it shows up here." } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Când primești acces la una, o găsești aici." } }
+      }
+    },
+    "apps_not_loaded" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "We can't show your apps right now" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Nu-ți putem arăta aplicațiile acum" } }
+      }
+    },
+    "apps_not_loaded_message" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "You can find them all in your browser too, with your SENS account." } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Le găsești pe toate și în browser, cu contul tău SENS." } }
+      }
+    },
+    "apps_open_page" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Open in the browser" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Deschide în browser" } }
+      }
+    }
+  },
+  "version" : "1.0"
+}

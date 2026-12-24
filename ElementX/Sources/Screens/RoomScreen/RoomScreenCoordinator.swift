@@ -54,6 +54,7 @@ final class RoomScreenCoordinator: CoordinatorProtocol {
     private var timelineViewModel: TimelineViewModelProtocol
     private var composerViewModel: ComposerToolbarViewModelProtocol
     private let userSettings: UserSettings
+    private let sendLater: SendLater // SENS
     
     private var cancellables = Set<AnyCancellable>()
     
@@ -103,6 +104,9 @@ final class RoomScreenCoordinator: CoordinatorProtocol {
                                                          composerDraftService: parameters.composerDraftService,
                                                          imagePackProvider: parameters.userSession.clientProxy.imagePackProvider(roomID: parameters.roomProxy.id))
         self.composerViewModel = composerViewModel
+        // SENS
+        sendLater = SendLater(parameters.userSession.clientProxy.plannedMessages, room: parameters.roomProxy, composer: composerViewModel,
+                              userIndicatorController: parameters.userIndicatorController)
     }
     
     // MARK: - Public
@@ -168,6 +172,7 @@ final class RoomScreenCoordinator: CoordinatorProtocol {
             .sink { [weak self] action in
                 guard let self else { return }
                 
+                if sendLater.takes(action) { return } // SENS
                 timelineViewModel.process(composerAction: action)
             }
             .store(in: &cancellables)
@@ -241,7 +246,8 @@ final class RoomScreenCoordinator: CoordinatorProtocol {
         
         return AnyView(RoomScreen(context: roomViewModel.context,
                                   timelineContext: timelineViewModel.context,
-                                  composerToolbar: composerToolbar))
+                                  composerToolbar: composerToolbar)
+                .sendLater(sendLater)) // SENS
     }
 }
 

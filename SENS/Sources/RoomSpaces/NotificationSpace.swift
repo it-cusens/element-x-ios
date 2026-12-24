@@ -8,15 +8,21 @@
 import Foundation
 
 nonisolated extension NotificationItemProxyProtocol {
-    /// The room as notifications and calls name it, for example "Anunțuri · Cluj". The line is short, so "Filiala" is left out.
+    /// The room as notifications and calls name it, for example "Anunțuri · Cluj".
     /// - Parameter spaceNames: The name of the space that each room belongs to, by the room's ID.
     func roomNameWithSpace(_ spaceNames: [String: String]) -> String {
         guard !isDM, let spaceName = spaceNames[roomID], !isRoomSpace else { return roomDisplayName }
-        
+        return roomDisplayName.withSpaceName(spaceName)
+    }
+}
+
+nonisolated extension String {
+    /// A room's name with the one of its space, for example "Anunțuri · Cluj". The line is short, so "Filiala" is left out.
+    func withSpaceName(_ spaceName: String) -> String {
         let branch = "Filiala "
         let shortName = spaceName.hasPrefix(branch) ? String(spaceName.dropFirst(branch.count)) : spaceName
         // Whole words only: "Dezvoltare" doesn't name the branch Olt.
-        let isNamed = " \(roomDisplayName) ".localizedStandardContains(" \(shortName) ")
-        return isNamed ? roomDisplayName : "\(roomDisplayName) · \(shortName)"
+        let isNamed = " \(self) ".localizedStandardContains(" \(shortName) ")
+        return isNamed ? self : "\(self) · \(shortName)"
     }
 }

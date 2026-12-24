@@ -170,6 +170,7 @@ struct ComposerToolbar: View {
             .animation(.linear(duration: 0.1).disabledDuringTests(), value: context.viewState.sendButtonDisabled)
             .keyboardShortcut(.return, modifiers: [.command])
             .accessibilityIdentifier(A11yIdentifiers.roomScreen.sendButton)
+            .offersSendLater(context.viewState) // SENS
     }
     
     private var messageComposer: some View {

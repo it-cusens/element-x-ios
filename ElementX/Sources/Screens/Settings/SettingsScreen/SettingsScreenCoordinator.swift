@@ -47,6 +47,7 @@ enum SettingsScreenCoordinatorAction {
 
 final class SettingsScreenCoordinator: CoordinatorProtocol {
     private var viewModel: SettingsScreenViewModelProtocol
+    private let sendLater: SendLater // SENS
     
     private let actionsSubject: PassthroughSubject<SettingsScreenCoordinatorAction, Never> = .init()
     var actions: AnyPublisher<SettingsScreenCoordinatorAction, Never> {
@@ -62,6 +63,8 @@ final class SettingsScreenCoordinator: CoordinatorProtocol {
                                             availableSessionsPublisher: parameters.availableSessionsPublisher,
                                             isInSecondaryWindow: parameters.isInSecondaryWindow,
                                             userIndicatorController: parameters.userIndicatorController)
+        // SENS: the planned messages of all rooms.
+        sendLater = SendLater(parameters.userSession.clientProxy.plannedMessages, userIndicatorController: parameters.userIndicatorController)
         
         viewModel.actions
             .sink { [weak self] action in
@@ -122,6 +125,7 @@ final class SettingsScreenCoordinator: CoordinatorProtocol {
     // MARK: - Public
     
     func toPresentable() -> AnyView {
-        AnyView(SettingsScreen(context: viewModel.context))
+        AnyView(SettingsScreen(context: viewModel.context)
+            .environment(sendLater)) // SENS
     }
 }

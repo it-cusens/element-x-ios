@@ -22,17 +22,21 @@ final class RecoveryKeeper {
     private let client: ClientProtocol
     let requests: MemberRequests
     private let userDefaults: UserDefaults
+    private let check: StoredKeyCheck
     
-    init(client: ClientProtocol, requests: MemberRequests? = nil, userDefaults: UserDefaults = .standard) {
+    init(client: ClientProtocol, requests: MemberRequests? = nil, userDefaults: UserDefaults = .standard, check: StoredKeyCheck? = nil) {
         self.client = client
         self.requests = requests ?? MemberRequests(client: client, keyServiceURL: SENSConfiguration.keyServiceURL)
         self.userDefaults = userDefaults
+        self.check = check ?? StoredKeyCheck()
     }
     
     /// Confirms a phone that has just signed in, before its first sync. Returns `false` when the member has to do it.
     static func confirm(_ client: ClientProtocol) async -> Bool {
+        let userID = try? client.userId()
+        if let userID { checks[userID] = nil } // From an earlier sign-in.
         do {
-            return try await RecoveryKeeper(client: client).confirm()
+            return try await RecoveryKeeper(client: client, check: userID.map(Self.check(for:))).confirm()
         } catch {
             MXLog.error("[SENS] Couldn't confirm this phone: \(error)")
             return false
@@ -43,27 +47,44 @@ final class RecoveryKeeper {
     private static var clients: [String: () -> ClientProtocol?] = [:]
     
     static func keeper(for userID: String) -> RecoveryKeeper? {
-        clients[userID]?().map { RecoveryKeeper(client: $0) }
+        clients[userID]?().map { RecoveryKeeper(client: $0, check: check(for: userID)) }
+    }
+    
+    /// What the confirm screen shows, by the member's ID.
+    private static var checks: [String: StoredKeyCheck] = [:]
+    
+    static func check(for userID: String) -> StoredKeyCheck {
+        if let check = checks[userID] { return check }
+        let check = StoredKeyCheck { keeper(for: userID) }
+        checks[userID] = check
+        return check
     }
     
     /// Makes sure SENS has a key, as soon as the phone is confirmed.
     static func keepKeyStored(for client: ClientProtocol) {
-        if let userID = try? client.userId() {
+        let userID = try? client.userId()
+        if let userID {
             clients[userID] = { [weak client] in client }
         }
+        let check = userID.map(Self.check(for:))
+        // Each start of the app, or of its client, may try once.
+        check?.isDone = false
+        check?.isConfirming = false
         Task { [weak client] in
             await client?.encryption().waitForE2eeInitializationTasks()
             var nextTry: Date? = .now
             var pause: TimeInterval = 10
             while let state = client?.encryption().verificationState(), state != .verified {
                 if state == .unverified, let client, let time = nextTry, time <= .now {
-                    let isDone = await RecoveryKeeper(client: client).tryStoredKey()
+                    let isDone = await RecoveryKeeper(client: client, check: check).tryStoredKey()
                     nextTry = isDone ? nil : .now + pause
                     pause = min(pause * 2, 300)
                 }
                 try? await Task.sleep(for: .seconds(2))
             }
             guard let client else { return } // Signed out in the meantime.
+            check?.reason = nil
+            check?.isConfirming = false
             
             do {
                 try await RecoveryKeeper(client: client).keepKeyStored()
@@ -76,20 +97,25 @@ final class RecoveryKeeper {
     // MARK: - A new phone
     
     func confirm() async throws -> Bool {
-        guard let keyID = try await requests.state().keyId else {
+        check.reason = .unreachable // For any request that fails.
+        let state = try await requests.state()
+        guard let keyID = state.keyId else {
             MXLog.info("[SENS] No stored key")
+            check.reason = state.optedOut ? .optedOut : .noWorkingKey
             return false
         }
         // Checked before asking for the key, because the member gets an e-mail about each use.
         let vault = try await vault()
         guard vault.isComplete(for: keyID) else {
             MXLog.info("[SENS] The stored key no longer opens everything")
+            check.reason = .noWorkingKey
             return false
         }
         let backup = try await requests.keyBackup()
         let backupVersion = try JSONDecoder().decode(BackupVersion.self, from: Data(backup.utf8)).version
         
         let stored = try await requests.openStoredKey()
+        check.reason = .noWorkingKey // Unless it gets to the end.
         let key = try VaultKey(recoveryKey: stored.recoveryKey)
         let secrets = try DeviceSecrets(masterKey: vault.open(.masterKey, with: key, keyID: stored.keyId),
                                         userSigningKey: vault.open(.userSigningKey, with: key, keyID: stored.keyId),
@@ -101,30 +127,53 @@ final class RecoveryKeeper {
         let bundle = try SecretsBundleWithUserId.fromStr(userId: client.userId(), bundle: secrets.json, backupInfo: backup)
         try await client.encryption().importSecretsBundle(secretsBundle: bundle)
         MXLog.info("[SENS] This phone is confirmed")
+        check.reason = nil
         return true
     }
     
     /// Confirms a phone that is already in use, because the key service couldn't be reached at sign-in. Returns `false`
     /// as long as it can't be reached. After that there is no second try, because the member gets an e-mail about each use.
     func tryStoredKey() async -> Bool {
+        guard !check.isDone else { return true }
+        guard !check.isRunning else { return false }
+        check.isRunning = true
+        defer { check.isRunning = false }
+        
         do {
+            let state = try await requests.state()
             // Once the first sync has run, the SDK takes a key only as if the member had typed it, so only the main one.
-            guard let keyID = try await requests.state().keyId, try await mainKeyID() == keyID, try await vault().isComplete(for: keyID) else {
+            guard let keyID = state.keyId, try await mainKeyID() == keyID, try await vault().isComplete(for: keyID) else {
                 MXLog.info("[SENS] No stored key for this phone")
+                check.isDone = true
+                check.reason = state.optedOut ? .optedOut : .noWorkingKey
                 return true
             }
         } catch {
             MXLog.info("[SENS] Can't reach the key service: \(error)")
+            check.reason = check.reason ?? .unreachable // What was found at sign-in stays true.
             return false
         }
         
+        check.isDone = true
+        check.isConfirming = true
         do {
             try await client.encryption().recover(recoveryKey: requests.openStoredKey().recoveryKey)
             MXLog.info("[SENS] This phone is confirmed")
+            check.reason = nil
         } catch {
             MXLog.error("[SENS] The stored key didn't confirm this phone: \(error)")
+            check.reason = .noWorkingKey
+            check.isConfirming = false
         }
         return true
+    }
+    
+    /// The same when the member asks for it, unless the phone turns out to be confirmed already.
+    func tryStoredKeyAgain() async {
+        let encryption = client.encryption()
+        await encryption.waitForE2eeInitializationTasks()
+        guard encryption.verificationState() == .unverified else { return }
+        _ = await tryStoredKey()
     }
     
     // MARK: - A confirmed phone

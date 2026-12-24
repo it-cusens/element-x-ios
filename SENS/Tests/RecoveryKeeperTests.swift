@@ -116,6 +116,121 @@ final class RecoveryKeeperTests {
         #expect(await keeper.tryStoredKey())
     }
     
+    // MARK: - The confirm screen
+    
+    @Test("A key service that can't be reached shows on the confirm screen until it answers")
+    func saysThatServiceIsUnreachable() async {
+        server.storedKey = ("OURS", VaultFixture.recoveryKey)
+        server.addKey("OURS", asMain: true)
+        server.failures = ["GET /sens-key/state"]
+        let check = StoredKeyCheck()
+        let keeper = keeper(reportingTo: check)
+        
+        await #expect(throws: MemberRequests.Failure.self) { try await keeper.confirm() }
+        #expect(check.reason == .unreachable)
+        #expect(await keeper.tryStoredKey() == false)
+        #expect(check.reason == .unreachable)
+        
+        server.failures = []
+        #expect(await keeper.tryStoredKey())
+        #expect(check.reason == nil)
+    }
+    
+    @Test("The confirm screen says when SENS has no key, but not to a member who chose that", arguments: [false, true])
+    func saysThatThereIsNoKey(optedOut: Bool) async throws {
+        server.optedOut = optedOut
+        server.addKey("OWN", asMain: true)
+        
+        let atSignIn = StoredKeyCheck()
+        #expect(try await keeper(reportingTo: atSignIn).confirm() == false)
+        #expect(atSignIn.reason == (optedOut ? .optedOut : .noWorkingKey))
+        
+        server.failures = ["GET /sens-key/state"]
+        #expect(await keeper(reportingTo: atSignIn).tryStoredKey() == false)
+        #expect(atSignIn.reason == (optedOut ? .optedOut : .noWorkingKey))
+        
+        server.failures = []
+        let later = StoredKeyCheck()
+        #expect(await keeper(reportingTo: later).tryStoredKey())
+        #expect(later.reason == (optedOut ? .optedOut : .noWorkingKey))
+    }
+    
+    @Test("A key that was opened and didn't work isn't opened again, and the confirm screen doesn't offer to")
+    func opensKeyOnlyOnce() async {
+        server.storedKey = ("OURS", VaultFixture.recoveryKey)
+        server.addKey("OURS", asMain: true)
+        encryption.recoverRecoveryKeyThrowableError = MemberRequests.Failure.unexpectedAnswer
+        let check = StoredKeyCheck()
+        
+        #expect(await keeper(reportingTo: check).tryStoredKey())
+        #expect(check.reason == .noWorkingKey)
+        #expect(!check.isConfirming)
+        
+        #expect(await keeper(reportingTo: check).tryStoredKey())
+        #expect(server.log.count { $0 == "POST /sens-key/open" } == 1)
+    }
+    
+    @Test("A key that didn't work at sign-in stays one that didn't work, also when the key service goes away afterwards")
+    func remembersFailedKey() async {
+        server.storedKey = ("OURS", VaultFixture.recoveryKey)
+        server.addKey("OURS", asMain: true)
+        encryption.importSecretsBundleSecretsBundleThrowableError = MemberRequests.Failure.unexpectedAnswer
+        let check = StoredKeyCheck()
+        
+        await #expect(throws: MemberRequests.Failure.self) { try await keeper(reportingTo: check).confirm() }
+        #expect(check.reason == .noWorkingKey)
+        
+        server.failures = ["GET /sens-key/state"]
+        #expect(await keeper(reportingTo: check).tryStoredKey() == false)
+        #expect(check.reason == .noWorkingKey)
+    }
+    
+    @Test("\"Try again\" confirms the phone, and never beside the app's own try")
+    func triesAgain() async {
+        server.storedKey = ("OURS", VaultFixture.recoveryKey)
+        server.addKey("OURS", asMain: true)
+        encryption.verificationStateReturnValue = .unverified
+        var ownKeeper: RecoveryKeeper?
+        let check = StoredKeyCheck(reason: .unreachable) { ownKeeper }
+        ownKeeper = keeper(reportingTo: check)
+        
+        async let ownTry = keeper(reportingTo: check).tryStoredKey()
+        async let memberTry: Void = check.tryAgain()
+        _ = await (ownTry, memberTry)
+        
+        #expect(check.reason == nil)
+        #expect(check.isConfirming)
+        #expect(!check.isTryingAgain)
+        #expect(server.log.count { $0 == "POST /sens-key/open" } == 1)
+        #expect(encryption.recoverRecoveryKeyReceivedInvocations == [VaultFixture.recoveryKey])
+    }
+    
+    @Test("\"Try again\" does nothing once it's no longer offered, or once the phone is confirmed",
+          arguments: [(StoredKeyCheck.Reason.noWorkingKey, VerificationState.unverified), (.optedOut, .unverified), (.unreachable, .verified)])
+    func doesNotTryAgain(reason: StoredKeyCheck.Reason, state: VerificationState) async {
+        server.storedKey = ("OURS", VaultFixture.recoveryKey)
+        server.addKey("OURS", asMain: true)
+        encryption.verificationStateReturnValue = state
+        var ownKeeper: RecoveryKeeper?
+        let check = StoredKeyCheck(reason: reason) { ownKeeper }
+        ownKeeper = keeper(reportingTo: check)
+        
+        await check.tryAgain()
+        
+        #expect(server.log.isEmpty)
+    }
+    
+    @Test("The confirm screen and the app's own tries report to the same place")
+    func sharesCheck() {
+        #expect(RecoveryKeeper.check(for: "@ana:example.com") === RecoveryKeeper.check(for: "@ana:example.com"))
+        #expect(RecoveryKeeper.check(for: "@ana:example.com") !== RecoveryKeeper.check(for: "@ion:example.com"))
+    }
+    
+    private func keeper(reportingTo check: StoredKeyCheck) -> RecoveryKeeper {
+        let requests = MemberRequests(client: client, keyServiceURL: "https://keys.example/sens-key", urlSession: server.urlSession)
+        return RecoveryKeeper(client: client, requests: requests, userDefaults: userDefaults, check: check)
+    }
+    
     // MARK: - A confirmed phone
     
     @Test("A member without any key gets one that SENS keeps")

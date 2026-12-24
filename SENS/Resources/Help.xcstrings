@@ -1,6 +1,12 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "cannot_confirm_yet_message" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Wait a little if you can: while it's open on your screen, the app keeps trying by itself to confirm the phone. If you can't wait, write to us. If you start over, you lose your old encrypted messages." } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Dacă poți, mai așteaptă puțin: cât timp o ai deschisă pe ecran, aplicația tot încearcă singură să confirme telefonul. Dacă nu poți aștepta, scrie-ne. Dacă o iei de la capăt, pierzi mesajele criptate vechi." } }
+      }
+    },
     "help" : {
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Help" } },
@@ -11,6 +17,18 @@
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Write to us at %@. The app only adds its version and whether this phone is confirmed to the e-mail. Never send us your password or recovery key." } },
         "ro" : { "stringUnit" : { "state" : "translated", "value" : "Scrie-ne la %@. Aplicația adaugă singură în e-mail doar ce versiune are și dacă acest telefon e confirmat. Nu ne trimite niciodată parola sau cheia de recuperare." } }
+      }
+    },
+    "key_unreachable_message" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "SENS normally confirms the phone for you, but the app can't reach our server right now. Check your internet. The app keeps trying by itself. If you don't want to wait, you can confirm the phone yourself." } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "De obicei, SENS confirmă telefonul în locul tău, dar acum aplicația nu se poate conecta la serverul nostru. Verifică dacă ai internet. Aplicația continuă să încerce singură. Dacă nu vrei să aștepți, poți confirma chiar tu telefonul." } }
+      }
+    },
+    "key_unreachable_title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "We can't confirm this phone right now" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Acum nu putem confirma acest telefon" } }
       }
     },
     "mail_body" : {
@@ -59,6 +77,12 @@
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Need help?" } },
         "ro" : { "stringUnit" : { "state" : "translated", "value" : "Ai nevoie de ajutor?" } }
+      }
+    },
+    "no_working_key_message" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "SENS couldn't confirm this phone for you, so this time you do it yourself. You need your recovery key or another device where you already use the chat." } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "SENS n-a putut confirma acest telefon în locul tău, așa că de data asta îl confirmi tu. Ai nevoie de cheia de recuperare sau de un alt dispozitiv pe care folosești deja chatul." } }
       }
     },
     "open_guide" : {

@@ -11,6 +11,7 @@ import SwiftUI
 
 struct IdentityConfirmationScreen: View {
     @Bindable var context: IdentityConfirmationScreenViewModel.Context
+    var storedKey: StoredKeyCheck? // SENS: why the phone didn't confirm itself.
     @State private var isOfferingHelp = false // SENS: help comes before the reset.
     
     var shouldShowSkipButton: Bool {
@@ -48,15 +49,12 @@ struct IdentityConfirmationScreen: View {
     
     private var screenHeader: some View {
         VStack(spacing: 0) {
-            TitleAndIcon(title: L10n.screenIdentityConfirmationTitle,
-                         subtitle: L10n.screenIdentityConfirmationSubtitle,
-                         icon: \.lockSolid,
-                         iconStyle: .defaultSolid,
-                         button: .init(title: L10n.actionLearnMore) {
-                             UIApplication.shared.open(context.viewState.learnMoreURL)
-                         })
-                         .padding(.horizontal, 8)
-                         .padding(.bottom, 24)
+            // SENS: instead of Element's title.
+            ConfirmScreenHeader(storedKey: storedKey,
+                                hasOptions: context.viewState.availableActions.map { !$0.isEmpty },
+                                learnMoreURL: context.viewState.learnMoreURL)
+                .padding(.horizontal, 8)
+                .padding(.bottom, 24)
             
             AccountInfoCardView(userProfile: context.viewState.userProfile,
                                 mediaProvider: context.mediaProvider)
@@ -89,7 +87,10 @@ struct IdentityConfirmationScreen: View {
                     }
                 }
                 .buttonStyle(.compound(availableActions.isEmpty ? .primary : .secondary))
-                .offersHelpBeforeReset(isPresented: $isOfferingHelp) { context.send(viewAction: .reset) }
+                // SENS
+                .offersHelpBeforeReset(isPresented: $isOfferingHelp, isKeyUnreachable: storedKey?.reason == .unreachable) {
+                    context.send(viewAction: .reset)
+                }
             } else {
                 Button { /* Placeholder button, there is no action */ } label: {
                     Label {

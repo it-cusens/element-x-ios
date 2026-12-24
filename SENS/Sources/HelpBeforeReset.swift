@@ -9,13 +9,17 @@ import SwiftUI
 
 extension View {
     /// Offers help before the identity reset. Members lost their old messages with it, often without knowing what it does.
-    func offersHelpBeforeReset(isPresented: Binding<Bool>, onReset: @escaping () -> Void) -> some View {
+    func offersHelpBeforeReset(isPresented: Binding<Bool>, isKeyUnreachable: Bool, onReset: @escaping () -> Void) -> some View {
         alert(Text("cannot_confirm_title", tableName: "SENS"), isPresented: isPresented) {
             Button(String(localized: "ask_for_help", table: "SENS")) { HelpMail.open(about: .confirming(.unverified)) }
             Button(String(localized: "start_over", table: "SENS"), role: .destructive, action: onReset)
             Button(L10n.actionCancel, role: .cancel) { }
         } message: {
-            Text("cannot_confirm_message", tableName: "SENS")
+            if isKeyUnreachable {
+                Text("cannot_confirm_yet_message", tableName: "Help")
+            } else {
+                Text("cannot_confirm_message", tableName: "SENS")
+            }
         }
     }
 }

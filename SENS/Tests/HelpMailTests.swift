@@ -58,8 +58,9 @@ struct HelpMailTests {
                     "start_over", "try_again"] {
             #expect(bundle.localizedString(forKey: key, value: nil, table: "SENS") != key)
         }
-        for key in ["help", "help_message", "mail_body", "mail_confirmed", "mail_not_confirmed", "mail_not_known", "mail_signed_out",
-                    "mail_subject_confirming", "mail_subject_signing_in", "need_help", "open_guide", "write_mail"] {
+        for key in ["cannot_confirm_yet_message", "help", "help_message", "key_unreachable_message", "key_unreachable_title", "mail_body", "mail_confirmed",
+                    "mail_not_confirmed", "mail_not_known", "mail_signed_out", "mail_subject_confirming", "mail_subject_signing_in", "need_help",
+                    "no_working_key_message", "open_guide", "write_mail"] {
             #expect(bundle.localizedString(forKey: key, value: nil, table: "Help") != key)
         }
     }

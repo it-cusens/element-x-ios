@@ -159,7 +159,7 @@ nonisolated class NotificationHandler {
                                                     timestamp: event.timestamp(),
                                                     expirationTimestamp: expirationTimestamp,
                                                     roomID: itemProxy.roomID,
-                                                    roomDisplayName: itemProxy.roomDisplayName,
+                                                    roomDisplayName: itemProxy.roomNameWithSpace(userSettings.account.nseSpaceNamesSnapshot), // SENS: with the branch.
                                                     receiverID: itemProxy.receiverID,
                                                     callIntent: callIntent)
             case .callAnswer,

@@ -118,8 +118,13 @@ class HomeScreenViewModel: HomeScreenViewModelType, HomeScreenViewModelProtocol 
             .map(\.spaceNames)
             .removeDuplicates()
             .sink { [weak self] spaceNames in
-                self?.spaceNames = spaceNames
-                self?.updateRooms()
+                guard let self else { return }
+                // The list is empty until it has loaded. That mustn't clear what notifications use.
+                if !spaceNames.isEmpty || !self.spaceNames.isEmpty {
+                    userSettings.account.nseSpaceNamesSnapshot = spaceNames.mapValues { String($0.prefix(60)) }
+                }
+                self.spaceNames = spaceNames
+                updateRooms()
             }
             .store(in: &cancellables)
         

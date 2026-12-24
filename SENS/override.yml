@@ -37,6 +37,7 @@ targets:
     sources:
     - path: Sources/SessionFolders.swift
     - path: Sources/QuietHours/QuietHours.swift
+    - path: Sources/RoomSpaces/NotificationSpace.swift
   ShareExtension:
     sources:
     - path: Sources/SessionFolders.swift

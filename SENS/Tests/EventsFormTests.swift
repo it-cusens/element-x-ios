@@ -20,10 +20,12 @@ final class EventsFormTests {
     private let roomID = "!room:example.com"
     private let events: EventCards
     private var sent: [SentMessage] = []
+    private var attempts = 0
     /// The message with this number isn't sent.
     private var failingMessage: Int?
     
-    private let card = EventCard(title: "Ședința filialei", start: Date(timeIntervalSince1970: 4_102_444_800), timeZone: .romania, place: "Sediul", note: "Cu actele.")
+    private let card = EventCard(title: "Ședința filialei", start: Date(timeIntervalSince1970: 4_102_444_800), timeZone: .romania, place: "Sediul",
+                                 link: "https://meet.example.com/abc", note: "Cu actele.")
     
     init() {
         let client = ClientSDKMock()
@@ -92,6 +94,39 @@ final class EventsFormTests {
         #expect(!form.isFinished)
         #expect(form.draft.title == "Protest")
         #expect(form.canSend)
+    }
+    
+    @Test("An online event needs a link, and sends it once more as a message that notifies nobody")
+    func sendOnline() async throws {
+        let form = EventForm(events: events, roomID: roomID)
+        form.draft.title = "Protest"
+        form.draft.link = "meet.example.com/abc"
+        #expect(form.draft.card?.link == nil)
+        
+        form.draft.isOnline = true
+        #expect(form.draft.card?.link == "https://meet.example.com/abc")
+        form.draft.link = "Meet"
+        #expect(!form.canSend)
+        
+        form.draft.link = "meet.example.com/abc"
+        await form.send()
+        #expect(sent.map(\.type) == ["org.matrix.msc3381.poll.start", "m.room.message"])
+        let notice = try #require(sent.last?.content)
+        #expect(notice["msgtype"] as? String == "m.notice")
+        #expect(notice["body"] as? String == "💻 Linkul pentru „Protest”: https://meet.example.com/abc")
+        #expect(form.isFinished)
+    }
+    
+    @Test("If only the link isn't sent once more, the event is there all the same")
+    func sendLinkOffline() async {
+        failingMessage = 1
+        let form = EventForm(events: events, roomID: roomID)
+        form.draft = EventDraft(card)
+        await form.send()
+        #expect(attempts == 2)
+        #expect(sent.map(\.type) == ["org.matrix.msc3381.poll.start"])
+        #expect(form.isFinished)
+        #expect(form.alertInfo == nil)
     }
     
     // MARK: - Changing
@@ -196,6 +231,7 @@ final class EventsFormTests {
     }
     
     private func send(type: String, content: String) throws {
+        attempts += 1
         if sent.count == failingMessage {
             throw ClientError.Generic(msg: "Offline", details: nil)
         }

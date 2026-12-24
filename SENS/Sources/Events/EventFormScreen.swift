@@ -69,6 +69,7 @@ final class EventFormCoordinator: CoordinatorProtocol {
 struct EventFormScreen: View {
     @Bindable var form: EventForm
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
     
     private var footer: String {
         EventTexts[form.isForReaders ? "event_form_footer_readers" : "event_form_footer"]
@@ -79,6 +80,7 @@ struct EventFormScreen: View {
             Form {
                 titleSection
                 timeSection
+                onlineSection
                 detailsSection
                 if form.original != nil {
                     cancelSection
@@ -121,6 +123,26 @@ struct EventFormScreen: View {
         }
         // In the time zone of the event, also when the member is somewhere else by now.
         .environment(\.timeZone, form.draft.timeZone)
+    }
+    
+    private var onlineSection: some View {
+        Section {
+            ListRow(label: .plain(title: EventTexts["event_online"]), kind: .toggle($form.draft.isOnline))
+            if form.draft.isOnline {
+                ListRow(label: .plain(title: EventTexts["event_link_hint"]), kind: .textField(text: $form.draft.link))
+                    .keyboardType(.URL)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                // Meet doesn't let another app make a meeting.
+                ListRow(label: .action(title: EventTexts["event_open_meet"], icon: \.videoCall), kind: .button { openURL(SENSConfiguration.meetURL) })
+            }
+        } footer: {
+            if form.draft.isOnline {
+                let isUnreadable = !form.draft.link.isEmpty && MeetingLink.find(in: form.draft.link) == nil
+                Text(EventTexts[isUnreadable ? "event_link_unreadable" : "event_link_footer"])
+                    .compoundListSectionFooter()
+            }
+        }
     }
     
     private var detailsSection: some View {
@@ -191,7 +213,7 @@ private extension Binding where Value == String {
 struct EventFormScreen_Previews: PreviewProvider {
     static let events = EventCards(client: nil)
     static let card = EventCard(title: "Ședința filialei", start: .now + 26 * 60 * 60, end: .now + 28 * 60 * 60, timeZone: .current,
-                                place: "Sediul, Str. Exemplului 1", note: "Aduceți propunerile pentru programul de primăvară.")
+                                place: "Sediul, Str. Exemplului 1", link: "https://meet.example.com/abc-defg-hij", note: "Aduceți propunerile pentru programul de primăvară.")
     
     static var previews: some View {
         EventFormScreen(form: .init(events: events, roomID: "!room:example.com"))

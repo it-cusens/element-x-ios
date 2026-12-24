@@ -31,7 +31,7 @@ from an Element release and takes in the next one about once a month. Plan and t
 | Quiet hours: between two times that the member sets, notifications arrive without a sound and wait in the list. Private calls and messages that name the member still make a sound, if the member wants that. An "@room" doesn't | `SENS/Sources/QuietHours`, `NotificationServiceExtension.swift`, `NotificationHandler.swift`, `NotificationSettingsScreen.swift` |
 | A bell in the bar of a thread switches notifications about its replies off and on. Our server decides who gets them: replies are quiet until a member opens the thread or writes in it | `SENS/Sources/ThreadNotifications`, `ThreadTimelineScreen.swift`, `ThreadTimelineScreenCoordinator.swift` |
 | "Send later": holding the send button, or "+", schedules a message for a time in the next 24 hours. A line above the composer leads to the room's scheduled messages, to change or cancel them. A row in the settings leads to those of all rooms, to change their time or cancel them. One that the server didn't send says so there | `SENS/Sources/SendLater`, `ComposerToolbar.swift`, `RoomAttachmentPicker.swift`, `RoomScreen.swift`, `RoomScreenCoordinator.swift`, `SettingsScreen.swift` and its coordinator, `AccountSettings.swift`, `ClientProxy.swift` and its protocol |
-| Event cards: "Event" under "+" sends a meeting with its time, place and details, and members answer "I'm coming" or "I can't" on the card. Everyone sees who's coming. Whoever made the card can change or cancel it, and the others are told. "Add to calendar" opens Apple's own page | `SENS/Sources/Events`, `Events.xcstrings`, `PollRoomTimelineItem.swift`, `PollView.swift`, `RoomTimelineItemFactory.swift`, `RoomEventStringBuilder.swift`, `TimelineItemMenuActionProvider.swift`, `TimelineModels.swift`, `TimelineViewModel.swift`, `TimelineView.swift`, `RoomAttachmentPicker.swift`, `RoomScreenCoordinator.swift`, `RoomFlowCoordinator.swift`, `ClientProxy.swift` and its protocol |
+| Event cards: "Event" under "+" sends a meeting with its time, place, link to join online and details, and members answer "I'm coming" or "I can't" on the card. Everyone sees who's coming. Whoever made the card can change or cancel it, and the others are told. "Add to calendar" opens Apple's own page | `SENS/Sources/Events`, `Events.xcstrings`, `PollRoomTimelineItem.swift`, `PollView.swift`, `RoomTimelineItemFactory.swift`, `RoomEventStringBuilder.swift`, `TimelineItemMenuActionProvider.swift`, `TimelineModels.swift`, `TimelineViewModel.swift`, `TimelineView.swift`, `RoomAttachmentPicker.swift`, `RoomScreenCoordinator.swift`, `RoomFlowCoordinator.swift`, `ClientProxy.swift` and its protocol |
 | Members add a computer or a second phone by scanning a code (Element has it switched off). The steps name an address of ours that shows the code at once, and closing the web page early no longer looks like a failure | `AddComputer.xcstrings`, `AppSettings.swift`, `QRCodeLoginScreenModels.swift`, `QRCodeLoginScreenViewModel.swift` |
 | A third tab beside the conversations with all SENS apps that the member may open. A tap opens the browser, where the member is usually signed in already ("Apps" below). The list, the lines and the pictures come from Authentik through our server, so nothing here has to follow a new app | `SENS/Sources/Apps`, `UserSessionFlowCoordinator.swift`, `ClientProxy.swift` and its protocol |
 | iOS says our name, not "ElementX", when it asks whether to open the sign-in page | `SENS/override.yml`, `ElementX/SupportingFiles/Info.plist` |
@@ -155,10 +155,15 @@ needs nothing new.
 
 The SDK can't send that field with its own function for polls, so `EventCards` sends the whole message (`sendRaw`), which encrypts it
 where the room does. The timeline reads the field from the JSON of the message. A change is an ordinary edit (`m.replace`) that keeps
-the answers' IDs, so the answers stay. A new title, time or place, and cancelling, also send a reply to the card that mentions those
+the answers' IDs, so the answers stay. A new title, time, place or link, and cancelling, also send a reply to the card that mentions those
 who said that they're coming: an edit by itself notifies nobody. That message is what counts if a card ever shows something else.
 
-A poll only becomes a card if its words say the same as the field. Otherwise people with another app would answer something else.
+An online meeting has a link that the organiser pastes, usually from Meet SENS, which doesn't let other apps make meetings today. Only
+complete `https://` links count, and no front pages. Element's own apps don't open links in polls, so the link follows once more as a message that notifies
+nobody (`m.notice`).
+
+A poll only becomes a card if its words say the same as the field. Otherwise people with another app would answer something else,
+or open another link. So whoever changes these words in the app has to go on reading the old ones too.
 
 Known limits:
 
@@ -166,6 +171,7 @@ Known limits:
 - Where only some members can write, the others can't answer either, because the server treats an answer like a message.
 - Don't change or end a card with another app. Changed there, it's an ordinary poll in ours too. Ended there, nobody can answer any
   more, and the card can go back to what it said before its last change. Its author can still cancel it, which tells the others.
+- Deleting a card leaves the message with its link. After a new link, the message about the change says that the old one is no longer valid.
 - No reminders, no repeated events, no limit on places. Entries in a member's calendar don't change with the card.
 - Cards can't be made in threads or forwarded, like Element's polls. Notifications still call them a poll.
 - In the list of all polls, a card shows how many are coming, but not who, and has no "Add to calendar". It also offers the answers

@@ -23,7 +23,8 @@ struct CalendarPage: UIViewControllerRepresentable {
         entry.startDate = card.start
         entry.endDate = card.end ?? card.start.addingTimeInterval(60 * 60)
         entry.timeZone = card.timeZone
-        entry.location = card.place.isEmpty ? nil : card.place
+        entry.location = card.place.isEmpty ? card.link?.absoluteString : card.place
+        entry.url = card.link
         entry.notes = card.note.isEmpty ? nil : card.note
         
         let page = EKEventEditViewController()

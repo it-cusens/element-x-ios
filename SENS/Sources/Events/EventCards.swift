@@ -26,6 +26,14 @@ final class EventCards {
     
     func send(_ card: EventCard, roomID: String) async throws {
         try await send("org.matrix.msc3381.poll.start", content: card.content, roomID: roomID)
+        
+        guard let link = card.linkInWords else { return }
+        do {
+            try await send(Notice(body: link), roomID: roomID)
+        } catch {
+            // The card is there, and trying again would send it twice.
+            MXLog.error("[SENS] Can't send the link of the event: \(error)")
+        }
     }
     
     /// Changes a card, and tells the others if that matters to them. If only one of the two works, it can simply be done again.
@@ -39,14 +47,28 @@ final class EventCards {
         try await send("org.matrix.msc3381.poll.start", content: new.content(replacing: eventID), roomID: roomID)
         
         guard let news = new.news(comparedTo: old) else { return }
-        let reply = try JSONEncoder().encode(Reply(text: news, eventID: eventID, userIDs: userIDs))
-        try await send("m.room.message", content: String(decoding: reply, as: UTF8.self), roomID: roomID)
+        try await send(Reply(text: news, eventID: eventID, userIDs: userIDs), roomID: roomID)
+    }
+    
+    private func send(_ message: some Encodable, roomID: String) async throws {
+        try await send("m.room.message", content: String(decoding: JSONEncoder().encode(message), as: UTF8.self), roomID: roomID)
     }
     
     private func send(_ type: String, content: String, roomID: String) async throws {
         guard let room = try client?.getRoom(roomId: roomID) else { throw Failure.noRoom }
         // The member waits for the answer, so don't try for minutes.
         _ = try await room.sendRaw(eventType: type, content: content, requestConfigOverride: .init(retryLimit: 1, timeout: 20000))
+    }
+}
+
+/// A message that notifies nobody.
+private nonisolated struct Notice: Encodable {
+    let type = "m.notice"
+    let body: String
+    
+    enum CodingKeys: String, CodingKey {
+        case body
+        case type = "msgtype"
     }
 }
 

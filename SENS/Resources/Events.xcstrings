@@ -121,6 +121,30 @@
         "ro" : { "stringUnit" : { "state" : "translated", "value" : "Adaugă ora de încheiere" } }
       }
     },
+    "event_join" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Join the meeting" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Intră în întâlnire" } }
+      }
+    },
+    "event_link_footer" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Make a meeting in Meet SENS, copy its link and paste it here. Other links work too, for example from Zoom." } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Creează o întâlnire în Meet SENS, copiază linkul și lipește-l aici. Merg și alte linkuri, de exemplu de la Zoom." } }
+      }
+    },
+    "event_link_hint" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Link to the meeting" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Linkul întâlnirii" } }
+      }
+    },
+    "event_link_unreadable" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "This doesn't look like the link to a meeting. Copy it once more." } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Nu pare să fie linkul unei întâlniri. Copiază-l încă o dată." } }
+      }
+    },
     "event_may_not_answer" : {
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Only some members can write here, so you can't answer." } },
@@ -157,6 +181,18 @@
         "ro" : { "stringUnit" : { "state" : "translated", "value" : "Ce ar mai trebui să știe ceilalți?" } }
       }
     },
+    "event_online" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Online meeting" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Întâlnire online" } }
+      }
+    },
+    "event_open_meet" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Open Meet SENS" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Deschide Meet SENS" } }
+      }
+    },
     "event_over" : {
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "This event is over" } },
@@ -171,8 +207,8 @@
     },
     "event_place_hint" : {
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Where? An address or a link" } },
-        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Unde? O adresă sau un link" } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Where? For example, an address" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Unde? De exemplu, o adresă" } }
       }
     },
     "event_start" : {

@@ -19,6 +19,7 @@ struct TimelineItemMenuActionProvider {
     let areThreadsEnabled: Bool
     let timelineKind: TimelineKind
     let emojiProvider: EmojiProviderProtocol
+    var needsThreadToWrite = false // SENS
     
     // swiftlint:disable:next cyclomatic_complexity
     func makeActions() -> TimelineItemMenuActions? {
@@ -131,6 +132,10 @@ struct TimelineItemMenuActionProvider {
             secondaryActions = secondaryActions.filter(\.canAppearInMediaDetails)
         case .live, .detached, .thread:
             break // viewInRoomTimeline is the only non-room item and was added conditionally.
+        }
+        
+        if needsThreadToWrite { // SENS: without the actions that write in the conversation itself.
+            actions.removeAll { !$0.switchToDefaultComposer }
         }
         
         if item.hasFailedToSend {

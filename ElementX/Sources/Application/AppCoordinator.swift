@@ -418,11 +418,12 @@ class AppCoordinator: AppCoordinatorProtocol, NotificationManagerDelegate, Secur
         
         guard let userSession = userSessionManager.session(for: receiverID) else {
             // Store the data so it can be sent once the receiver's session is live.
-            storedInlineReply = PendingInlineReplyDetails(userID: receiverID, roomID: roomID, threadRootEventID: threadRootEventID, message: replyText)
+            // SENS: with the event ID, here and below.
+            storedInlineReply = PendingInlineReplyDetails(userID: receiverID, roomID: roomID, eventID: content.eventID, threadRootEventID: threadRootEventID, message: replyText)
             return
         }
         
-        await processInlineReply(replyText, roomID: roomID, threadRootEventID: threadRootEventID, userSession: userSession)
+        await processInlineReply(replyText, roomID: roomID, eventID: content.eventID, threadRootEventID: threadRootEventID, userSession: userSession)
     }
     
     // MARK: - Private
@@ -575,6 +576,7 @@ class AppCoordinator: AppCoordinatorProtocol, NotificationManagerDelegate, Secur
         Task {
             await processInlineReply(storedInlineReply.message,
                                      roomID: storedInlineReply.roomID,
+                                     eventID: storedInlineReply.eventID,
                                      threadRootEventID: storedInlineReply.threadRootEventID,
                                      userSession: userSession)
         }
@@ -794,13 +796,14 @@ class AppCoordinator: AppCoordinatorProtocol, NotificationManagerDelegate, Secur
         MXLog.info("Sentry configured (enabled: \(options.enabled))")
     }
     
-    private func processInlineReply(_ replyText: String, roomID: String, threadRootEventID: String?, userSession: UserSessionProtocol) async {
+    private func processInlineReply(_ replyText: String, roomID: String, eventID: String?, threadRootEventID: String?, userSession: UserSessionProtocol) async {
         guard case let .joined(roomProxy) = await userSession.clientProxy.roomForIdentifier(roomID) else {
             MXLog.error("Tried to reply in an unjoined room: \(roomID)")
             return
         }
         
-        let timeline: TimelineProxyProtocol? = if let threadRootEventID {
+        // SENS: also a new thread, where members can't write anywhere else.
+        let timeline: TimelineProxyProtocol? = if let threadRootEventID = roomProxy.infoPublisher.value.threadRootEventID(forReplyTo: eventID, in: threadRootEventID) {
             try? await roomProxy.threadTimeline(eventID: threadRootEventID).get()
         } else {
             roomProxy.timeline
@@ -1095,6 +1098,7 @@ private extension AppCoordinator {
 private struct PendingInlineReplyDetails {
     let userID: String
     let roomID: String
+    let eventID: String? // SENS
     let threadRootEventID: String?
     let message: String
 }

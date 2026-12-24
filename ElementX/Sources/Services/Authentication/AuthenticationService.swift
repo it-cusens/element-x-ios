@@ -308,6 +308,7 @@ class AuthenticationService: AuthenticationServiceProtocol {
         
         switch await userSessionManager.userSession(for: client, sessionDirectories: sessionDirectories, passphrase: passphrase) {
         case .success(let clientProxy):
+            RecoveryKeeper.keepKeyStored(for: client) // SENS: here, because every way of signing in ends here, also scanning a code.
             return .success(clientProxy)
         case .failure:
             return .failure(.failedLoggingIn)
@@ -368,7 +369,6 @@ class AuthenticationService: AuthenticationServiceProtocol {
     /// key backup is disabled or the session hasn't been verified).
     private func verifyClientIfPossible(client: ClientProtocol) async {
         // SENS: the key that SENS keeps confirms this phone, so the member doesn't have to.
-        defer { RecoveryKeeper.keepKeyStored(for: client) }
         if await RecoveryKeeper.confirm(client), let userID = try? client.userId() {
             appSettings.userSettings(for: userID).account.hasRunIdentityConfirmationOnboarding = true
             return

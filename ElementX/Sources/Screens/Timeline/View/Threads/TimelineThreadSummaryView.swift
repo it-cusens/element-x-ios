@@ -171,6 +171,7 @@ struct TimelineThreadSummaryView: View {
                 Text(L10n.commonReplies(numberOfReplies))
                     .font(.compound.bodyXSSemibold)
                     .foregroundColor(.compound.textPrimary)
+                    .layoutPriority(1) // SENS: "120 de răspunsuri" was cut before the message beside it.
                 
                 LoadableAvatarImage(url: sender?.avatarURL,
                                     name: sender?.displayName,

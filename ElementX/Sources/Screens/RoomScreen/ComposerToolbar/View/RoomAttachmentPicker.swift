@@ -12,6 +12,7 @@ import WysiwygComposer
 
 struct RoomAttachmentPicker: View {
     @ObservedObject var context: ComposerToolbarViewModel.Context
+    @Environment(SendLater.self) private var sendLater: SendLater? // SENS
     
     var body: some View {
         // Use a menu instead of the popover/sheet shown in Figma because overriding the colour scheme
@@ -82,6 +83,8 @@ struct RoomAttachmentPicker: View {
                 Label(L10n.screenRoomAttachmentSourceCamera, icon: \.takePhoto)
             }
             .accessibilityIdentifier(A11yIdentifiers.roomScreen.attachmentPickerCamera)
+            
+            SendLaterButton(sendLater: sendLater, composer: context.viewState) // SENS
         }
     }
 }

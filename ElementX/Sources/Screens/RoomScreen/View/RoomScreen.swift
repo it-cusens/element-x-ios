@@ -119,6 +119,9 @@ struct RoomScreen: View {
                         context.send(viewAction: .footerViewAction(action))
                     }
                     
+                    PlannedMessagesBar() // SENS
+                        .collapsedInPlace(isMessageSelectionActive)
+                    
                     composer
                         .padding(.top, 8)
                         .background(Color.compound.bgCanvasDefault.ignoresSafeArea())

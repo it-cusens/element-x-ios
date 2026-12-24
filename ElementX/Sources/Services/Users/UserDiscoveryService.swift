@@ -10,16 +10,14 @@ import Foundation
 
 final class UserDiscoveryService: UserDiscoveryServiceProtocol {
     private let clientProxy: ClientProxyProtocol
-    private let roles: Roles // SENS
     
-    init(clientProxy: ClientProxyProtocol, roles: Roles = .shared) {
+    init(clientProxy: ClientProxyProtocol) {
         self.clientProxy = clientProxy
-        self.roles = roles
     }
     
     func searchProfiles(with searchQuery: String) async -> Result<[UserProfile], UserDiscoveryErrorType> {
         async let queriedProfile = profileIfPossible(with: searchQuery)
-        async let officeHolders = roles.people(searchQuery: searchQuery) // SENS
+        async let officeHolders = Roles.shared.people(searchQuery: searchQuery) // SENS
         
         do {
             let searchedUsers = try await clientProxy.searchUsers(searchTerm: searchQuery, limit: 10).get()

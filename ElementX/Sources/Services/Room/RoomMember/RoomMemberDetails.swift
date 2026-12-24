@@ -26,7 +26,7 @@ nonisolated struct RoomMemberDetails: Identifiable, Hashable {
     @MainActor func matches(searchQuery: String) -> Bool {
         guard !searchQuery.isEmpty else { return true }
         return ShortAddress.matches(id, searchQuery: searchQuery) || name?.localizedStandardContains(searchQuery) == true
-            || Roles.shared.find(id, name: name, searchQuery: searchQuery) // SENS: also by office
+            || Roles.shared.matches(id, name: name, searchQuery: searchQuery) // SENS: also by office
     }
 }
 

@@ -457,7 +457,7 @@ class HomeScreenViewModel: HomeScreenViewModelType, HomeScreenViewModelProtocol 
             var room = HomeScreenRoom(summary: summary,
                                       showAllActivity: userSettings.account.showAllRoomListActivity,
                                       seenInvites: seenInvites)
-            room.spaceName = summary.isDirect ? nil : spaceNames[summary.id] // SENS: a private chat belongs to no branch.
+            room.spaceName = summary.spaceName(in: spaceNames) // SENS
             rooms.append(room)
         }
         

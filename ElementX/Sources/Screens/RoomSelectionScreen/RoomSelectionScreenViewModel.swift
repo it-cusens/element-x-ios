@@ -246,16 +246,12 @@ class RoomSelectionScreenViewModel: RoomSelectionScreenViewModelType, RoomSelect
                 }
                 .store(in: &roomSummaryProviderCancellables)
             
-            // SENS: the branches come after the chats when sharing opens the app.
-            userSession?.clientProxy.spaceService.spaceFilterPublisher
-                .dropFirst()
-                .receive(on: DispatchQueue.main)
-                .sink { [weak self] _ in
-                    guard let self else { return }
-                    if state.isSearching { applySearchFilter(state.bindings.searchQuery) }
-                    updateRooms()
-                }
-                .store(in: &roomSummaryProviderCancellables)
+            // SENS: the branches and offices come after the chats when sharing opens the app.
+            userSession?.clientProxy.observeSearch(storedIn: &roomSummaryProviderCancellables) { [weak self] in
+                guard let self else { return }
+                if state.isSearching { applySearchFilter(state.bindings.searchQuery) }
+                updateRooms()
+            }
         }
         
         updateRooms()

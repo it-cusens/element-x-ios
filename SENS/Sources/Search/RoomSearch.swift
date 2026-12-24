@@ -5,6 +5,7 @@
 // Please see LICENSE in the repository root for full details.
 //
 
+import Combine
 import Foundation
 
 extension ClientProxyProtocol {
@@ -19,19 +20,37 @@ extension ClientProxyProtocol {
         let spaceNames = spaceNames
         let rooms = staticRoomSummaryProvider.roomListPublisher.value.filter { room in
             if let person = room.person {
-                Roles.shared.find(person.id, name: room.name, searchQuery: searchQuery)
+                Roles.shared.matches(person.id, name: room.name, searchQuery: searchQuery)
             } else {
-                room.spaceName(in: spaceNames).map { search.find($0, name: room.name) } == true
+                room.spaceName(in: spaceNames).map { search.matches(space: $0, room: room.name) } == true
             }
         }
         return .search(query: searchQuery, otherRoomIDs: Set(rooms.map(\.id)))
     }
+    
+    /// Calls back when a search may find something else than before: the rooms, branches and offices load one after the other on a
+    /// cold start.
+    func observeSearch(storedIn cancellables: inout Set<AnyCancellable>, onChange: @escaping () -> Void) {
+        let rooms = staticRoomSummaryProvider.roomListPublisher.map { Set($0.map(\.id)) }.removeDuplicates()
+        spaceService.spaceFilterPublisher.map(\.spaceNames).removeDuplicates()
+            .combineLatest(rooms)
+            .dropFirst()
+            .receive(on: DispatchQueue.main)
+            .sink { _ in onChange() }
+            .store(in: &cancellables)
+        Task {
+            for await _ in Roles.shared.observe(\.byPerson).dropFirst() {
+                onChange()
+            }
+        }
+        .store(in: &cancellables)
+    }
 }
 
 extension RoomSummary {
-    /// The other person in a private chat.
+    /// The other person in a private chat, but not someone who left it or hasn't joined it yet.
     var person: UserProfile? {
-        isDirect && heroes.count == 1 ? heroes.first : nil
+        isDirect && heroes.count == 1 && joinedMembersCount == 2 ? heroes.first : nil
     }
     
     /// The branch that a room belongs to. Private chats belong to nobody else, even if someone added one to a space.
@@ -45,8 +64,12 @@ extension RoomSummary {
     }
     
     /// The line under a room's name where members pick one: its branch, or the person's office in a private chat.
+    ///
+    /// Element shows the members' names under other rooms. Here they could pass for an office, because people can type anything into
+    /// their name.
     func listDescription(spaceNames: [String: String], searchQuery: String) -> String {
-        spaceName(in: spaceNames) ?? person?.officeDescription(searchQuery: searchQuery) ?? roomListDescription
+        if let line = spaceName(in: spaceNames) ?? person?.officeDescription(searchQuery: searchQuery) { return line }
+        return isDirect || canonicalAlias != nil ? roomListDescription : L10n.commonMemberCount(Int(activeMembersCount))
     }
 }
 

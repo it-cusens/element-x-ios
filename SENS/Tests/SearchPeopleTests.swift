@@ -16,6 +16,7 @@ final class SearchPeopleTests {
     private let client: ClientSDKMock
     private let urlSession: URLSession
     private let roles = Roles(updateInterval: .seconds(60), retryInterval: .seconds(60))
+    private let now = Date.now
     
     init() {
         let configuration = URLSessionConfiguration.ephemeral
@@ -44,6 +45,8 @@ final class SearchPeopleTests {
         ("dan prahova", ["Dan Pop"]),
         ("coordonator IT", ["Ion Pop"]),
         ("Copresedinte Olt", []),
+        ("filiala", []),
+        ("general", []),
         ("Maria", [])
     ])
     func search(query: String, names: [String]) async throws {
@@ -58,6 +61,7 @@ final class SearchPeopleTests {
         
         #expect(await roles.people(searchQuery: "vicepresedinte").map(\.displayName) == ["Ion Pop", "Dan Pop"])
         #expect(await roles.people(searchQuery: "presedinte").map(\.displayName) == ["Ion Pop", "Maria Pop", "Dan Pop"])
+        #expect(await roles.people(searchQuery: "secretar").map(\.displayName) == ["Dan Pop", "fara.nume"])
     }
     
     @Test("People are found with their name and picture, or their short address without a name")
@@ -104,31 +108,49 @@ final class SearchPeopleTests {
         #expect(memberRequests == 1)
     }
     
-    @Test("The names are asked for again after an hour, and stay if that fails")
-    func age() async throws {
+    @Test("Only the names of people with an office are kept")
+    func onlyOffices() async throws {
         try await signIn()
-        let now = Date.now
-        #expect(await roles.profiles.load(with: roles.requests, now: now).count == 5)
         
-        #expect(await roles.profiles.load(with: roles.requests, now: now.addingTimeInterval(59 * 60)).count == 5)
-        #expect(memberRequests == 1)
-        
-        StandInProtocol.answers[Self.members] = (502, "")
-        #expect(await roles.profiles.load(with: roles.requests, now: now.addingTimeInterval(61 * 60)).count == 5)
-        #expect(memberRequests == 2)
-        
-        StandInProtocol.answers[Self.members] = (200, #"{"joined": {"@maria.pop:cusens.eu": {"display_name": "Maria Ion"}}}"#)
-        #expect(await roles.profiles.load(with: roles.requests, now: now.addingTimeInterval(61 * 60)).count == 1)
+        #expect(await names(after: 0) == ["Dan Pop", "Ion Pop", "Maria Pop", "fara.nume"])
     }
     
-    @Test("Nobody is found while the server doesn't answer, and the next search asks again")
+    @Test("The names are asked for again after an hour, while the search goes on with the old ones")
+    func age() async throws {
+        try await signIn()
+        #expect(await names(after: 0).count == 4)
+        #expect(await names(after: 59).count == 4)
+        #expect(memberRequests == 1)
+        
+        StandInProtocol.answers[Self.members] = (200, #"{"joined": {"@maria.pop:cusens.eu": {"display_name": "Maria Ion"}}}"#)
+        #expect(await names(after: 61).count == 4)
+        await roles.profiles.loading?.value
+        #expect(await names(after: 61) == ["Maria Ion"])
+        #expect(memberRequests == 2)
+    }
+    
+    @Test("The old names stay if the server can't be asked for new ones")
+    func oldNames() async throws {
+        try await signIn()
+        #expect(await names(after: 0).count == 4)
+        
+        StandInProtocol.answers[Self.members] = (502, "")
+        #expect(await names(after: 61).count == 4)
+        await roles.profiles.loading?.value
+        #expect(await names(after: 61).count == 4)
+        #expect(memberRequests == 2)
+    }
+    
+    @Test("Nobody is found while the server doesn't answer, and a search asks again after a minute")
     func unreachable() async throws {
         try await signIn()
         StandInProtocol.answers[Self.members] = (502, "")
-        #expect(await roles.people(searchQuery: "copresedinte prahova").isEmpty)
+        #expect(await names(after: 0).isEmpty)
         
         StandInProtocol.answers[Self.members] = (200, Self.people)
-        #expect(await roles.people(searchQuery: "copresedinte prahova").count == 1)
+        #expect(await names(after: 0.5).isEmpty)
+        #expect(memberRequests == 1)
+        #expect(await names(after: 1.5).count == 4)
     }
     
     @Test("Another account starts without the names of the one before")
@@ -139,7 +161,7 @@ final class SearchPeopleTests {
         StandInProtocol.answers[Self.list] = (403, "{}")
         roles.keepUpdated(for: client, urlSession: urlSession)
         #expect(await roles.people(searchQuery: "copresedinte prahova").isEmpty)
-        #expect(await roles.profiles.load(with: nil).isEmpty)
+        #expect(await roles.profiles.load(for: ["@maria.pop:cusens.eu"], with: nil).isEmpty)
     }
     
     // MARK: - Helpers
@@ -151,7 +173,7 @@ final class SearchPeopleTests {
     private static let offices = """
     {"sender": "@bot-it:cusens.eu", "origin_server_ts": \(Int(Date.now.timeIntervalSince1970 * 1000)), "content": {"people": {
         "@maria.pop:cusens.eu": [{"en": "Copreședinte · Prahova"}],
-        "@dan.pop:cusens.eu": [{"en": "Vicepreședinte · Prahova"}],
+        "@dan.pop:cusens.eu": [{"en": "Secretar General"}, {"en": "Vicepreședinte · Prahova"}],
         "@ion.pop:cusens.eu": [{"en": "Vicepreședinte"}, {"en": "Coordonare · IT"}],
         "@fara.nume:cusens.eu": [{"en": "Secretar General · Iași"}],
         "@plecat:cusens.eu": [{"en": "Copreședinte · Vaslui"}]
@@ -169,6 +191,12 @@ final class SearchPeopleTests {
     
     private var memberRequests: Int {
         StandInProtocol.requests.count { $0.url?.path().hasSuffix("/joined_members") == true }
+    }
+    
+    /// The names that a search has some minutes after now.
+    private func names(after minutes: Double) async -> [String] {
+        let profiles = await roles.profiles.load(for: Set(roles.byPerson.keys), with: roles.requests, now: now.addingTimeInterval(minutes * 60))
+        return profiles.values.compactMap(\.displayName).sorted()
     }
     
     /// Gives the roles their account and waits for the list of offices.

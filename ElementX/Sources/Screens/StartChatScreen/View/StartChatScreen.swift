@@ -116,7 +116,7 @@ struct StartChatScreen: View {
                 ForEach(context.viewState.usersSection.users, id: \.id) { user in
                     UserProfileListRow(user: user,
                                        membership: nil,
-                                       details: user.officeDescription(searchQuery: context.viewState.bindings.searchQuery) ?? sameNames.details(for: user),
+                                       details: user.officeDescription(searchQuery: context.viewState.bindings.searchQuery) ?? sameNames.details(for: user), // SENS: the office
                                        mediaProvider: context.mediaProvider,
                                        kind: .button {
                                            context.send(viewAction: .selectUser(user))

@@ -42,7 +42,7 @@ final class SearchScreenCoordinator: CoordinatorProtocol {
             switch action {
             case .presentRoom(let roomID, let eventID):
                 actionsSubject.send(.presentRoom(roomID: roomID, eventID: eventID))
-            case .presentPerson(let userID):
+            case .presentPerson(let userID): // SENS
                 actionsSubject.send(.presentPerson(userID: userID))
             case .cancel:
                 actionsSubject.send(.cancel)

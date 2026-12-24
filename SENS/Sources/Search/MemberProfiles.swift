@@ -7,48 +7,60 @@
 
 import Foundation
 
-/// The names and pictures of the people in "General", because the list of offices has only their IDs.
+/// The names and pictures of people with an office, because the list of offices has only their IDs.
 ///
-/// They're asked for when someone searches for an office, and stay in memory for an hour.
+/// They're asked for when someone searches for an office, and stay in memory. After an hour, the next search gets new ones.
 final class MemberProfiles {
     private static let longestAge: TimeInterval = 60 * 60
+    private static let retryInterval: TimeInterval = 60
+    
+    /// Asks the server at the moment.
+    private(set) var loading: Task<Void, Never>?
     
     private var byID: [String: UserProfile] = [:]
-    private var loadedAt = Date.distantPast
-    private var loading: Task<[String: UserProfile], Error>?
+    private var nextUpdate = Date.distantPast
     
-    /// The profiles by the person's ID, or those from before if the server doesn't answer.
-    func load(with requests: MemberRequests?, now: Date = .now) async -> [String: UserProfile] {
-        guard let requests, now.timeIntervalSince(loadedAt) >= Self.longestAge else { return byID }
+    /// The profiles of these people, by ID. Waits for the server only the first time, and leaves out those that it doesn't have.
+    func load(for userIDs: Set<String>, with requests: MemberRequests?, now: Date = .now) async -> [String: UserProfile] {
+        guard let requests, now >= nextUpdate else { return byID }
         
-        // Every letter that the member types asks for the profiles, so all of them wait for the same answer.
-        let task = loading ?? Task { try await requests.profilesInGeneral() }
-        loading = task
-        let result = await task.result
-        guard loading == task else { return byID } // Another search was faster, or the answer is for the account before.
-        
-        loading = nil
-        switch result {
-        case .success(let profiles): keep(profiles, now: now)
-        case .failure(let error): MXLog.warning("[SENS] Couldn't load the names of people with an office: \(error)")
+        // Every letter that the member types comes here, so all of them wait for the same answer.
+        if loading == nil {
+            loading = Task { await update(for: userIDs, with: requests, now: now) }
         }
+        if byID.isEmpty { await loading?.value }
         return byID
     }
     
-    func keep(_ profiles: [String: UserProfile], now: Date = .now) {
+    func keep(_ profiles: [String: UserProfile], until nextUpdate: Date = .now.addingTimeInterval(longestAge)) {
         byID = profiles
-        loadedAt = now
+        self.nextUpdate = nextUpdate
     }
     
     func forget() {
         loading?.cancel()
         loading = nil
-        keep([:], now: .distantPast)
+        keep([:], until: .distantPast)
+    }
+    
+    // MARK: - Private
+    
+    private func update(for userIDs: Set<String>, with requests: MemberRequests, now: Date) async {
+        do {
+            let profiles = try await requests.profilesInGeneral()
+            guard !Task.isCancelled else { return } // The answer is for the account or the offices before.
+            keep(profiles.filter { userIDs.contains($0.key) }, until: now.addingTimeInterval(Self.longestAge))
+        } catch {
+            guard !Task.isCancelled else { return }
+            MXLog.warning("[SENS] Couldn't load the names of people with an office: \(error)")
+            nextUpdate = now.addingTimeInterval(Self.retryInterval)
+        }
+        loading = nil
     }
 }
 
 extension MemberRequests {
-    /// The names and pictures of the people in "General", by ID.
+    /// The names and pictures of everyone in "General", by ID.
     func profilesInGeneral() async throws -> [String: UserProfile] {
         struct Members: Decodable {
             struct Member: Decodable {

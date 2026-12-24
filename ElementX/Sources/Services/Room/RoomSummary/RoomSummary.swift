@@ -39,6 +39,7 @@ nonisolated struct RoomSummary {
     
     let heroes: [UserProfile]
     let activeMembersCount: UInt
+    var joinedMembersCount: UInt = 0 // SENS
     
     let lastMessage: AttributedString?
     let lastMessageDate: Date?

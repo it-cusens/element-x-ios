@@ -8,7 +8,6 @@
 import Combine
 @testable import ElementX
 import Foundation
-import MatrixRustSDKMocks
 import Testing
 
 /// The branches and offices in the lists where members look for a chat or a person.
@@ -23,6 +22,9 @@ final class SearchScreensTests {
         .mock(id: "dan", name: "Dan Pop", person: .dan)
     ]
     private let spaces = CurrentValueSubject<[SpaceServiceFilter], Never>([])
+    private let offices = ["@ana.pop:cusens.eu": ["Copreședinte · Cluj"],
+                           "@maria.pop:cusens.eu": ["Copreședinte · Prahova", "Coordonare · IT"],
+                           "@ion.pop:cusens.eu": ["Vicepreședinte · Prahova"]]
     
     init() {
         clientProxy = ClientProxyMock(.init(userID: "@ana.pop:cusens.eu"))
@@ -34,9 +36,7 @@ final class SearchScreensTests {
         clientProxy.spaceService = spaceService
         userSession = UserSessionMock(.init(clientProxy: clientProxy, userSettings: .mock()))
         
-        Roles.shared.byPerson = ["@ana.pop:cusens.eu": ["Copreședinte · Cluj"],
-                                 "@maria.pop:cusens.eu": ["Copreședinte · Prahova", "Coordonare · IT"],
-                                 "@ion.pop:cusens.eu": ["Vicepreședinte · Prahova"]]
+        Roles.shared.byPerson = offices
         Roles.shared.profiles.keep(Dictionary(uniqueKeysWithValues: [UserProfile.ana, .maria, .ion, .dan].map { ($0.id, $0) }))
     }
     
@@ -61,6 +61,15 @@ final class SearchScreensTests {
         #expect(clientProxy.roomFilter(searchQuery: query) == .search(query: query, otherRoomIDs: Set(otherRoomIDs)))
     }
     
+    @Test("A private chat that the other person left or hasn't joined yet doesn't count as one with the person")
+    func alone() {
+        var room = rooms[3]
+        #expect(room.person == .maria)
+        
+        room.joinedMembersCount = 1
+        #expect(room.person == nil)
+    }
+    
     // MARK: - The search tab
     
     @Test("Someone with the office is offered below the chats, unless there is a private chat already")
@@ -78,6 +87,29 @@ final class SearchScreensTests {
         let nobody = deferFulfillment(viewModel.context.observe(\.viewState.results)) { $0.isEmpty }
         viewModel.context.searchQuery = ""
         try await nobody.fulfill()
+    }
+    
+    @Test("A search from before the branches and offices were there finds them once they are")
+    func searchAgain() async throws {
+        Roles.shared.byPerson = [:]
+        let viewModel = makeSearchViewModel()
+        let nothing = deferFulfillment(viewModel.context.observe(\.viewState.searchedQueries)) { !$0.isEmpty }
+        viewModel.context.searchQuery = "iasi"
+        try await nothing.fulfill()
+        #expect(viewModel.context.viewState.results.isEmpty)
+        
+        let room = deferFulfillment(viewModel.context.observe(\.viewState.results)) { $0.map(\.id) == ["iasi"] }
+        showBranches()
+        try await room.fulfill()
+        
+        let nobody = deferFulfillment(viewModel.context.observe(\.viewState.results)) { $0.isEmpty }
+        viewModel.context.searchQuery = "vicepresedinte prahova"
+        try await nobody.fulfill()
+        
+        let ion = deferFulfillment(viewModel.context.observe(\.viewState.results)) { $0.map(\.title) == ["Ion Pop"] }
+        Roles.shared.byPerson = offices
+        try await ion.fulfill()
+        #expect(!viewModel.context.viewState.isLoadingRooms)
     }
     
     @Test("Members don't find themselves")
@@ -113,16 +145,29 @@ final class SearchScreensTests {
         viewModel.context.searchQuery = "Anunțuri"
         try await rooms.fulfill()
         
+        let branches = deferFulfillment(viewModel.context.observe(\.viewState.rooms)) { $0.map(\.description) == ["Filiala Cluj", "Filiala Iași"] }
         showBranches()
-        #expect(viewModel.context.viewState.rooms.map(\.description) == ["Filiala Cluj", "Filiala Iași"])
+        try await branches.fulfill()
         #expect(viewModel.context.viewState.breadcrumbs == [.room(SearchScreenRoom(self.rooms[1], spaceNames: ["iasi": "Filiala Iași"]))])
     }
     
     @Test("A found message names the branch after the room, but not after a person")
-    func messages() {
-        let names = ["cluj": "Filiala Cluj", "maria": "Filiala Cluj"]
+    func messages() async throws {
+        let results = CurrentValueSubject<[SearchServiceResult], Never>([])
+        let searchService = SearchServiceProxyMock()
+        searchService.resultsPublisher = results.asCurrentValuePublisher()
+        searchService.paginationStatePublisher = .init(.idle(endReached: true))
+        clientProxy.searchService = searchService
+        spaces.send([.init(room: .mock(id: "s1", name: "Filiala Cluj", isSpace: true, joinedMembersCount: 40), level: 0, descendants: ["cluj", "maria"])])
+        let viewModel = makeSearchViewModel()
+        viewModel.context.searchQuery = "Salut"
         
-        #expect(rooms.map { $0.nameWithSpace(names) } == ["Anunțuri · Cluj", "Anunțuri", "General", "Maria Pop", "Dan Pop"])
+        let messages = deferFulfillment(viewModel.context.observe(\.viewState.messages)) { $0.map(\.roomName) == ["Anunțuri · Cluj", "Maria Pop"] }
+        results.send(["cluj", "maria"].map { roomID in
+            SearchServiceResult(roomID: roomID, eventID: roomID, sender: .init(id: UserProfile.maria.id),
+                                content: .message(.text(.init(body: "Salut!"))), timestamp: .now)
+        })
+        try await messages.fulfill()
     }
     
     // MARK: - Forwarding and sharing
@@ -144,7 +189,7 @@ final class SearchScreensTests {
     @Test("Sharing shows the branches, also when they load after the app was opened for it, and searches again")
     func sharing() async throws {
         let viewModel = makeShareViewModel()
-        #expect(viewModel.context.viewState.rooms.map(\.description) == ["#anunturi-cluj", "", "#general", "Copreședinte · Prahova", ""])
+        #expect(viewModel.context.viewState.rooms.map(\.description) == ["#anunturi-cluj", L10n.commonMemberCount(2), "#general", "Copreședinte · Prahova", ""])
         
         let nothing = deferFulfillment(viewModel.context.$viewState) { $0.showsNoResults }
         viewModel.context.searchQuery = "anunturi iasi"
@@ -153,6 +198,21 @@ final class SearchScreensTests {
         let iasi = deferFulfillment(viewModel.context.$viewState) { $0.rooms.map(\.description) == ["Filiala Iași"] }
         showBranches()
         try await iasi.fulfill()
+        
+        let again = deferFulfillment(viewModel.context.$viewState) { $0.showsNoResults }
+        viewModel.context.searchQuery = "secretar vaslui"
+        try await again.fulfill()
+        
+        let maria = deferFulfillment(viewModel.context.$viewState) { $0.rooms.map(\.description) == ["Secretar · Vaslui"] }
+        Roles.shared.byPerson = ["@maria.pop:cusens.eu": ["Secretar · Vaslui"]]
+        try await maria.fulfill()
+    }
+    
+    @Test("Names that people typed don't appear where the offices are")
+    func groupWithoutName() {
+        let group = RoomSummary.mock(id: "group", name: "Grup")
+        
+        #expect(group.listDescription(spaceNames: [:], searchQuery: "") == L10n.commonMemberCount(Int(group.activeMembersCount)))
     }
     
     @Test("Two picked rooms with the same name show their branches instead")

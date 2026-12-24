@@ -31,7 +31,7 @@ struct SearchScreen: View {
         }
         
         return switch context.viewState.bindings.searchMode {
-        case .rooms: context.viewState.results.map(\.id)
+        case .rooms: context.viewState.results.map(\.id) // SENS: chats and people
         case .messages: context.viewState.messages.map(\.id)
         }
     }
@@ -61,7 +61,7 @@ struct SearchScreen: View {
             
             switch context.viewState.bindings.searchMode {
             case .rooms:
-                if context.viewState.results.isEmpty {
+                if context.viewState.results.isEmpty { // SENS: chats and people
                     if context.viewState.isLoadingRooms || context.viewState.isLoadingPeople {
                         loadingState
                     } else {
@@ -292,7 +292,7 @@ struct SearchScreen: View {
         
         switch context.viewState.bindings.searchMode {
         case .rooms:
-            guard let result = context.viewState.results.first(where: { $0.id == selectedID }) else { return }
+            guard let result = context.viewState.results.first(where: { $0.id == selectedID }) else { return } // SENS
             context.send(viewAction: result.selection)
         case .messages:
             guard let message = context.viewState.messages.first(where: { $0.id == selectedID }) else { return }
@@ -328,7 +328,7 @@ private struct SearchScreenRoomCell: View {
     
     var body: some View {
         Button {
-            context.send(viewAction: room.selection)
+            context.send(viewAction: room.selection) // SENS
         } label: {
             HStack(spacing: 16) {
                 avatar

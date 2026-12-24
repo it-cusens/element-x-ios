@@ -46,6 +46,8 @@ class SearchScreenViewModel: SearchScreenViewModelType, SearchScreenViewModelPro
         super.init(initialViewState: SearchScreenViewState(bindings: .init(searchQuery: initialSearchQuery, searchMode: initialSearchMode)),
                    mediaProvider: userSession.mediaProvider)
         
+        spaceNames = clientProxy.spaceNames // SENS
+        
         roomSummaryProvider.roomListPublisher
             .receive(on: DispatchQueue.main)
             .sink { [weak self] summaries in
@@ -83,17 +85,10 @@ class SearchScreenViewModel: SearchScreenViewModelType, SearchScreenViewModelPro
             }
             .store(in: &cancellables)
         
-        // SENS: worked out only when a space changes. On a cold start the spaces load after the rooms.
-        clientProxy.spaceService.spaceFilterPublisher
-            .map(\.spaceNames)
-            .removeDuplicates()
-            .sink { [weak self] spaceNames in
-                guard let self else { return }
-                self.spaceNames = spaceNames
-                updateRooms(with: roomSummaryProvider.roomListPublisher.value)
-                state.breadcrumbs = makeBreadcrumbs(from: userSettings.account.searchBreadcrumbs)
-            }
-            .store(in: &cancellables)
+        // SENS
+        clientProxy.observeSearch(storedIn: &cancellables) { [weak self] in
+            self?.updateBranchesAndPeople()
+        }
         
         searchService.paginationStatePublisher
             .receive(on: DispatchQueue.main)
@@ -192,11 +187,11 @@ class SearchScreenViewModel: SearchScreenViewModelType, SearchScreenViewModelPro
         guard !searchQuery.isEmpty else {
             // Supersede any in-flight query so its results can't land after a newer one's.
             setQueryTask?.cancel()
-            findPeopleTask?.cancel()
+            findPeopleTask?.cancel() // SENS
             state.searchedQueries.removeAll()
             roomSummaryProvider.setFilter(.excludeAll)
-            state.people = []
-            state.isLoadingPeople = false
+            state.people = [] // SENS
+            state.isLoadingPeople = false // SENS
             state.messages = []
             return
         }
@@ -212,8 +207,7 @@ class SearchScreenViewModel: SearchScreenViewModelType, SearchScreenViewModelPro
         switch mode {
         case .rooms:
             state.searchedQueries[mode] = searchQuery
-            roomSummaryProvider.setFilter(clientProxy.roomFilter(searchQuery: searchQuery)) // SENS: also by branch and office
-            findPeople(for: searchQuery)
+            findRoomsAndPeople(for: searchQuery) // SENS: also by branch and office
         case .messages:
             setQueryTask = Task { [weak self] in
                 // Debounce message queries; superseded keystrokes cancel this before it commits.
@@ -227,8 +221,19 @@ class SearchScreenViewModel: SearchScreenViewModelType, SearchScreenViewModelPro
         }
     }
     
-    /// SENS: finds people by their office, for example "copresedinte prahova".
-    private func findPeople(for searchQuery: String) {
+    /// SENS: does the search again, because the branches or the offices have changed.
+    private func updateBranchesAndPeople() {
+        spaceNames = clientProxy.spaceNames
+        state.rooms = roomSummaryProvider.roomListPublisher.value.map { SearchScreenRoom($0, spaceNames: spaceNames) }
+        state.breadcrumbs = makeBreadcrumbs(from: userSettings.account.searchBreadcrumbs)
+        if state.isSearching, state.bindings.searchMode == .rooms {
+            findRoomsAndPeople(for: state.bindings.searchQuery)
+        }
+    }
+    
+    /// SENS: finds rooms by their name or branch, and people by their office, for example "copresedinte prahova".
+    private func findRoomsAndPeople(for searchQuery: String) {
+        roomSummaryProvider.setFilter(clientProxy.roomFilter(searchQuery: searchQuery))
         findPeopleTask?.cancel()
         state.isLoadingPeople = true
         findPeopleTask = Task { [weak self] in

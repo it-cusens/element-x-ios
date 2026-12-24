@@ -51,7 +51,7 @@ nonisolated extension EventBasedTimelineItemProtocol {
     }
     
     var hasStatusIcon: Bool {
-        hasFailedToSend || properties.encryptionAuthenticity != nil || properties.encryptionForwarder != nil
+        hasFailedToSend || properties.shownAuthenticity != nil || properties.encryptionForwarder != nil // SENS: `shownAuthenticity`.
     }
     
     var hasFailedToSend: Bool {

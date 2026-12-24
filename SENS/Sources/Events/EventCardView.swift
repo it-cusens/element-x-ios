@@ -86,7 +86,7 @@ struct EventCardView: View {
     
     private var answerButtons: some View {
         // One below the other where large letters don't leave enough room.
-        let layout = dynamicTypeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
+        let layout = dynamicTypeSize >= .xxLarge ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
         return layout {
             ForEach(EventCard.Answer.allCases, id: \.self) { answer in
                 answerButton(answer)

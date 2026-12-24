@@ -172,7 +172,7 @@
     "event_not_sent" : {
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "It may not have been sent. Check the conversation first, and if it isn't there, try again." } },
-        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Nu e sigur că s-a trimis. Uită-te întâi în conversație și, dacă nu apare acolo, încearcă din nou." } }
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Nu e sigur că s‑a trimis. Uită-te întâi în conversație și, dacă nu apare acolo, încearcă din nou." } }
       }
     },
     "event_note_hint" : {
@@ -196,7 +196,7 @@
     "event_over" : {
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "This event is over" } },
-        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Evenimentul s-a încheiat" } }
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Evenimentul s‑a încheiat" } }
       }
     },
     "event_people" : {

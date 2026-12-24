@@ -288,7 +288,7 @@ class OnboardingFlowCoordinator: FlowCoordinatorProtocol {
             }
             .store(in: &cancellables)
         
-        presentCoordinator(coordinator)
+        presentCoordinator(coordinator.withHelp(for: userSession)) // SENS
     }
     
     private func presentRecoveryKeyScreen() {
@@ -307,7 +307,7 @@ class OnboardingFlowCoordinator: FlowCoordinatorProtocol {
             }
             .store(in: &cancellables)
         
-        presentCoordinator(coordinator)
+        presentCoordinator(coordinator.withHelp(for: userSession)) // SENS
     }
     
     /// Treats a failure as the user having encrypted rooms, so the warning is never softer than it should be.

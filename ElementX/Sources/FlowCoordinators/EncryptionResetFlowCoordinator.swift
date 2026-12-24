@@ -139,7 +139,7 @@ class EncryptionResetFlowCoordinator: FlowCoordinatorProtocol {
         }
         .store(in: &cancellables)
         
-        navigationStackCoordinator.setRootCoordinator(coordinator)
+        navigationStackCoordinator.setRootCoordinator(coordinator.withHelp(for: userSession)) // SENS: the last chance to ask.
     }
     
     private func presentPasswordScreen(passwordPublisher: PassthroughSubject<String, Never>) {

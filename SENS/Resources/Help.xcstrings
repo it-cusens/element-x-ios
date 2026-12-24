@@ -1,0 +1,78 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "help" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Help" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Ajutor" } }
+      }
+    },
+    "help_message" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Write to us at %@. The app only adds its version and whether this phone is confirmed to the e-mail. Never send us your password or recovery key." } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Scrie-ne la %@. Aplicația adaugă singură în e-mail doar ce versiune are și dacă acest telefon e confirmat. Nu ne trimite niciodată parola sau cheia de recuperare." } }
+      }
+    },
+    "mail_body" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "What's not working:\n\n\n\nApp version: %1$@\nThis phone is confirmed: %2$@" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Ce nu merge:\n\n\n\nVersiunea aplicației: %1$@\nAcest telefon e confirmat: %2$@" } }
+      }
+    },
+    "mail_confirmed" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "yes" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "da" } }
+      }
+    },
+    "mail_not_confirmed" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "no" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "nu" } }
+      }
+    },
+    "mail_not_known" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "the app doesn't know yet" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "aplicația nu știe încă" } }
+      }
+    },
+    "mail_signed_out" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "no, I'm not signed in yet" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "nu, încă nu am intrat în cont" } }
+      }
+    },
+    "mail_subject_confirming" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "I need help confirming my phone in the SENS app" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Am nevoie de ajutor să confirm acest telefon în aplicația SENS" } }
+      }
+    },
+    "mail_subject_signing_in" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "I need help signing in to the SENS app" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Am nevoie de ajutor să intru în cont în aplicația SENS" } }
+      }
+    },
+    "need_help" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Need help?" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Ai nevoie de ajutor?" } }
+      }
+    },
+    "open_guide" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Open the guide" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Deschide ghidul" } }
+      }
+    },
+    "write_mail" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Write an e-mail" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Scrie un e-mail" } }
+      }
+    }
+  },
+  "version" : "1.0"
+}

@@ -344,7 +344,7 @@ class AuthenticationFlowCoordinator: FlowCoordinatorProtocol {
         }
         .store(in: &cancellables)
         
-        stackCoordinator.setRootCoordinator(coordinator)
+        stackCoordinator.setRootCoordinator(coordinator.withHelp { .signingIn }) // SENS
         navigationStackCoordinator.setSheetCoordinator(stackCoordinator) // Don't use the callback (interactive dismiss disabled), choose the event with the action.
     }
     

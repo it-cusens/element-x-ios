@@ -36,9 +36,25 @@ nonisolated struct PlannedMessage: Codable, Equatable, Identifiable {
     let roomID: String
     /// When it arrives, in whole minutes.
     let date: Date
-    let content: Content
+    /// `nil` if the message is encrypted and this phone doesn't have its text, because another device planned it.
+    var content: Content?
+    /// Whether an encrypted message comes from another device of the member. The server doesn't say it for others.
+    var isFromOtherDevice = false
     /// The time has passed and the message isn't in the room, for example because the member may no longer write there.
     var wasNotSent = false
+}
+
+nonisolated extension PlannedMessage {
+    /// Calls plan encrypted events too, to end them for a phone that loses its connection. Theirs wait for whole seconds, and ours
+    /// never do, so that all of the member's devices can tell them apart.
+    static func delay(until date: Date) -> Int {
+        Int(max(0, date.timeIntervalSinceNow) * 1000) | 1
+    }
+    
+    /// Whether an encrypted event that waits for this many milliseconds is a message.
+    static func isDelay(_ milliseconds: Int) -> Bool {
+        !milliseconds.isMultiple(of: 2)
+    }
 }
 
 /// What this phone remembers of an account's planned messages. Element's settings go into the phone's backups and the texts of

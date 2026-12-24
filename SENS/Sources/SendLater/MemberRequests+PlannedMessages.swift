@@ -17,23 +17,11 @@ extension MemberRequests {
         return milliseconds.flatMap { $0 > 0 ? $0 / 1000 : nil }
     }
     
-    /// All messages that the member has planned, on any device.
+    /// All messages that the member has planned, on any device. Encrypted ones come without their content.
     func plannedMessages() async throws -> [PlannedMessage] {
         let url = try delayedEventsURL.appending(path: "delayed_events")
-        return try await JSONDecoder().decode(DelayedEventsAnswer.self, from: send("GET", url)).events.compactMap(\.plannedMessage)
-    }
-    
-    /// - Parameters:
-    ///   - content: The message.
-    ///   - roomID: The room to send it to.
-    ///   - delay: How long the server waits, in seconds.
-    ///   - transactionID: The same one plans a message only once, however often it gets to the server.
-    /// - Returns: The ID of the planned message.
-    func plan(_ content: PlannedMessage.Content, roomID: String, delay: TimeInterval, transactionID: String) async throws -> String {
-        // The room's ID can contain a slash, so it's added as a component.
-        let url = try delayedEventsURL.appending(components: "rooms", roomID, "delayed_event", "m.room.message", transactionID)
-        let body: [String: Any] = try ["delay_ms": Int(delay * 1000), "content": JSONSerialization.jsonObject(with: JSONEncoder().encode(content))]
-        return try await JSONDecoder().decode(PlanAnswer.self, from: send("PUT", url, body: body)).id
+        let deviceID = try client.deviceId()
+        return try await JSONDecoder().decode(DelayedEventsAnswer.self, from: send("GET", url)).events.compactMap { $0.plannedMessage(deviceID: deviceID) }
     }
     
     func cancelPlannedMessage(_ id: String) async throws {
@@ -42,7 +30,7 @@ extension MemberRequests {
     
     /// Whether a planned message whose time has passed is in its room.
     func hasArrived(_ message: PlannedMessage) async throws -> Bool {
-        let filter = try JSONSerialization.data(withJSONObject: ["types": ["m.room.message"], "senders": [client.userId()]])
+        let filter = try JSONSerialization.data(withJSONObject: ["types": ["m.room.message", "m.room.encrypted"], "senders": [client.userId()]])
         let limit = 100
         let url = try homeserverURL.appending(path: "_matrix/client/v3/rooms").appending(components: message.roomID, "messages").appending(queryItems: [
             .init(name: "dir", value: "b"),
@@ -88,14 +76,6 @@ private nonisolated struct CapabilitiesAnswer: Decodable {
     let capabilities: Capabilities
 }
 
-private nonisolated struct PlanAnswer: Decodable {
-    let id: String
-    
-    enum CodingKeys: String, CodingKey {
-        case id = "delay_id"
-    }
-}
-
 private nonisolated struct DelayedEventsAnswer: Decodable {
     /// Calls put events of their own into this list.
     struct Event: Decodable {
@@ -105,10 +85,26 @@ private nonisolated struct DelayedEventsAnswer: Decodable {
         let delay: Double
         let start: Double
         let content: PlannedMessage.Content?
+        let encryptedContent: EncryptedContent?
         
-        var plannedMessage: PlannedMessage? {
-            guard type == "m.room.message", let content else { return nil }
-            return .init(id: id, roomID: roomID, date: Date(timeIntervalSince1970: (start + delay) / 1000).roundedToMinute, content: content)
+        struct EncryptedContent: Decodable {
+            let deviceID: String?
+            
+            enum CodingKeys: String, CodingKey {
+                case deviceID = "device_id"
+            }
+        }
+        
+        func plannedMessage(deviceID: String) -> PlannedMessage? {
+            let date = Date(timeIntervalSince1970: (start + delay) / 1000).roundedToMinute
+            switch type {
+            case "m.room.message":
+                return content.map { .init(id: id, roomID: roomID, date: date, content: $0) }
+            case "m.room.encrypted" where PlannedMessage.isDelay(Int(delay)):
+                return .init(id: id, roomID: roomID, date: date, isFromOtherDevice: encryptedContent?.deviceID != deviceID)
+            default:
+                return nil
+            }
         }
         
         enum CodingKeys: String, CodingKey {
@@ -123,6 +119,7 @@ private nonisolated struct DelayedEventsAnswer: Decodable {
             delay = try container.decode(Double.self, forKey: .delay)
             start = try container.decode(Double.self, forKey: .start)
             content = try? container.decode(PlannedMessage.Content.self, forKey: .content)
+            encryptedContent = try? container.decode(EncryptedContent.self, forKey: .content)
         }
     }
     

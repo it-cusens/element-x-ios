@@ -29,7 +29,8 @@ final class SendLaterTests {
     init() {
         PlanningServer.reset()
         let client = ClientSDKMock(.init())
-        client.getRoomRoomIdReturnValue = RoomSDKMock(powerLevels: RoomPowerLevelsSDKMock())
+        client.deviceIdReturnValue = PlanningServer.deviceID
+        client.getRoomRoomIdClosure = { RoomSDKMock(id: $0, powerLevels: RoomPowerLevelsSDKMock()) }
         planned = PlannedMessages(client: client, urlSession: PlanningServer.urlSession)
         composer = ComposerToolbarViewModel(roomProxy: JoinedRoomProxyMock(.init()),
                                             wysiwygViewModel: WysiwygComposerViewModel(),
@@ -61,7 +62,7 @@ final class SendLaterTests {
     func send() async throws {
         write("Bună dimineața")
         try await waitForCleared { sendLater.send(at: .now + 3600) }
-        #expect(planned.messages.map(\.content.body) == ["Bună dimineața"])
+        #expect(planned.messages.map(\.content?.body) == ["Bună dimineața"])
         #expect(planned.messages.map(\.roomID) == [room])
         #expect(sentNow.isEmpty)
         
@@ -80,6 +81,19 @@ final class SendLaterTests {
         #expect(planned.messages.isEmpty)
         #expect(sentNow.isEmpty)
         #expect(userIndicatorController.submitIndicatorDelayReceivedArguments?.indicator.title == SendLaterTexts["send_later_failed"])
+    }
+    
+    @Test("Each reason has its own text", arguments: [
+        (ClientError.MatrixApi(kind: .forbidden, code: "M_FORBIDDEN", msg: "", details: nil), "send_later_may_not_write"),
+        (.MatrixApi(kind: .limitExceeded(retryAfterMs: nil), code: "M_LIMIT_EXCEEDED", msg: "", details: nil), "send_later_too_many"),
+        (.Generic(msg: "", details: nil), "send_later_not_planned")
+    ])
+    func sendRefused(error: ClientError, key: String) async throws {
+        PlanningServer.refusal = error
+        write("Bună dimineața")
+        try await waitForAnswer { sendLater.send(at: .now + 3600) }
+        #expect(userIndicatorController.submitIndicatorDelayReceivedArguments?.indicator.title == SendLaterTexts[key])
+        #expect(text == "Bună dimineața")
     }
     
     @Test("Sending again before the server has answered does nothing")
@@ -110,7 +124,7 @@ final class SendLaterTests {
         
         write("Bună")
         try await waitForCleared { composer.context.send(viewAction: .sendMessage) }
-        #expect(planned.messages.map(\.content.body) == ["Bună"])
+        #expect(planned.messages.map(\.content?.body) == ["Bună"])
         #expect(planned.messages.map(\.date) == [message.date])
         #expect(composer.context.viewState.composerMode == .default)
         #expect(sentNow.isEmpty)
@@ -127,12 +141,12 @@ final class SendLaterTests {
         write("Bună")
         
         await sendLater.changeTime(of: message, to: message.date + 3600)
-        #expect(planned.messages.map(\.content.body) == ["Salut"])
+        #expect(planned.messages.map(\.content?.body) == ["Salut"])
         #expect(planned.messages.map(\.date) == [message.date + 3600])
         #expect(text == "Bună")
         
         try await waitForCleared { composer.context.send(viewAction: .sendMessage) }
-        #expect(planned.messages.map(\.content.body) == ["Bună"])
+        #expect(planned.messages.map(\.content?.body) == ["Bună"])
         #expect(planned.messages.map(\.date) == [message.date + 3600])
     }
     
@@ -159,26 +173,12 @@ final class SendLaterTests {
         #expect(!sendLater.isOffered(for: composer.context.viewState))
     }
     
-    @Test("An encrypted room doesn't offer it, but still shows what was planned before")
-    func encryptedRoom() async throws {
-        let encrypted = SendLater(planned, room: JoinedRoomProxyMock(.init(id: room, isEncrypted: true)), composer: composer,
-                                  userIndicatorController: userIndicatorController)
-        await encrypted.load()
-        #expect(PlanningServer.requests.isEmpty)
-        
-        try await planned.plan(.init(body: "Salut"), roomID: room, date: .now + 3600)
-        await encrypted.load()
-        #expect(encrypted.messages.map(\.content.body) == ["Salut"])
-        #expect(planned.longestDelay != nil)
-        #expect(!encrypted.isOffered(for: composer.context.viewState))
-    }
-    
     @Test("A room shows its own messages, the settings show all")
     func messages() async throws {
         try await planned.plan(.init(body: "Salut"), roomID: room, date: .now + 3600)
         try await planned.plan(.init(body: "Bună"), roomID: "!other:example.com", date: .now + 7200)
-        #expect(sendLater.messages.map(\.content.body) == ["Salut"])
-        #expect(SendLater(planned, userIndicatorController: userIndicatorController).messages.map(\.content.body) == ["Salut", "Bună"])
+        #expect(sendLater.messages.map(\.content?.body) == ["Salut"])
+        #expect(SendLater(planned, userIndicatorController: userIndicatorController).messages.map(\.content?.body) == ["Salut", "Bună"])
     }
     
     // MARK: - Content

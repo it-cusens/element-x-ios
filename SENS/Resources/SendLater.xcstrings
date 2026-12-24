@@ -31,6 +31,12 @@
         "ro" : { "stringUnit" : { "state" : "translated", "value" : "Șterge" } }
       }
     },
+    "planned_message_encrypted" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Encrypted message. This device doesn't have its text, so you can't change it here." } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Mesaj criptat. Textul nu se află pe acest dispozitiv, așa că nu-l poți modifica de aici." } }
+      }
+    },
     "planned_message_not_sent" : {
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "A scheduled message wasn't sent" } },
@@ -69,8 +75,8 @@
     },
     "planned_messages_none" : {
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "No scheduled messages. To schedule one, write it in a room and hold the send button. This doesn't work in encrypted conversations." } },
-        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Nu ai mesaje programate. Ca să programezi unul, scrie-l într-o cameră și ține apăsat butonul de trimitere. În conversațiile criptate nu se poate." } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "No scheduled messages. To schedule one, write it in a conversation and hold the send button." } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Nu ai mesaje programate. Ca să programezi unul, scrie-l într-o conversație și ține apăsat butonul de trimitere." } }
       }
     },
     "planned_messages_not_loaded" : {
@@ -103,12 +109,6 @@
         "ro" : { "stringUnit" : { "state" : "translated", "value" : "Programează mesajul" } }
       }
     },
-    "send_later_encrypted" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "You can't schedule messages in encrypted conversations." } },
-        "ro" : { "stringUnit" : { "state" : "translated", "value" : "În conversațiile criptate nu poți programa mesaje." } }
-      }
-    },
     "send_later_failed" : {
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "That didn't work. Check your internet connection and try again." } },
@@ -121,6 +121,12 @@
         "ro" : { "stringUnit" : { "state" : "translated", "value" : "Serverul nostru trimite mesajul la ora aleasă, chiar dacă ai telefonul închis. Cel mai târziu poți alege: %1$@." } }
       }
     },
+    "send_later_footer_encrypted" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "People who join the conversation after you schedule the message may not be able to read it." } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Cine se alătură conversației după ce programezi mesajul s-ar putea să nu-l poată citi." } }
+      }
+    },
     "send_later_may_not_write" : {
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "You can no longer write in this room." } },
@@ -131,6 +137,12 @@
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "This message isn't scheduled any more: it was sent in the meantime, or cancelled on another device." } },
         "ro" : { "stringUnit" : { "state" : "translated", "value" : "Mesajul nu mai este programat: a fost trimis între timp sau anulat pe alt dispozitiv." } }
+      }
+    },
+    "send_later_not_planned" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The message couldn't be scheduled. Try again or send it now." } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Mesajul nu a putut fi programat. Încearcă din nou sau trimite-l acum." } }
       }
     },
     "send_later_old_one_may_remain" : {

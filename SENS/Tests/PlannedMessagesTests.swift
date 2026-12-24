@@ -19,14 +19,15 @@ final class PlannedMessagesTests {
     private let file = PlannedMessagesFile(userID: "@\(UUID().uuidString):example.com", folder: .temporaryDirectory)
     private let planned: PlannedMessages
     
-    private var bodies: [String] {
-        planned.messages.map(\.content.body)
+    private var bodies: [String?] {
+        planned.messages.map(\.content?.body)
     }
     
     init() {
         PlanningServer.reset()
-        roomMock = RoomSDKMock(powerLevels: powerLevels)
+        roomMock = RoomSDKMock(id: room, powerLevels: powerLevels)
         client.getRoomRoomIdReturnValue = roomMock
+        client.deviceIdReturnValue = PlanningServer.deviceID
         planned = PlannedMessages(client: client, file: file, urlSession: PlanningServer.urlSession)
     }
     
@@ -48,8 +49,7 @@ final class PlannedMessagesTests {
         #expect(planned.messages.map(\.content) == [content])
         #expect(planned.messages.map(\.date) == [date])
         let request = try #require(PlanningServer.requests.last { $0.method == "PUT" })
-        #expect(request.path.contains("/rooms/\(room)/delayed_event/m.room.message/"))
-        #expect(request.body["content"] as? NSDictionary == ["msgtype": "m.text", "body": "Bună dimineața", "m.mentions": ["room": true]])
+        #expect(request.body as NSDictionary == ["msgtype": "m.text", "body": "Bună dimineața", "m.mentions": ["room": true]])
         
         let otherDevice = PlannedMessages(client: client, urlSession: PlanningServer.urlSession)
         await otherDevice.load()
@@ -57,7 +57,38 @@ final class PlannedMessagesTests {
         #expect(otherDevice.longestDelay == 86400)
     }
     
-    @Test("Nothing is planned where the member may not write, in an encrypted room or for a time that has passed")
+    @Test("In an encrypted room this phone knows the text, and the member's other devices only that there is a message")
+    func planEncrypted() async throws {
+        roomMock.latestEncryptionStateReturnValue = .encrypted
+        let message = try await plan("Salut", in: 60)
+        await planned.load()
+        #expect(planned.messages == [message])
+        #expect(bodies == ["Salut"])
+        
+        let otherClient = ClientSDKMock(.init())
+        otherClient.deviceIdReturnValue = "OTHER"
+        let otherDevice = PlannedMessages(client: otherClient, urlSession: PlanningServer.urlSession)
+        await otherDevice.load()
+        #expect(otherDevice.messages == [.init(id: message.id, roomID: room, date: message.date, isFromOtherDevice: true)])
+        
+        let afterRestart = PlannedMessages(client: client, file: file, urlSession: PlanningServer.urlSession)
+        try await afterRestart.replace(afterRestart.messages[0], content: .init(body: "Bună"))
+        #expect(afterRestart.messages.map(\.content?.body) == ["Bună"])
+        
+        await otherDevice.load()
+        try await otherDevice.cancel(otherDevice.messages[0])
+        #expect(PlanningServer.planned.isEmpty)
+    }
+    
+    @Test("Writing in an encrypted room needs the right to send encrypted messages", arguments: [true, false])
+    func planEncryptedRight(isAllowed: Bool) async {
+        roomMock.latestEncryptionStateReturnValue = .encrypted
+        powerLevels.canOwnUserSendMessageMessageClosure = { $0 == .roomEncrypted ? isAllowed : !isAllowed }
+        _ = try? await plan("Salut", in: 60)
+        #expect(planned.messages.count == (isAllowed ? 1 : 0))
+    }
+    
+    @Test("Nothing is planned where the member may not write, or for a time that has passed")
     func planRefused() async {
         powerLevels.canOwnUserSendMessageMessageReturnValue = false
         await #expect(throws: PlannedMessages.Failure.mayNotWrite) { try await self.plan("Salut", in: 60) }
@@ -67,16 +98,13 @@ final class PlannedMessagesTests {
         await #expect(throws: PlannedMessages.Failure.mayNotWrite) { try await self.plan("Salut", in: 60) }
         roomMock.membershipReturnValue = .joined
         
-        roomMock.latestEncryptionStateReturnValue = .encrypted
-        await #expect(throws: PlannedMessages.Failure.roomIsEncrypted) { try await self.plan("Salut", in: 60) }
-        roomMock.latestEncryptionStateReturnValue = .notEncrypted
-        
         await #expect(throws: PlannedMessages.Failure.timeHasPassed) { try await self.plan("Salut", in: -1) }
         #expect(PlanningServer.requests.isEmpty)
     }
     
-    @Test("A message counts as planned when only the server's answer got lost")
-    func planWithoutAnswer() async throws {
+    @Test("A message counts as planned when only the server's answer got lost", arguments: [EncryptionState.notEncrypted, .encrypted])
+    func planWithoutAnswer(encryption: EncryptionState) async throws {
+        roomMock.latestEncryptionStateReturnValue = encryption
         try await plan("Salut", in: 60)
         PlanningServer.losesNextAnswerTo = "PUT"
         
@@ -88,28 +116,74 @@ final class PlannedMessagesTests {
         #expect(bodies == ["Salut", "Salut"])
     }
     
-    @Test("Another try after the connection was lost doesn't plan the message twice")
-    func planAgainWithoutAnswer() async throws {
+    @Test("Another try after the connection was lost doesn't plan the message twice", arguments: [EncryptionState.notEncrypted, .encrypted])
+    func planAgainWithoutAnswer(encryption: EncryptionState) async throws {
+        roomMock.latestEncryptionStateReturnValue = encryption
         let date = Date.now.addingTimeInterval(3600).roundedToMinute
         PlanningServer.losesNextAnswerTo = "PUT"
         PlanningServer.isDownAfterLoss = true
         await #expect(throws: (any Error).self) { try await self.planned.plan(.init(body: "Salut"), roomID: self.room, date: date) }
         #expect(planned.messages.isEmpty)
         
+        // Still no connection.
+        await #expect(throws: PlannedMessages.Failure.noConnection) { try await self.planned.plan(.init(body: "Salut"), roomID: self.room, date: date) }
+        
         PlanningServer.isDown = false
+        await planned.load()
         try await planned.plan(.init(body: "Salut"), roomID: room, date: date)
         #expect(bodies == ["Salut"])
-        #expect(PlanningServer.bodies == ["Salut"])
+        #expect(PlanningServer.planned.count == 1)
         
         // The same text on purpose, later.
         try await planned.plan(.init(body: "Salut"), roomID: room, date: date)
-        #expect(PlanningServer.bodies == ["Salut", "Salut"])
+        #expect(bodies == ["Salut", "Salut"])
+        #expect(PlanningServer.planned.count == 2)
     }
     
-    @Test("The events that calls plan don't show as messages")
-    func calls() async {
+    @Test("The text stays when the list loads before the server's answer comes")
+    func planWhileLoading() async throws {
+        roomMock.latestEncryptionStateReturnValue = .encrypted
+        PlanningServer.onPlan = { [planned] in await planned.load() }
+        try await plan("Salut", in: 60)
+        await planned.load()
+        #expect(bodies == ["Salut"])
+    }
+    
+    @Test("A message that another device planned for the same minute isn't taken for one that failed")
+    func planAtTheSameTime() async {
+        roomMock.latestEncryptionStateReturnValue = .encrypted
+        PlanningServer.addEncrypted(in: room, delay: PlannedMessage.delay(until: (.now + 3600).roundedToMinute), deviceID: "OTHER")
+        PlanningServer.refusal = .Generic(msg: "Can't encrypt", details: nil)
+        await #expect(throws: PlannedMessages.Failure.notPlanned) { try await self.plan("Salut", in: 60) }
+        #expect(bodies == [nil])
+    }
+    
+    @Test("A message that failed isn't taken for an earlier one with the same text and time")
+    func planSameAgain() async throws {
+        try await plan("Salut", in: 60)
+        PlanningServer.refusal = .Generic(msg: "No", details: nil)
+        await #expect(throws: PlannedMessages.Failure.notPlanned) { try await self.plan("Salut", in: 60) }
+        #expect(bodies == ["Salut"])
+    }
+    
+    @Test("People who join later may not be able to read a message in an encrypted room, unless it's a private chat", arguments: [
+        (EncryptionState.encrypted, true, UInt64(2), false),
+        (.encrypted, true, 3, true),
+        (.encrypted, false, 2, true),
+        (.notEncrypted, false, 20, false)
+    ])
+    func encryptedGroup(encryption: EncryptionState, isDirect: Bool, members: UInt64, expected: Bool) async {
+        roomMock.encryptionStateReturnValue = encryption
+        roomMock.isDirectReturnValue = isDirect
+        roomMock.activeMembersCountReturnValue = members
+        #expect(await planned.isEncryptedGroup(room) == expected)
+    }
+    
+    @Test("The events that calls plan don't show as messages", arguments: [18000, 3_600_000])
+    func calls(delay: Int) async {
         PlanningServer.add("Salut", in: room, minutes: 60)
         PlanningServer.addCall(in: room)
+        PlanningServer.addEncrypted(in: room, delay: delay)
         await planned.load()
         #expect(bodies == ["Salut"])
     }
@@ -260,9 +334,10 @@ final class PlannedMessagesTests {
     
     // MARK: - After the time has passed
     
-    @Test("A message that arrived leaves the list")
-    func arrived() async {
+    @Test("A message that arrived leaves the list", arguments: ["m.room.message", "m.room.encrypted"])
+    func arrived(type: String) async {
         let planned = remember("Salut", minutes: -10)
+        PlanningServer.arrivedType = type
         PlanningServer.arrived = ["Salut"]
         await planned.load()
         #expect(planned.messages.isEmpty)
@@ -358,13 +433,17 @@ final class PlannedMessagesTests {
 // MARK: - Stand-ins
 
 nonisolated extension RoomSDKMock {
-    /// A room without encryption in which the member may write.
-    convenience init(powerLevels: RoomPowerLevelsSDKMock) {
+    /// A room in which the member may write, without encryption at first. What they plan goes to ``PlanningServer``.
+    convenience init(id: String, powerLevels: RoomPowerLevelsSDKMock) {
         self.init()
         powerLevels.canOwnUserSendMessageMessageReturnValue = true
         getPowerLevelsReturnValue = powerLevels
         membershipReturnValue = .joined
         latestEncryptionStateReturnValue = .notEncrypted
+        sendDelayedEventEventTypeContentDelayMsRequestConfigOverrideClosure = { [weak self] type, content, delay, _ in
+            let type = self?.latestEncryptionStateReturnValue == .encrypted ? "m.room.encrypted" : type
+            return try await PlanningServer.plan(content, type: type, in: id, delay: Int(delay))
+        }
     }
 }
 
@@ -373,6 +452,7 @@ final nonisolated class PlanningServer: URLProtocol {
     struct Request {
         let method: String
         let path: String
+        var query = ""
         let body: [String: Any]
     }
     
@@ -390,7 +470,11 @@ final nonisolated class PlanningServer: URLProtocol {
     /// The ID of a message that can't be cancelled.
     nonisolated(unsafe) static var failsToCancel: String?
     nonisolated(unsafe) static var onList: (@MainActor () -> Void)?
-    nonisolated(unsafe) static var onPlan: (@MainActor () -> Void)?
+    nonisolated(unsafe) static var onPlan: (@MainActor () async -> Void)?
+    /// Why a message can't be planned, although the server can be reached.
+    nonisolated(unsafe) static var refusal: ClientError?
+    nonisolated(unsafe) static var arrivedType = "m.room.message"
+    static let deviceID = "PHONE"
     
     static var urlSession: URLSession {
         let configuration = URLSessionConfiguration.ephemeral
@@ -406,10 +490,25 @@ final nonisolated class PlanningServer: URLProtocol {
         (requests, planned, arrived, longestDelay) = ([], [], [], 86_400_000)
         (isInRoom, isDown, failsInRoom, isDownAfterLoss) = (true, false, false, false)
         (losesNextAnswerTo, failsToCancel, onList, onPlan) = (nil, nil, nil, nil)
+        (refusal, arrivedType) = (nil, "m.room.message")
     }
     
     static func id(_ body: String) -> String {
         "planned-\(body)"
+    }
+    
+    /// What the library does with a planned message. In an encrypted room the server can't see its content.
+    static func plan(_ content: String, type: String, in room: String, delay: Int) async throws -> String {
+        let content = try JSONSerialization.jsonObject(with: Data(content.utf8)) as? [String: Any] ?? [:]
+        requests.append(.init(method: "PUT", path: "/rooms/\(room)", body: content))
+        guard !isDown else { throw ClientError.Generic(msg: "No connection", details: nil) }
+        if let refusal { throw refusal }
+        
+        let id = UUID().uuidString
+        add(type == "m.room.encrypted" ? ["device_id": deviceID] : content, type: type, id: id, in: room, delay: delay)
+        await onPlan?()
+        guard !losesAnswer(to: "PUT") else { throw ClientError.Generic(msg: "Timeout", details: nil) }
+        return id
     }
     
     static func add(_ body: String, in room: String, minutes: Int) {
@@ -422,6 +521,10 @@ final nonisolated class PlanningServer: URLProtocol {
                         "delay_ms": 18000, "delayed_since_ts": now, "content": [String: String]()])
     }
     
+    static func addEncrypted(in room: String, delay: Int, deviceID: String = deviceID) {
+        add(["device_id": deviceID], type: "m.room.encrypted", id: UUID().uuidString, in: room, delay: delay)
+    }
+    
     override static func canInit(with request: URLRequest) -> Bool { true }
     override static func canonicalRequest(for request: URLRequest) -> URLRequest { request }
     override func stopLoading() { }
@@ -429,13 +532,11 @@ final nonisolated class PlanningServer: URLProtocol {
     override func startLoading() {
         guard let url = request.url, let method = request.httpMethod else { return }
         let body = request.bodyData.flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] } ?? [:]
-        let request = Request(method: method, path: url.path(percentEncoded: false), body: body)
+        let request = Request(method: method, path: url.path(percentEncoded: false), query: url.query(percentEncoded: false) ?? "", body: body)
         Self.requests.append(request)
         
         var (status, answer) = Self.isDown ? (502, [:]) : Self.answer(to: request)
-        if Self.losesNextAnswerTo == method {
-            Self.losesNextAnswerTo = nil
-            Self.isDown = Self.isDownAfterLoss
+        if Self.losesAnswer(to: method) {
             status = 504
         }
         // swiftlint:disable:next force_unwrapping
@@ -448,23 +549,20 @@ final nonisolated class PlanningServer: URLProtocol {
         Int(Date.now.timeIntervalSince1970 * 1000)
     }
     
-    private static func add(_ content: [String: Any], id: String, in room: String, delay: Int) {
-        planned.append(["delay_id": id, "room_id": room, "type": "m.room.message", "delay_ms": delay, "delayed_since_ts": now, "content": content])
+    private static func losesAnswer(to method: String) -> Bool {
+        guard losesNextAnswerTo == method else { return false }
+        losesNextAnswerTo = nil
+        isDown = isDownAfterLoss
+        return true
+    }
+    
+    private static func add(_ content: [String: Any], type: String = "m.room.message", id: String, in room: String, delay: Int) {
+        planned.append(["delay_id": id, "room_id": room, "type": type, "delay_ms": delay, "delayed_since_ts": now, "content": content])
     }
     
     private static func answer(to request: Request) -> (Int, [String: Any]) {
         let id = request.path.components(separatedBy: "/").last ?? ""
         switch request.method {
-        case "PUT":
-            guard let content = request.body["content"] as? [String: Any], let delay = request.body["delay_ms"] as? Int else { return (400, [:]) }
-            let room = request.path.components(separatedBy: "/rooms/").last?.components(separatedBy: "/delayed_event/").first ?? ""
-            if !planned.contains(where: { $0["delay_id"] as? String == id }) { // The ID is that of the transaction.
-                add(content, id: id, in: room, delay: delay)
-            }
-            if let onPlan {
-                DispatchQueue.main.sync { MainActor.assumeIsolated { onPlan() } }
-            }
-            return (200, ["delay_id": id])
         case "POST":
             guard id != failsToCancel else { return (502, [:]) }
             guard let index = planned.firstIndex(where: { $0["delay_id"] as? String == id }) else { return (404, [:]) }
@@ -481,7 +579,8 @@ final nonisolated class PlanningServer: URLProtocol {
         default:
             guard !failsInRoom else { return (502, [:]) }
             guard isInRoom else { return (403, [:]) }
-            return (200, ["chunk": arrived.map { ["type": "m.room.message", "origin_server_ts": now, "content": ["body": $0],
+            guard request.query.contains(arrivedType) else { return (200, ["chunk": [String]()]) }
+            return (200, ["chunk": arrived.map { ["type": arrivedType, "origin_server_ts": now, "content": ["body": $0],
                                                   "unsigned": ["org.matrix.msc4140.delay_id": Self.id($0)]] }])
         }
     }

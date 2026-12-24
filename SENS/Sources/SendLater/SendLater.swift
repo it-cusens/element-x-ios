@@ -28,8 +28,12 @@ import MatrixRustSDK
     /// Whether the server hasn't answered to a change yet.
     @ObservationIgnored private var isChanging = false
     
+    var roomID: String? {
+        room?.id
+    }
+    
     var messages: [PlannedMessage] {
-        planned.messages.filter { room == nil || $0.roomID == room?.id }
+        planned.messages.filter { roomID == nil || $0.roomID == roomID }
     }
     
     /// Whether the room shows a composer.
@@ -46,18 +50,11 @@ import MatrixRustSDK
         self.userIndicatorController = userIndicatorController
     }
     
-    func load() async {
-        // An encrypted room only shows what was planned before it was encrypted.
-        guard room?.infoPublisher.value.isEncrypted != true || !messages.isEmpty else { return }
-        await planned.load()
-    }
-    
     // MARK: - Composer
     
-    /// Whether what's in the composer can go out later. Replies can't: the message they answer can be gone by then. Neither can
-    /// messages in an encrypted room, and ``PlannedMessages`` says why.
+    /// Whether what's in the composer can go out later. Replies can't: the message they answer can be gone by then.
     func isOffered(for composer: ComposerToolbarViewState) -> Bool {
-        planned.longestDelay != nil && composer.composerMode == .default && room?.infoPublisher.value.isKnownUnencrypted == true
+        planned.longestDelay != nil && composer.composerMode == .default
     }
     
     func chooseTime() {
@@ -98,12 +95,12 @@ import MatrixRustSDK
     
     /// Puts the text into the composer, like Element does to edit a message.
     func messagesDidClose() {
-        guard let message = messageForComposer else { return }
+        guard let message = messageForComposer, let content = message.content else { return }
         messageForComposer = nil
         guard !isInComposer(message) else { return } // What the member has typed stays.
         messageInComposer = message
         composer?.process(timelineAction: .setMode(mode: message.composerMode))
-        composer?.process(timelineAction: .setText(plainText: message.content.text, htmlText: message.content.formattedBody))
+        composer?.process(timelineAction: .setText(plainText: content.text, htmlText: content.formattedBody))
     }
     
     func changeTime(of message: PlannedMessage, to date: Date) async {
@@ -155,12 +152,13 @@ import MatrixRustSDK
     
     private func textKey(for error: Error) -> String {
         switch error {
-        case PlannedMessages.Failure.mayNotWrite, MemberRequests.Failure.status(403): "send_later_may_not_write"
-        case PlannedMessages.Failure.roomIsEncrypted: "send_later_encrypted"
+        case PlannedMessages.Failure.mayNotWrite, ClientError.MatrixApi(_, "M_FORBIDDEN", _, _): "send_later_may_not_write"
         case PlannedMessages.Failure.timeHasPassed: "send_later_time_passed"
+        case PlannedMessages.Failure.notPlanned: "send_later_not_planned"
         case PlannedMessages.Failure.noLongerPlanned: "send_later_no_longer_planned"
         case PlannedMessages.Failure.oldOneMayRemain: "send_later_old_one_may_remain"
-        case MemberRequests.Failure.status(429): "send_later_too_many" // Too many requests, or 100 planned messages.
+        // Too many requests, or 100 planned messages.
+        case ClientError.MatrixApi(_, "M_LIMIT_EXCEEDED", _, _), MemberRequests.Failure.status(429): "send_later_too_many"
         default: "send_later_failed"
         }
     }

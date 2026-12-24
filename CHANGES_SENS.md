@@ -30,7 +30,7 @@ from an Element release and takes in the next one about once a month. Plan and t
 | A request to confirm a device that arrives while the app is paused, or during another confirmation, still shows for as long as it's valid (10 minutes) | `SENS/Sources/DeviceRequests`, `ClientProxy.swift`, `SessionVerificationControllerProxy.swift` and its protocol, `RootFlowCoordinator.swift` |
 | Quiet hours: between two times that the member sets, notifications arrive without a sound and wait in the list. Private calls and messages that name the member still make a sound, if the member wants that. An "@room" doesn't | `SENS/Sources/QuietHours`, `NotificationServiceExtension.swift`, `NotificationHandler.swift`, `NotificationSettingsScreen.swift` |
 | A bell in the bar of a thread switches notifications about its replies off and on. Our server decides who gets them: replies are quiet until a member opens the thread or writes in it | `SENS/Sources/ThreadNotifications`, `ThreadTimelineScreen.swift`, `ThreadTimelineScreenCoordinator.swift` |
-| "Send later": holding the send button, or "+", schedules a message for a time in the next 24 hours, in rooms without encryption. A line above the composer leads to the room's scheduled messages, to change or cancel them. A row in the settings leads to those of all rooms, to change their time or cancel them. One that the server didn't send says so there | `SENS/Sources/SendLater`, `ComposerToolbar.swift`, `RoomAttachmentPicker.swift`, `RoomScreen.swift`, `RoomScreenCoordinator.swift`, `SettingsScreen.swift` and its coordinator, `AccountSettings.swift`, `ClientProxy.swift` and its protocol |
+| "Send later": holding the send button, or "+", schedules a message for a time in the next 24 hours. A line above the composer leads to the room's scheduled messages, to change or cancel them. A row in the settings leads to those of all rooms, to change their time or cancel them. One that the server didn't send says so there | `SENS/Sources/SendLater`, `ComposerToolbar.swift`, `RoomAttachmentPicker.swift`, `RoomScreen.swift`, `RoomScreenCoordinator.swift`, `SettingsScreen.swift` and its coordinator, `AccountSettings.swift`, `ClientProxy.swift` and its protocol |
 | Members add a computer or a second phone by scanning a code (Element has it switched off). The steps name an address of ours that shows the code at once, and closing the web page early no longer looks like a failure | `AddComputer.xcstrings`, `AppSettings.swift`, `QRCodeLoginScreenModels.swift`, `QRCodeLoginScreenViewModel.swift` |
 | iOS says our name, not "ElementX", when it asks whether to open the sign-in page | `SENS/override.yml`, `ElementX/SupportingFiles/Info.plist` |
 | Logo and green background on the start and confirm screens | `app-logo.imageset`, `launch-background.imageset`, `background-bottom.imageset` |
@@ -107,7 +107,7 @@ can go.
 ## Send later
 
 Our server sends the messages itself (MSC4140, `max_event_delay_duration` in the `matrix` role), so the phone can be off. It
-keeps the list too, and each of the member's phones shows the same one.
+keeps the list too, and each of the member's phones shows the same one, but without the texts of encrypted messages.
 
 The server drops a message without telling anyone when its sender may no longer write in the room at that time. So
 `PlannedMessages` remembers what it saw planned. When something has gone from the list after its time, it looks for it in the
@@ -116,9 +116,12 @@ What the phone remembers is in a file that stays out of its backups and goes whe
 
 Known limits:
 
-- Only rooms without encryption. An encrypted message is locked for those who are in the room when it's planned, so whoever joins
-  before it arrives couldn't read it. The server's list would show other phones only locked messages, among those that calls
-  put there.
+- An encrypted message is locked for those who are in the conversation, or invited, when it's planned. The app says before that
+  whoever joins later may not be able to read it. They see "Waiting for this message", which doesn't go away.
+- Only the phone that planned an encrypted message knows its text. Another one shows that there is a message, and can cancel it.
+  The same goes for the same phone after signing out or installing the app again.
+- Calls can put encrypted events of their own into the server's list. Theirs wait for whole seconds, so ours always wait for an odd
+  number of milliseconds, and the app only shows those.
 - Only text, not in threads and not for replies. The text can only be changed in the room itself.
 - A message that the member cancelled or changed on another phone shows as not sent on this one if the app wasn't opened in between.
   "Not sent" only shows on a phone that had seen the message planned.

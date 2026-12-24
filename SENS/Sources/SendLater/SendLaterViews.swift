@@ -32,10 +32,10 @@ private struct SendLaterModifier: ViewModifier {
             .environment(sendLater)
             .task(id: scenePhase) {
                 guard scenePhase == .active else { return }
-                await sendLater.load()
+                await sendLater.planned.load()
             }
             .sheet(isPresented: $sendLater.isChoosingTime) {
-                PlannedTimePicker(longestDelay: sendLater.planned.longestDelay ?? 0) { sendLater.send(at: $0) }
+                PlannedTimePicker(planned: sendLater.planned, roomID: sendLater.roomID) { sendLater.send(at: $0) }
             }
             .sheet(isPresented: $sendLater.isShowingMessages) {
                 sendLater.messagesDidClose()
@@ -143,22 +143,35 @@ struct PlannedMessagesRow: View {
 // MARK: - Sheets
 
 struct PlannedTimePicker: View {
+    let planned: PlannedMessages
+    let roomID: String?
     let choose: (Date) -> Void
     
     @Environment(\.dismiss) private var dismiss
     @State private var date: Date
+    @State private var isEncryptedGroup: Bool
     private let range: ClosedRange<Date>
     
     /// - Parameters:
-    ///   - longestDelay: How far ahead the server lets members plan.
+    ///   - planned: Says how far ahead the server lets members plan.
+    ///   - roomID: Where the message goes.
     ///   - date: The time to start with, if there's one already.
+    ///   - isEncryptedGroup: Shows at once that not everyone may be able to read the message, for previews.
     ///   - choose: What to do with the time that the member chose.
-    init(longestDelay: TimeInterval, date: Date? = nil, choose: @escaping (Date) -> Void) {
-        let range = ClosedRange<Date>.plannable(longestDelay: longestDelay)
+    init(planned: PlannedMessages, roomID: String?, date: Date? = nil, isEncryptedGroup: Bool = false, choose: @escaping (Date) -> Void) {
+        let range = ClosedRange<Date>.plannable(longestDelay: planned.longestDelay ?? 0)
         let oldDate = date.flatMap { range.contains($0) ? $0 : nil }
         _date = State(initialValue: oldDate ?? range.suggestedDate())
+        _isEncryptedGroup = State(initialValue: isEncryptedGroup)
         self.range = range
+        self.planned = planned
+        self.roomID = roomID
         self.choose = choose
+    }
+    
+    private var footer: String {
+        let latest = String(format: SendLaterTexts["send_later_footer"], range.upperBound.plannedDateText)
+        return isEncryptedGroup ? SendLaterTexts["send_later_footer_encrypted"] + "\n\n" + latest : latest
     }
     
     var body: some View {
@@ -172,7 +185,7 @@ struct PlannedTimePicker: View {
                             .frame(maxWidth: .infinity)
                     })
                 } footer: {
-                    Text(String(format: SendLaterTexts["send_later_footer"], range.upperBound.plannedDateText))
+                    Text(footer)
                         .compoundListSectionFooter()
                 }
             }
@@ -192,6 +205,10 @@ struct PlannedTimePicker: View {
             }
         }
         .presentationDetents([.medium, .large])
+        .task {
+            guard let roomID, await planned.isEncryptedGroup(roomID) else { return }
+            isEncryptedGroup = true
+        }
     }
 }
 
@@ -253,7 +270,7 @@ struct PlannedMessagesList: View {
         }
         .task { await sendLater.planned.load() }
         .sheet(item: $messageForNewTime) { message in
-            PlannedTimePicker(longestDelay: sendLater.planned.longestDelay ?? 0, date: message.date) { date in
+            PlannedTimePicker(planned: sendLater.planned, roomID: message.roomID, date: message.date) { date in
                 Task { await sendLater.changeTime(of: message, to: date) }
             }
         }
@@ -272,18 +289,20 @@ struct PlannedMessagesList: View {
     
     @ViewBuilder
     private func actions(for message: PlannedMessage) -> some View {
-        if sendLater.canChangeText, !message.wasNotSent {
+        if message.content != nil, sendLater.canChangeText, !message.wasNotSent {
             Button { sendLater.changeText(of: message) } label: {
                 Label(SendLaterTexts["planned_message_change_text"], icon: \.edit)
             }
         }
-        if sendLater.planned.longestDelay != nil {
+        if message.content != nil, sendLater.planned.longestDelay != nil {
             Button { messageForNewTime = message } label: {
                 Label(SendLaterTexts[message.wasNotSent ? "planned_message_plan_again" : "planned_message_change_time"], icon: \.time)
             }
         }
-        Button { UIPasteboard.general.string = message.content.text } label: {
-            Label(L10n.actionCopyText, icon: \.copy)
+        if let content = message.content {
+            Button { UIPasteboard.general.string = content.text } label: {
+                Label(L10n.actionCopyText, icon: \.copy)
+            }
         }
         Button(role: .destructive) {
             Task { await sendLater.cancel(message) }
@@ -297,14 +316,6 @@ private struct PlannedMessageLabel: View {
     let message: PlannedMessage
     let roomName: String?
     
-    /// With bold and italic words, as the others will see them.
-    private var text: AttributedString {
-        let options = AttributedString.MarkdownParsingOptions(interpretedSyntax: .inlineOnlyPreservingWhitespace)
-        guard var text = try? AttributedString(markdown: message.content.body, options: options) else { return .init(message.content.body) }
-        text.link = nil // A tap opens the menu.
-        return text
-    }
-    
     var body: some View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
@@ -313,10 +324,16 @@ private struct PlannedMessageLabel: View {
                         .font(.compound.bodySMSemibold)
                         .foregroundStyle(.compound.textSecondary)
                 }
-                Text(text)
-                    .font(.compound.bodyLG)
-                    .foregroundStyle(.compound.textPrimary)
-                    .lineLimit(4)
+                if let content = message.content {
+                    Text(formatted(content))
+                        .font(.compound.bodyLG)
+                        .foregroundStyle(.compound.textPrimary)
+                        .lineLimit(4)
+                } else {
+                    Text(SendLaterTexts["planned_message_encrypted"])
+                        .font(.compound.bodyMD)
+                        .foregroundStyle(.compound.textSecondary)
+                }
                 Text(message.dateText)
                     .font(.compound.bodyMD)
                     .foregroundStyle(message.wasNotSent ? .compound.textCriticalPrimary : .compound.textSecondary)
@@ -329,6 +346,14 @@ private struct PlannedMessageLabel: View {
         }
         .padding(ListRowPadding.insets)
         .contentShape(.rect)
+    }
+    
+    /// With bold and italic words, as the others will see them.
+    private func formatted(_ content: PlannedMessage.Content) -> AttributedString {
+        let options = AttributedString.MarkdownParsingOptions(interpretedSyntax: .inlineOnlyPreservingWhitespace)
+        guard var text = try? AttributedString(markdown: content.body, options: options) else { return .init(content.body) }
+        text.link = nil // A tap opens the menu.
+        return text
     }
 }
 
@@ -362,12 +387,15 @@ private extension Date {
 
 struct SendLaterViews_Previews: PreviewProvider {
     static let planned = [message("Bună dimineața! Ne vedem azi la 18:00 la sediu.", at: 9 * 60), message("Nu uitați de **actele** pentru înscriere.", at: 13 * 60)]
+    static let encrypted = PlannedMessage(id: "encrypted", roomID: "!room:example.com", date: .now + 10 * 60 * 60)
     static let notSent = [message("Mâine începem la 10.", at: -60, wasNotSent: true)]
     
     static var previews: some View {
-        PlannedTimePicker(longestDelay: 24 * 60 * 60) { _ in }
+        PlannedTimePicker(planned: .init(mock: []), roomID: nil) { _ in }
             .previewDisplayName("Choosing a time")
-        PlannedMessagesList(sendLater: sendLater(notSent + planned), showsRooms: false)
+        PlannedTimePicker(planned: .init(mock: []), roomID: nil, isEncryptedGroup: true) { _ in }
+            .previewDisplayName("Choosing a time, encrypted")
+        PlannedMessagesList(sendLater: sendLater(notSent + [planned[0], encrypted, planned[1]]), showsRooms: false)
             .previewDisplayName("Planned messages")
         PlannedMessagesList(sendLater: sendLater([]), showsRooms: true)
             .previewDisplayName("Nothing planned")

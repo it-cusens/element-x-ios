@@ -47,7 +47,9 @@ struct PollView: View {
     let actionHandler: (PollViewAction) -> Void
     
     var body: some View {
-        if state.isPreview {
+        if let eventCard = poll.eventCard { // SENS
+            EventCardView(card: eventCard, poll: poll, sender: sender, isShort: state.isPreview, actionHandler: actionHandler)
+        } else if state.isPreview {
             accessibleQuestionView
         } else {
             VStack(alignment: .leading, spacing: 16) {

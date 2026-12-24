@@ -36,6 +36,7 @@ class ClientProxy: ClientProxyProtocol {
     private lazy var newDeviceCheck = NewDeviceCheck(client: client) // SENS
     private(set) lazy var threads = MemberThreads(client: client) // SENS
     private(set) lazy var plannedMessages = PlannedMessages(client: client, file: .init(userID: userID), settings: userSettings.account) // SENS
+    private(set) lazy var eventCards = EventCards(client: client) // SENS
     
     private var userProfileListenerTaskHandle: TaskHandle?
     

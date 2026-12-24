@@ -1,0 +1,204 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "event" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Event" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Eveniment" } }
+      }
+    },
+    "event_add_to_calendar" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Add to calendar" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Adaugă în calendar" } }
+      }
+    },
+    "event_and_more" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "%1$@ and %2$d more" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "%1$@ și încă %2$d" } }
+      }
+    },
+    "event_cancel" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Cancel event" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Anulează evenimentul" } }
+      }
+    },
+    "event_cancel_keep" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Keep event" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Păstrează evenimentul" } }
+      }
+    },
+    "event_cancel_message" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Everyone in this conversation will see a message about it. You can't undo this." } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Toată lumea din conversație va vedea un mesaj despre anulare. Nu vei mai putea da înapoi." } }
+      }
+    },
+    "event_cancel_question" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Cancel this event?" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Anulezi evenimentul?" } }
+      }
+    },
+    "event_cancelled" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "This event has been cancelled" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Evenimentul a fost anulat" } }
+      }
+    },
+    "event_change" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Edit event" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Modifică evenimentul" } }
+      }
+    },
+    "event_change_not_sent" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The others may not know about the change yet. Check your connection and try again." } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Poate că ceilalți nu știu încă de modificare. Verifică internetul și încearcă din nou." } }
+      }
+    },
+    "event_closed" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "You can no longer answer" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Nu se mai poate răspunde" } }
+      }
+    },
+    "event_coming" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "I'm coming" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Vin" } }
+      }
+    },
+    "event_coming_count" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Coming: %1$d" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Vin: %1$d" } }
+      }
+    },
+    "event_details" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Place and details" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Loc și detalii" } }
+      }
+    },
+    "event_discard_keep" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Keep editing" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Scrie mai departe" } }
+      }
+    },
+    "event_discard_question" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Close without sending?" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Închizi fără să trimiți?" } }
+      }
+    },
+    "event_end" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Ends" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Se termină" } }
+      }
+    },
+    "event_form_footer" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Everyone in this conversation sees who is coming and who can't." } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Toată lumea din conversație vede cine vine și cine nu poate." } }
+      }
+    },
+    "event_form_footer_readers" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Only some members can write in this conversation. The others can see the event, but can't answer." } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "În această conversație pot scrie doar unii membri. Ceilalți văd evenimentul, dar nu pot răspunde." } }
+      }
+    },
+    "event_has_end" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Add an end time" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Adaugă ora de încheiere" } }
+      }
+    },
+    "event_may_not_answer" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Only some members can write here, so you can't answer." } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Aici pot scrie doar unii membri, așa că nu poți răspunde." } }
+      }
+    },
+    "event_new" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "New event" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Eveniment nou" } }
+      }
+    },
+    "event_not_coming" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "I can't" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Nu pot" } }
+      }
+    },
+    "event_not_coming_count" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Can't come: %1$d" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Nu pot: %1$d" } }
+      }
+    },
+    "event_not_sent" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "It may not have been sent. Check the conversation first, and if it isn't there, try again." } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Nu e sigur că s-a trimis. Uită-te întâi în conversație și, dacă nu apare acolo, încearcă din nou." } }
+      }
+    },
+    "event_note_hint" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "What else should the others know?" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Ce ar mai trebui să știe ceilalți?" } }
+      }
+    },
+    "event_over" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "This event is over" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Evenimentul s-a încheiat" } }
+      }
+    },
+    "event_people" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Shows who has answered" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Arată cine a răspuns" } }
+      }
+    },
+    "event_place_hint" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Where? An address or a link" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Unde? O adresă sau un link" } }
+      }
+    },
+    "event_start" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Starts" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Începe" } }
+      }
+    },
+    "event_time_zone" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "This event uses %1$@." } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Aici se folosește %1$@." } }
+      }
+    },
+    "event_title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Title" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Titlu" } }
+      }
+    },
+    "event_title_hint" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "For example: Branch meeting" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "De exemplu: Ședința filialei" } }
+      }
+    }
+  },
+  "version" : "1.0"
+}

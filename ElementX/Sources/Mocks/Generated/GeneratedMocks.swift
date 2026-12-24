@@ -2599,6 +2599,11 @@ nonisolated class ClientProxyMock: ClientProxyProtocol, @unchecked Sendable {
         set(value) { underlyingPlannedMessages = value }
     }
     nonisolated(unsafe) var underlyingPlannedMessages: PlannedMessages!
+    var eventCards: EventCards {
+        get { return underlyingEventCards }
+        set(value) { underlyingEventCards = value }
+    }
+    nonisolated(unsafe) var underlyingEventCards: EventCards!
     nonisolated(unsafe) var isReportRoomSupportedCallsCount = 0
     var isReportRoomSupportedCalled: Bool {
         return isReportRoomSupportedCallsCount > 0

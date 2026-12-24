@@ -519,20 +519,28 @@ nonisolated struct RoomTimelineItemFactory: RoomTimelineItemFactoryProtocol {
             .undisclosed
         }
         
+        // SENS: the details of an event card are in a field of ours, which the library only gives us as JSON.
+        var eventCard: EventCard?
+        if EventCard.isEvent(answers: answers.map { ($0.id, $0.text) }) {
+            let debugInfo = eventItemProxy.debugInfo(roomID: "")
+            eventCard = EventCard(question: question, originalJSON: debugInfo.originalJSON, latestEditJSON: debugInfo.latestEditJSON)
+        }
+        
         let poll = Poll(question: question,
                         kind: pollKind,
                         maxSelections: Int(maxSelections),
                         options: options,
                         votes: votes,
                         endDate: endTime.map { Date(timeIntervalSince1970: TimeInterval($0 / 1000)) },
-                        createdByAccountOwner: eventItemProxy.sender.id == userID)
+                        createdByAccountOwner: eventItemProxy.sender.id == userID,
+                        eventCard: eventCard) // SENS
         
         return PollRoomTimelineItem(id: eventItemProxy.id,
                                     poll: poll,
                                     body: poll.question,
                                     timestamp: eventItemProxy.timestamp,
                                     isOutgoing: isOutgoing,
-                                    isEditable: eventItemProxy.isEditable,
+                                    isEditable: eventItemProxy.isEditable && eventCard == nil, // SENS: the card has its own button and form.
                                     canBeRepliedTo: eventItemProxy.canBeRepliedTo,
                                     sender: eventItemProxy.sender,
                                     properties: .init(replyDetails: buildTimelineItemReplyDetails(messageLikeContent.inReplyTo),

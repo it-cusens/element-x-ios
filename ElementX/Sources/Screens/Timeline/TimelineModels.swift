@@ -128,6 +128,7 @@ struct TimelineViewState: BindableState {
     
     var ownUserID: String
     var canCurrentUserSendMessage = false
+    var canCurrentUserAnswerPolls = false // SENS
     var canCurrentUserRedactOthers = false
     var canCurrentUserRedactSelf = false
     var canCurrentUserPin = false
@@ -219,6 +220,8 @@ struct TimelineViewStateBindings {
     var readReceiptsSummaryInfo: ReadReceiptSummaryInfo?
     
     var manageMemberViewModel: ManageRoomMemberSheetViewModel?
+    
+    var eventCardSheet: EventCardSheet? // SENS
     
     var redactConfirmationInfo: TimelineRedactConfirmationInfo?
     

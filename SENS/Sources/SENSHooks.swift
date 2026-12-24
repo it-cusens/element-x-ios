@@ -51,6 +51,7 @@ private nonisolated struct SENSUserSessionHook: UserSessionHookProtocol {
     
     func updateRestoredClient(_ client: ClientProtocol) async {
         await RecoveryKeeper.keepKeyStored(for: client)
+        await Roles.shared.keepUpdated(for: client)
     }
     
     func configure(_ userSettings: UserSettings, forHomeserver homeserver: String) -> UserSettings {

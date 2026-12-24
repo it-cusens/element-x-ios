@@ -27,6 +27,7 @@ struct AvatarHeaderView<Footer: View>: View {
     private let title: String
     private let status: UserStatus?
     private let subtitle: String?
+    private let personID: String? // SENS: whose offices to show
     private let badges: [Badge]
     
     private let avatarSize: Avatars.Size
@@ -45,12 +46,15 @@ struct AvatarHeaderView<Footer: View>: View {
         if let roomAlias = room.canonicalAlias {
             subtitle = ShortAddress.of(roomAlias) // SENS: no Matrix address
             status = nil
+            personID = nil
         } else if room.isDirect, case let .heroes(heroes) = room.avatar, heroes.count == 1 {
             subtitle = ShortAddress.of(heroes[0].id) // SENS: no Matrix address
             status = heroes[0].status
+            personID = heroes[0].id // SENS
         } else {
             subtitle = nil
             status = nil
+            personID = nil
         }
         
         self.avatarSize = avatarSize
@@ -80,6 +84,7 @@ struct AvatarHeaderView<Footer: View>: View {
         title = dmRecipientProfile.displayName ?? ShortAddress.of(dmRecipientProfile.id)
         subtitle = dmRecipientProfile.displayName == nil ? nil : ShortAddress.of(dmRecipientProfile.id)
         status = dmRecipientProfile.status
+        personID = dmRecipientProfile.id // SENS
         
         avatarSize = .user(on: .dmDetails)
         self.mediaProvider = mediaProvider
@@ -117,6 +122,7 @@ struct AvatarHeaderView<Footer: View>: View {
         title = user.displayName ?? address
         status = user.status
         subtitle = title == address ? nil : address
+        personID = user.id // SENS
         
         self.avatarSize = avatarSize
         self.mediaProvider = mediaProvider
@@ -152,6 +158,10 @@ struct AvatarHeaderView<Footer: View>: View {
                     .font(.compound.headingMDBold)
                     .multilineTextAlignment(.center)
                     .textSelection(.enabled)
+                
+                if let personID { // SENS
+                    RoleBadges(userID: personID, alignment: .center)
+                }
                 
                 if let displayedStatus = status?.displayed {
                     HStack(spacing: 6) {

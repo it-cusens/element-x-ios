@@ -27,6 +27,9 @@ enum SENSConfiguration {
     /// What the app's serious-sounding messages mean, in "2. Intră pe Element".
     static let messagesGuideURL: URL = "https://docs.cusens.eu/s/3607fa6e-37ae-4989-a7a3-ef9eacfad522/doc/2-intra-pe-element-4aGmdDfYVj#h-mesaje-pe-care-e-bine-sa-le-recunosti"
     static let helpAddress = "it@cusens.eu"
+    /// The room that every member is in, and the bot that writes down there who holds which office.
+    static let generalRoom = "#general:\(serverName)"
+    nonisolated static let rolesWriter = "@bot-it:\(serverName)"
     
     /// Our own scheme, because an `https` address would need Apple's paid programme for every test build.
     /// The login server accepts it as long as it starts with our domain backwards.

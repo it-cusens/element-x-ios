@@ -49,6 +49,12 @@ For each pull request into `sens`, GitHub checks the Romanian texts and runs our
 that on its ordinary Mac (`macos-26`, Xcode 26.6), because Element's choice, `xcode-27`, never gave us a machine. Code that needs
 the iOS 27 SDK therefore goes between `#if compiler(>=6.4)` and `#endif`. A new test class only runs there once it's in that file.
 
+`SENS/Tests/WholeApp/run.sh` tests the whole app, on GitHub and on one's own Mac: sign in, read an old message on a new device,
+and confirm a device. It starts a private copy of our servers with made-up people, plays the member's other device itself, and
+says which test failed. Run it before taking in a new Element release, too. With Docker running it needs nothing else. Without
+Docker it needs Rust and Python, and about 10 minutes the first time. When the live servers get a new version, change it in
+`SENS/Tests/WholeApp/server/server.sh` as well.
+
 ## Take in a new Element release
 
 ```bash

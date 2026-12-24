@@ -62,6 +62,18 @@ final class RoomSummaryProviderTests {
         #expect(dynamicEntriesController.setFilterKindReceivedInvocations.last == .all(filters: [.normalizedMatchRoomName(pattern: "Foundation")] + baseFilters + [.joined]))
     }
     
+    // SENS
+    @Test("A search also lists the rooms that were found by something else than their name")
+    func searchWithOtherRooms() async {
+        setup()
+        
+        roomSummaryProvider.setFilter(.search(query: "Foundation", otherRoomIDs: ["2"]))
+        await Task.yield()
+        
+        let searchFilter = RoomListEntriesDynamicFilterKind.any(filters: [.normalizedMatchRoomName(pattern: "Foundation"), .identifiers(identifiers: ["2"])])
+        #expect(dynamicEntriesController.setFilterKindReceivedInvocations.last == .all(filters: [searchFilter] + baseFilters))
+    }
+    
     @Test
     func filterSetBeforeTheRoomListIsKept() async {
         // Given a new room provider that is filtered before it has a room list.

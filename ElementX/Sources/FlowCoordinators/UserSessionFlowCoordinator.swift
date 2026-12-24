@@ -344,6 +344,8 @@ class UserSessionFlowCoordinator: FlowCoordinatorProtocol {
                     } else {
                         handleAppRoute(.room(roomID: roomID, via: []), animated: true)
                     }
+                case .presentPerson(let userID): // SENS
+                    handleAppRoute(.userProfile(userID: userID), animated: true)
                 case .cancel:
                     // The search screen is also dismissed when leaving the tab, ignore it in that case.
                     guard navigationTabCoordinator.selectedTab == .search else { return }

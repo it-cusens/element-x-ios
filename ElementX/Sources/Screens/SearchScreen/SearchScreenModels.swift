@@ -9,6 +9,7 @@ import Foundation
 
 enum SearchScreenViewModelAction {
     case presentRoom(roomID: String, eventID: String?)
+    case presentPerson(userID: String) // SENS
     case cancel
 }
 
@@ -32,6 +33,9 @@ struct SearchScreenViewState: BindableState {
     var rooms = [SearchScreenRoom]()
     var messages = [SearchScreenMessage]()
     var breadcrumbs = [SearchScreenBreadcrumb]()
+    /// SENS: everyone found by their office.
+    var people = [SearchScreenRoom]()
+    var isLoadingPeople = false
     var isLoadingRooms = false
     var isLoadingMessages = false
     /// The query each mode last searched, so switching modes only re-searches when the query changed.
@@ -57,6 +61,7 @@ enum SearchScreenViewAction: CustomStringConvertible {
     case appeared
     case submitQuery
     case selectRoom(roomID: String)
+    case selectPerson(userID: String) // SENS
     case selectMessage(roomID: String, eventID: String)
     case removeBreadcrumb(SearchScreenBreadcrumb)
     case clearBreadcrumbs
@@ -69,6 +74,7 @@ enum SearchScreenViewAction: CustomStringConvertible {
         case .appeared: "appeared"
         case .submitQuery: "submitQuery"
         case .selectRoom(let roomID): "selectRoom(\(roomID))"
+        case .selectPerson(let userID): "selectPerson(\(userID))"
         case .selectMessage(let roomID, let eventID): "selectMessage(\(roomID), \(eventID))"
         case .removeBreadcrumb: "removeBreadcrumb"
         case .clearBreadcrumbs: "clearBreadcrumbs"
@@ -84,8 +90,10 @@ struct SearchScreenRoom: Identifiable, Equatable {
     let title: String
     let description: String
     let avatar: RoomAvatar
+    /// SENS: the person in a private chat, for their offices.
+    let userID: String?
     
-    init(_ summary: RoomSummary) {
+    init(_ summary: RoomSummary, spaceNames: [String: String] = [:]) {
         let identifier = if summary.isDirect {
             summary.heroes.first?.id ?? summary.canonicalAlias
         } else {
@@ -94,8 +102,9 @@ struct SearchScreenRoom: Identifiable, Equatable {
         
         id = summary.id
         title = summary.name
-        description = identifier.map(ShortAddress.of) ?? "" // SENS: no Matrix address
+        description = summary.spaceName(in: spaceNames) ?? identifier.map(ShortAddress.of) ?? "" // SENS: the branch, and no Matrix address
         avatar = summary.avatar
+        userID = summary.person?.id
     }
 }
 
@@ -121,10 +130,10 @@ struct SearchScreenMessage: Identifiable, Equatable {
     let content: TimelineEventContent
     let timestamp: Date
     
-    init(_ result: SearchServiceResult, roomSummary: RoomSummary?, isOutgoing: Bool) {
+    init(_ result: SearchServiceResult, roomSummary: RoomSummary?, spaceNames: [String: String], isOutgoing: Bool) {
         id = result.eventID
         roomID = result.roomID
-        roomName = roomSummary?.name ?? result.roomID
+        roomName = roomSummary?.nameWithSpace(spaceNames) ?? result.roomID // SENS: with the branch
         roomAvatar = roomSummary?.avatar ?? .room(id: result.roomID, name: roomSummary?.name, avatarURL: nil)
         senderName = isOutgoing ? L10n.commonYou : result.sender.disambiguatedDisplayName ?? result.sender.id
         content = result.content

@@ -37,7 +37,8 @@ enum RoomSummaryProviderFilter: Equatable {
     /// Filters out everything
     case excludeAll
     /// Includes only the items that satisfy the predicate logic
-    case search(query: String)
+    /// SENS: and the given rooms, which were found by something else than their name.
+    case search(query: String, otherRoomIDs: Set<String> = [])
     /// Includes only what satisfies the filters used
     case all(filters: Set<RoomListFilter>)
     /// Include only rooms from the given that satisfy the given filters

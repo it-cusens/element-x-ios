@@ -16,6 +16,7 @@ struct SearchScreenCoordinatorParameters {
 
 enum SearchScreenCoordinatorAction {
     case presentRoom(roomID: String, eventID: String?)
+    case presentPerson(userID: String) // SENS
     case cancel
 }
 
@@ -41,6 +42,8 @@ final class SearchScreenCoordinator: CoordinatorProtocol {
             switch action {
             case .presentRoom(let roomID, let eventID):
                 actionsSubject.send(.presentRoom(roomID: roomID, eventID: eventID))
+            case .presentPerson(let userID):
+                actionsSubject.send(.presentPerson(userID: userID))
             case .cancel:
                 actionsSubject.send(.cancel)
             }

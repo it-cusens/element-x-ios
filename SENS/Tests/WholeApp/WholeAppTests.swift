@@ -65,7 +65,9 @@ final class WholeAppTests: XCTestCase {
         try await computer.confirmPictures()
         tap(app.buttons[screen.acceptChallenge])
         try await computer.waitUntilConfirmed()
-        XCTAssertTrue(app.staticTexts[screen.verificationComplete].waitForExistence(timeout: 30), "The app doesn't say that the device is confirmed")
+        // "Device verified" shows for less than a second, then the app closes the page. If something goes wrong, it stays open.
+        XCTAssertTrue(app.buttons[A11yIdentifiers.homeScreen.userAvatar].wait(for: \.isHittable, toEqual: true, timeout: 30),
+                      "The page for confirming a device stays open")
     }
     
     // MARK: - Steps

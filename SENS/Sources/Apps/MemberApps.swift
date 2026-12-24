@@ -24,7 +24,7 @@ nonisolated struct MemberApp: Decodable, Equatable, Identifiable {
     }
 }
 
-/// The apps that the member may open. Authentik decides that, and our server passes its answer on.
+/// The apps in the tab. Our server knows which ones it can have, and Authentik which of them the member may open.
 @Observable
 final class MemberApps {
     enum LoadState { case loading, loaded, failed }

@@ -1,0 +1,54 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "quiet_hours" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Quiet hours" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Ore de liniște" } }
+      }
+    },
+    "quiet_hours_end" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "To" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Până la" } }
+      }
+    },
+    "quiet_hours_exceptions" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Calls and mentions still ring" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Apelurile și mențiunile se aud" } }
+      }
+    },
+    "quiet_hours_off" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "With quiet hours on, notifications arrive at night without sound and don't light up the screen." } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Dacă pornești orele de liniște, notificările vin noaptea fără sunet și nu aprind ecranul." } }
+      }
+    },
+    "quiet_hours_on" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Between %1$@ and %2$@, notifications arrive without sound and don't light up the screen. You'll find them all in your phone's notification list. Only private calls, mentions and replies to your messages still make a sound." } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Între %1$@ și %2$@, notificările vin fără sunet și nu aprind ecranul. Le găsești pe toate în lista de notificări a telefonului. Se aud doar apelurile private, mențiunile și răspunsurile la mesajele tale." } }
+      }
+    },
+    "quiet_hours_on_without_exceptions" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Between %1$@ and %2$@, notifications arrive without sound and don't light up the screen. You'll find them all in your phone's notification list. Calls don't ring either, but you'll see who called." } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Între %1$@ și %2$@, notificările vin fără sunet și nu aprind ecranul. Le găsești pe toate în lista de notificări a telefonului. Nici apelurile nu se aud, dar vezi cine te-a sunat." } }
+      }
+    },
+    "quiet_hours_same_times" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Choose two different times. Until then, notifications arrive as usual." } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Alege două ore diferite. Până atunci, notificările vin ca de obicei." } }
+      }
+    },
+    "quiet_hours_start" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "From" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "De la" } }
+      }
+    }
+  },
+  "version" : "1.0"
+}

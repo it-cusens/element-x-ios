@@ -62,7 +62,7 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild test -scheme UnitTests -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.5,arch=arm64' \
-            -only-testing:UnitTests/VaultKeyTests -only-testing:UnitTests/RecoveryKeeperTests -only-testing:UnitTests/HelpMailTests -only-testing:UnitTests/ServerUnreachableTests -only-testing:UnitTests/SessionFoldersTests -only-testing:UnitTests/RoomSpacesTests -only-testing:UnitTests/ShortAddressTests -only-testing:UnitTests/SameNamesTests -only-testing:UnitTests/NamesOnScreensTests -only-testing:UnitTests/ElementTextsTests -only-testing:UnitTests/NewDeviceCheckTests -only-testing:UnitTests/SessionVerificationControllerProxyTests -only-testing:UnitTests/RootFlowCoordinatorTests \
+            -only-testing:UnitTests/VaultKeyTests -only-testing:UnitTests/RecoveryKeeperTests -only-testing:UnitTests/HelpMailTests -only-testing:UnitTests/ServerUnreachableTests -only-testing:UnitTests/SessionFoldersTests -only-testing:UnitTests/RoomSpacesTests -only-testing:UnitTests/ShortAddressTests -only-testing:UnitTests/SameNamesTests -only-testing:UnitTests/NamesOnScreensTests -only-testing:UnitTests/ElementTextsTests -only-testing:UnitTests/NewDeviceCheckTests -only-testing:UnitTests/SessionVerificationControllerProxyTests -only-testing:UnitTests/RootFlowCoordinatorTests -only-testing:UnitTests/QuietHoursTests \
             -skipMacroValidation -skipPackagePluginValidation \
             COMPILATION_CACHE_ENABLE_CACHING=YES COMPILATION_CACHE_CAS_PATH=$HOME/Library/Developer/Xcode/CompilationCache.noindex \
             | xcbeautify -q --disable-logging --is-ci --renderer github-actions

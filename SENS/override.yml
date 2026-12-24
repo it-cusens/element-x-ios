@@ -33,6 +33,7 @@ targets:
   NSE:
     sources:
     - path: Sources/SessionFolders.swift
+    - path: Sources/QuietHours/QuietHours.swift
   ShareExtension:
     sources:
     - path: Sources/SessionFolders.swift

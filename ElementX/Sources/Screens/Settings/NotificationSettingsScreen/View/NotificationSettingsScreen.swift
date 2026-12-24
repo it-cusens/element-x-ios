@@ -28,6 +28,11 @@ struct NotificationSettingsScreen: View {
                     roomsNotificationSection
                 }
                 
+                // SENS: the hours in which notifications arrive without a sound.
+                if context.viewState.isNotificationsToggleOn {
+                    QuietHoursSection()
+                }
+                
                 roomListActivitySection
                 
                 if context.enableNotifications {

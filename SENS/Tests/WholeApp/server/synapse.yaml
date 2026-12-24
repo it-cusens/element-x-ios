@@ -1,0 +1,35 @@
+# A throwaway Synapse for the tests of the whole app. server.sh fills in @...@.
+server_name: sens.test
+public_baseurl: https://localhost:8448/
+report_stats: false
+listeners:
+  # For the app and the other devices.
+  - port: 8448
+    type: http
+    tls: true
+    bind_addresses: ["@BIND@"]
+    resources:
+      - names: [client]
+  # For MAS.
+  - port: 8446
+    type: http
+    bind_addresses: [127.0.0.1]
+    resources:
+      - names: [client]
+tls_certificate_path: "@DATA@/certificate.pem"
+tls_private_key_path: "@DATA@/certificate.key"
+database:
+  name: sqlite3
+  args: {database: "@DATA@/synapse.db"}
+media_store_path: "@DATA@/media"
+signing_key_path: "@DATA@/signing.key"
+log_config: "@DATA@/synapse-log.yaml"
+macaroon_secret_key: test
+form_secret: test
+trusted_key_servers: []
+# As at SENS: new rooms are only encrypted if someone asks for it.
+encryption_enabled_by_default_for_room_type: "off"
+matrix_authentication_service:
+  enabled: true
+  endpoint: http://localhost:8445/
+  secret: test

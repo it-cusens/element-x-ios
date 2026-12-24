@@ -1,0 +1,46 @@
+# A throwaway MAS, the sign-in page of the test server. server.sh fills in @...@ and adds the generated secrets.
+http:
+  public_base: https://localhost:8449/
+  issuer: https://localhost:8449/
+  listeners:
+    # For the app, and for the tests to make their members.
+    - name: web
+      binds:
+        - address: "@BIND@:8449"
+      tls:
+        certificate_file: "@DATA@/certificate.pem"
+        key_file: "@DATA@/certificate.key"
+      resources:
+        - name: discovery
+        - name: human
+        - name: oauth
+        - name: compat
+        - name: graphql
+        - name: adminapi
+        - name: assets
+    # For Synapse.
+    - name: internal
+      binds:
+        - address: "127.0.0.1:8445"
+      resources:
+        - name: discovery
+        - name: oauth
+        - name: health
+database:
+  uri: postgresql://postgres@localhost:8447/postgres
+matrix:
+  kind: synapse
+  homeserver: sens.test
+  endpoint: http://localhost:8446/
+  secret: test
+# At SENS, the password page belongs to Authentik. Here MAS asks itself.
+passwords:
+  enabled: true
+  minimum_complexity: 0
+clients:
+  - client_id: 01KBSENS0000000000000TEST0
+    client_auth_method: client_secret_basic
+    client_secret: test
+policy:
+  data:
+    admin_clients: [01KBSENS0000000000000TEST0]

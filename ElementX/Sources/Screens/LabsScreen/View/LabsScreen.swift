@@ -18,7 +18,7 @@ struct LabsScreen: View {
             nativeCallsSection
             threadsSection
             gallerySection
-            knockingSection
+            // SENS: no `knockingSection`, CHANGES_SENS.md says why.
         }
         .compoundList()
         .navigationTitle(L10n.screenLabsTitle)

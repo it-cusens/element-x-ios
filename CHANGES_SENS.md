@@ -81,3 +81,16 @@ it doesn't know yet (`VerificationMachine::receive_any_event` in `matrix-sdk-cry
   `element_web` and `matrix` roles in the Infrastructure repository. Until they're live, a computer has no button to press.
 - Notifications: they need SENS's Apple account and our push server (`push.cusens.eu`).
 - The recovery key: Element Web doesn't store keys yet. Until it does, only this app gives SENS one, from a phone that is confirmed.
+
+## Element's features that stay off
+
+Tried on 24 December 2026 with the library of 26.12.2, Synapse 1.167.1 and Element Web 1.12.38. Try them again after each
+Element release. Members can still switch on the first two under "Labs", where our texts say what goes missing.
+
+- Threads (`threadsEnabled`): with the switch on, replies in a thread don't count as unread and don't show in the conversation,
+  not even when they name the member. The SDK counts them for each thread, but its Swift interface doesn't pass that on yet.
+  With the switch off, members see them in the conversation like any other message.
+- Several photos in one message (`galleryEnabled`): on a computer the message looks empty. Members can already pick up to 10
+  photos at once. Each goes out as its own message, which everyone sees.
+- Asking to join a room (`knockingEnabled`): an administrator gets no notification and no unread mark for a request, and nobody can
+  ask from a computer. More in the issue. Its switch is hidden in `LabsScreen.swift`, because it lets members open rooms to requests.

@@ -58,7 +58,7 @@
     "a11y_gallery_image" : {
       "extractionState" : "manual",
       "localizations" : {
-        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Galerie, imaginea %1$d" } }
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Galerie, poza %1$d" } }
       }
     },
     "a11y_gallery_more_media" : {
@@ -3588,7 +3588,8 @@
     "screen_labs_enable_gallery_description" : {
       "extractionState" : "manual",
       "localizations" : {
-        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Trimiți mai multe poze sau videoclipuri odată. Merge bine pe telefon, dar pe calculator încă nu." } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Send multiple images or videos in one go. They show on phones, but on a computer the message looks empty." } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Trimiți mai multe poze sau videoclipuri odată. Pe telefon se văd, dar pe calculator mesajul apare gol." } }
       }
     },
     "screen_labs_enable_knocking" : {
@@ -3624,7 +3625,8 @@
     "screen_labs_enable_threads_description" : {
       "extractionState" : "manual",
       "localizations" : {
-        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Aplicația repornește ca să aplice schimbarea." } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The app will restart to apply this change. Replies in threads no longer show as unread, not even when they mention you." } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Aplicația repornește ca să aplice schimbarea. Răspunsurile din fire nu mai apar ca necitite, nici dacă te menționează cineva." } }
       }
     },
     "screen_labs_header_description" : {

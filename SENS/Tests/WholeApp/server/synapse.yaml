@@ -29,6 +29,8 @@ form_secret: test
 trusted_key_servers: []
 # As at SENS: new rooms are only encrypted if someone asks for it.
 encryption_enabled_by_default_for_room_type: "off"
+# As at SENS, for messages that are sent later.
+max_event_delay_duration: 24h
 matrix_authentication_service:
   enabled: true
   endpoint: http://localhost:8445/

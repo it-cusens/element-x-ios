@@ -19,6 +19,9 @@ targets:
     sources:
     - path: Sources
     - path: Resources
+    info:
+      properties:
+        CFBundleName: $(APP_DISPLAY_NAME) # iOS says this name when it asks whether to open the sign-in page.
     entitlements:
       properties:REPLACE:
         aps-environment: development

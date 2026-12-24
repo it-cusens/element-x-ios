@@ -62,10 +62,9 @@ struct QuietHoursSection: View {
         guard quietHours.isOn else { return Texts["quiet_hours_off"] }
         guard quietHours.start != quietHours.end else { return Texts["quiet_hours_same_times"] }
         
-        let times = [quietHours.start, quietHours.end].map {
-            Calendar.current.date(minutesAfterMidnight: $0).formatted(date: .omitted, time: .shortened)
-        }
-        return String(format: Texts[quietHours.letsCallsAndMentionsThrough ? "quiet_hours_on" : "quiet_hours_on_without_exceptions"], times[0], times[1])
+        return String(format: Texts[quietHours.letsCallsAndMentionsThrough ? "quiet_hours_on" : "quiet_hours_on_without_exceptions"],
+                      Calendar.current.timeText(minutesAfterMidnight: quietHours.start),
+                      Calendar.current.timeText(minutesAfterMidnight: quietHours.end))
     }
 }
 

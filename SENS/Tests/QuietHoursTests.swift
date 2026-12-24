@@ -79,6 +79,15 @@ struct QuietHoursTests {
         }
     }
     
+    @Test("The explanation writes the times like the date picker, in both languages", arguments: ["ro_RO", "en_RO", "en_GB"])
+    func timeText(language: String) throws {
+        let calendar = try calendar("Europe/Bucharest")
+        let locale = Locale(identifier: language)
+        #expect(calendar.timeText(minutesAfterMidnight: 8 * 60, locale: locale) == "08:00")
+        #expect(calendar.timeText(minutesAfterMidnight: 22 * 60, locale: locale) == "22:00")
+        #expect(calendar.timeText(minutesAfterMidnight: 5, locale: locale) == "00:05")
+    }
+    
     // MARK: - Notifications
     
     @Test("At night a message arrives without a sound and without lighting up the screen, by day as always")

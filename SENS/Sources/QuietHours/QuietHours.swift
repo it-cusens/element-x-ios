@@ -133,4 +133,16 @@ nonisolated extension Calendar {
         let day = Date(timeIntervalSinceReferenceDate: 0)
         return date(bySettingHour: minutes / 60, minute: minutes % 60, second: 0, of: day) ?? day
     }
+    
+    /// The time as a date picker writes it.
+    func timeText(minutesAfterMidnight minutes: Int, locale: Locale = .autoupdatingCurrent) -> String {
+        // `Date.formatted` leaves out the zero of "08:00", also where the language writes it.
+        let formatter = DateFormatter()
+        formatter.calendar = self
+        formatter.timeZone = timeZone
+        formatter.locale = locale
+        formatter.dateStyle = .none
+        formatter.timeStyle = .short
+        return formatter.string(from: date(minutesAfterMidnight: minutes))
+    }
 }

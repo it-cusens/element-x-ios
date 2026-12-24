@@ -359,7 +359,10 @@ class ClientProxy: ClientProxyProtocol {
     private(set) lazy var pusherNotificationClientIdentifier: String? = {
         // NOTE: The result is stored as part of the restoration token. Any changes
         // here would require a migration to correctly match incoming notifications.
-        guard let data = userID.data(using: .utf8) else { return nil }
+        // SENS: with the device's ID, which is random. Apple gets this value with every notification, and from the
+        // user ID alone it could find out whose account it is by trying names. No migration, because no build before
+        // SENS's Apple account gets notifications, and the first one with it starts with a new sign-in.
+        guard let deviceID, let data = "\(userID) \(deviceID)".data(using: .utf8) else { return nil }
         let digest = SHA256.hash(data: data)
         return digest.compactMap { String(format: "%02x", $0) }.joined()
     }()

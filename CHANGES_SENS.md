@@ -31,6 +31,7 @@ from an Element release and takes in the next one about once a month. Plan and t
 | People are found by their office, their branch or both ("copresedinte prahova"), in any order and without diacritics: in the search tab, when starting a chat, inviting, forwarding and sharing, and in member lists. Rooms are found by their branch too ("anunturi cluj"), and these lists show it, as do the suggestions of the iPhone's share menu ("Search" below) | `SENS/Sources/Search`, `SENS/Sources/Roles`, `NotificationSpace.swift`, `SearchScreen`, `MessageForwardingScreen`, `RoomSelectionScreen`, `StartChatScreen.swift`, `InviteUsersScreen.swift`, `RoomChangeRolesScreenRow.swift`, `SelectedItemsCarousel.swift`, `UserSessionFlowCoordinator.swift`, `UserDiscoveryService.swift`, `RoomMemberDetails.swift`, `RoomSummary.swift`, `RoomSummaryProvider.swift` and its protocol, `TimelineController.swift` |
 | A request to confirm a device that arrives while the app is paused, or during another confirmation, still shows for as long as it's valid (10 minutes) | `SENS/Sources/DeviceRequests`, `ClientProxy.swift`, `SessionVerificationControllerProxy.swift` and its protocol, `RootFlowCoordinator.swift` |
 | Quiet hours: between two times that the member sets, notifications arrive without a sound and wait in the list. Private calls and messages that name the member still make a sound, if the member wants that. An "@room" doesn't | `SENS/Sources/QuietHours`, `NotificationServiceExtension.swift`, `NotificationHandler.swift`, `NotificationSettingsScreen.swift` |
+| The code that Apple passes on with a notification, so that the app finds the right account, can't be traced back to a member's name | `ClientProxy.swift` |
 | A bell in the bar of a thread switches notifications about its replies off and on. Our server decides who gets them: replies are quiet until a member opens the thread or writes in it | `SENS/Sources/ThreadNotifications`, `ThreadTimelineScreen.swift`, `ThreadTimelineScreenCoordinator.swift` |
 | "Send later": holding the send button, or "+", schedules a message for a time in the next 24 hours. A line above the composer leads to the room's scheduled messages, to change or cancel them. A row in the settings leads to those of all rooms, to change their time or cancel them. One that the server didn't send says so there | `SENS/Sources/SendLater`, `ComposerToolbar.swift`, `RoomAttachmentPicker.swift`, `RoomScreen.swift`, `RoomScreenCoordinator.swift`, `SettingsScreen.swift` and its coordinator, `AccountSettings.swift`, `ClientProxy.swift` and its protocol |
 | Event cards: "Event" under "+" sends a meeting with its time, place, link to join online and details, and members answer "I'm coming" or "I can't" on the card. Everyone sees who's coming. Whoever made the card can change or cancel it, and the others are told. "Add to calendar" opens Apple's own page | `SENS/Sources/Events`, `Events.xcstrings`, `PollRoomTimelineItem.swift`, `PollView.swift`, `RoomTimelineItemFactory.swift`, `RoomEventStringBuilder.swift`, `TimelineItemMenuActionProvider.swift`, `TimelineModels.swift`, `TimelineViewModel.swift`, `TimelineView.swift`, `RoomAttachmentPicker.swift`, `RoomScreenCoordinator.swift`, `RoomFlowCoordinator.swift`, `ClientProxy.swift` and its protocol |
@@ -242,7 +243,15 @@ The list stays when the server can't be reached. An SVG picture shows as the app
 
 ## Not there yet
 
-- Notifications: they need SENS's Apple account and our push server (`push.cusens.eu`).
+- Notifications: they need SENS's Apple account. Our push server (`push.cusens.eu`, role `sygnal` in the servers' repository) is
+  written and tested against a stand-in for Apple, and not running yet. Apple gets the IDs of the room and the message, never a
+  text, a sender or a room's name. What the app needs once there is an account:
+  - Ask Apple on the first day for the permission `com.apple.developer.usernotifications.filtering`, which can take weeks. Element's
+    notification extension uses it to leave out a notification and to let calls ring. Signing fails while the permission is missing
+    and the entitlement is still in `NSE/SupportingFiles/target.yml`.
+  - `DEVELOPMENT_TEAM` in `SENS/override.yml`.
+  - Try it with TestFlight. Our server only speaks to Apple's server for released apps, and a build straight from Xcode gets a token
+    for the other one.
 - The recovery key: Element Web doesn't store keys yet. Until it does, only this app gives SENS one, from a phone that is confirmed.
 
 ## Element's features that stay off

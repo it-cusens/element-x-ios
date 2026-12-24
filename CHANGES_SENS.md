@@ -192,7 +192,7 @@ Whether the member has to sign in there:
   days are over.
 - The webmail always asks for the address and the password. It doesn't use the SENS sign-in.
 
-Our server decides which apps the list can have, and in which order: for now Docs, Email SENS, Drive SENS, Plan, Meet, Forms and
+Our server decides which apps the list can have, and in which order: for now Docs, Email, Drive, Plan, Meet, Forms and
 "Comisii și departamente" (`element_keys_menu_apps` in the Infrastructure repository). Authentik decides who sees which of them, and
 has the names, lines and pictures.
 

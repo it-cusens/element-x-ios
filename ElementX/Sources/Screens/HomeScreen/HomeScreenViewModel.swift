@@ -450,10 +450,10 @@ class HomeScreenViewModel: HomeScreenViewModelType, HomeScreenViewModelProtocol 
         
         var rooms = [HomeScreenRoom]()
         let seenInvites = userSettings.account.seenInvites
-        let unreadThreads = userSession.clientProxy.threads.unreadPublisher.value // SENS
+        let threads = userSession.clientProxy.threads // SENS
         
         for var summary in roomSummaryProvider.roomListPublisher.value {
-            summary.add(unreadThreads[summary.id]) // SENS
+            summary.add(threads.unseenReplies(roomID: summary.id)) // SENS
             var room = HomeScreenRoom(summary: summary,
                                       showAllActivity: userSettings.account.showAllRoomListActivity,
                                       seenInvites: seenInvites)

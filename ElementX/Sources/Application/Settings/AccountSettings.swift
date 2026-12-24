@@ -44,6 +44,10 @@ final nonisolated class AccountSettings: @unchecked Sendable {
     @UserPreference(defaultValue: [String: String]())
     var nseSpaceNamesSnapshot: [String: String]
     
+    /// SENS: the unread replies in threads that no longer count for their room, because the member has been in it since.
+    @UserPreference(defaultValue: [String: [String: UnreadReplies]]())
+    var seenRepliesByRoomID: [String: [String: UnreadReplies]]
+    
     /// The rooms this account is sharing its live location in.
     @UserPreference(key: "liveLocationSharingTimeoutDatesByRoomID", defaultValue: [String: LiveLocationSession]())
     var liveLocationSharingSessionsByRoomID: [String: LiveLocationSession]

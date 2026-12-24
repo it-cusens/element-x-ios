@@ -109,7 +109,7 @@ private struct UnreadAnswer: Decodable {
     var unreadThreads: MemberThreads.UnreadThreads {
         rooms.compactMapValues { threads in
             let threads = threads
-                .mapValues { MemberThreads.Unread(notifications: $0.notification_count ?? 0, mentions: $0.highlight_count ?? 0) }
+                .mapValues { UnreadReplies(notifications: $0.notification_count ?? 0, mentions: $0.highlight_count ?? 0) }
                 .filter { $0.value != .init() }
             return threads.isEmpty ? nil : threads
         }

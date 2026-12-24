@@ -16,12 +16,10 @@ import MatrixRustSDK
 /// thread. So the app asks the server when it starts to sync and then at most once a minute. In between it adds the replies
 /// that the library reports, so that a mark shows at once. The library reports only the last one when several messages arrive
 /// together, and nothing about threads that were read on another device: the next answer puts that right.
+///
+/// A thread keeps its mark until the member has read it. The number beside its room goes once the member has been in the room,
+/// as it does for ordinary messages. Otherwise it would stay beside a room in which everything looks read.
 final class MemberThreads {
-    struct Unread: Equatable {
-        var notifications: UInt = 0
-        var mentions: UInt = 0
-    }
-    
     /// A reply that the member should be told about.
     nonisolated struct Reply {
         let eventID: String
@@ -30,12 +28,15 @@ final class MemberThreads {
         /// In whole seconds, like all times here, because the timeline and the server's clock know no others.
         let date: Date
         let isMention: Bool
+        
+        var count: UnreadReplies { .init(notifications: 1, mentions: isMention ? 1 : 0) }
     }
     
     /// For each room its threads with unread replies, by the ID of the message that started the thread.
-    typealias UnreadThreads = [String: [String: Unread]]
+    typealias UnreadThreads = [String: [String: UnreadReplies]]
     
     let requests: MemberRequests?
+    private var settings: AccountSettings?
     
     /// Whether the server has answered since the member last opened the app. Until then, no mark doesn't mean that all is read.
     private(set) var isUpToDate = false
@@ -58,6 +59,29 @@ final class MemberThreads {
     private var readThreads: [String: (until: Date, isPrivate: Bool)] = [:]
     private var threadsReadWhileAsking: Set<String> = []
     
+    /// The unread replies that were there when the member was last in their room.
+    private var seenReplies: UnreadThreads {
+        didSet {
+            guard seenReplies != oldValue else { return }
+            settings?.seenRepliesByRoomID = seenReplies
+        }
+    }
+    
+    /// The replies that the library has reported since the member was last in their room, by their event ID.
+    private var repliesSinceVisit: [String: Reply] = [:]
+    /// The rooms that the member has opened before the app knew which of their replies are unread.
+    private var roomsOpenedBeforeAnswer: Set<String> = []
+    
+    /// The server's answer with the replies since then.
+    private var unreadWithNewReplies: UnreadThreads {
+        var unread = unreadOnServer
+        for reply in newReplies.values {
+            let count = unread[reply.roomID]?[reply.threadRootEventID] ?? .init()
+            unread[reply.roomID, default: [:]][reply.threadRootEventID] = count + reply.count
+        }
+        return unread.filter { !$0.value.isEmpty }
+    }
+    
     private let unreadSubject: CurrentValueSubject<UnreadThreads, Never>
     var unreadPublisher: CurrentValuePublisher<UnreadThreads, Never> {
         unreadSubject.asCurrentValuePublisher()
@@ -65,10 +89,13 @@ final class MemberThreads {
     
     /// - Parameters:
     ///   - client: The signed-in member. Without one, as in previews, nothing asks a server.
+    ///   - settings: Where the app remembers which unread replies no longer count for their room.
     ///   - urlSession: The session for requests to the server.
     ///   - unread: The unread replies to start with.
-    init(client: ClientProtocol?, urlSession: URLSession = .shared, unread: UnreadThreads = [:]) {
+    init(client: ClientProtocol?, settings: AccountSettings? = nil, urlSession: URLSession = .shared, unread: UnreadThreads = [:]) {
         requests = client.map { MemberRequests(client: $0, keyServiceURL: SENSConfiguration.keyServiceURL, urlSession: urlSession) }
+        self.settings = settings
+        seenReplies = settings?.seenRepliesByRoomID ?? [:]
         unreadOnServer = unread
         unreadSubject = .init(unread)
     }
@@ -83,6 +110,13 @@ final class MemberThreads {
             .eraseToAnyPublisher()
     }
     
+    /// The unread replies that count for a room: those since the member was last in it.
+    func unseenReplies(roomID: String) -> UnreadReplies {
+        (unreadSubject.value[roomID] ?? [:]).reduce(.init()) { count, thread in
+            count + (thread.value - (seenReplies[roomID]?[thread.key] ?? .init()))
+        }
+    }
+    
     /// Asks the server for all unread replies, at most once a minute, or every ten minutes if that's a lot of work for it.
     /// - Parameter isUrgent: Whether the member has just opened the app. Something new in a room reaches many phones at the same
     ///   moment, so otherwise each phone waits a little, not all equally long.
@@ -91,6 +125,7 @@ final class MemberThreads {
         
         if isUrgent {
             isUpToDate = false
+            roomsOpenedBeforeAnswer = []
         }
         nextRequest?.cancel()
         let rest = lastRequest.map { pause - $0.duration(to: .now) } ?? .zero
@@ -131,9 +166,23 @@ final class MemberThreads {
     
     func add(_ reply: Reply) {
         // The library also reports older replies, for example when a room is opened.
-        guard !isInServerAnswer(reply), reply.date > readThreads[reply.threadRootEventID]?.until ?? .distantPast else { return }
-        newReplies[reply.eventID] = reply
+        guard !isInServerAnswer(reply), reply.date > readThreads[reply.threadRootEventID]?.until ?? .distantPast,
+              newReplies.updateValue(reply, forKey: reply.eventID) == nil else { return }
+        repliesSinceVisit[reply.eventID] = reply
         publishUnread()
+    }
+    
+    /// Takes the replies in a room out of its number. The threads keep their marks.
+    func didOpen(roomID: String) {
+        if !isUpToDate {
+            roomsOpenedBeforeAnswer.insert(roomID)
+        }
+        didSeeReplies(roomID: roomID)
+    }
+    
+    /// Takes the replies that have arrived while a room was open out of its number.
+    func didLeave(roomID: String) {
+        didSeeReplies(roomID: roomID)
     }
     
     /// Takes the marks off a thread that the member has read.
@@ -148,6 +197,7 @@ final class MemberThreads {
         threadsReadWhileAsking.insert(threadRootEventID)
         
         unreadOnServer[roomID]?[threadRootEventID] = nil
+        seenReplies[roomID]?[threadRootEventID] = nil
         newReplies = newReplies.filter { $0.value.threadRootEventID != threadRootEventID || $0.value.date > date }
         hiddenMentions = hiddenMentions.filter { $0.value.threadRootEventID != threadRootEventID || $0.value.date > date }
         publishUnread()
@@ -160,6 +210,11 @@ final class MemberThreads {
                   await sendReadReceipt(for: latestReply.eventID, threadRootEventID: threadRootEventID, roomID: roomID, isPrivate: isPrivate) else { continue }
             didRead(threadRootEventID: threadRootEventID, roomID: roomID, until: latestReply.date, isPrivate: isPrivate)
         }
+    }
+    
+    /// Stops remembering anything about the member, who signs out.
+    func forgetSettings() {
+        settings = nil
     }
     
     // MARK: - Replies
@@ -236,6 +291,33 @@ final class MemberThreads {
             count.notifications = max(count.notifications, count.mentions)
             unreadOnServer[reply.roomID, default: [:]][reply.threadRootEventID] = count
         }
+        updateSeenReplies()
+    }
+    
+    private func didSeeReplies(roomID: String) {
+        repliesSinceVisit = repliesSinceVisit.filter { $0.value.roomID != roomID }
+        guard let unread = unreadSubject.value[roomID], seenReplies[roomID] != unread else { return }
+        seenReplies[roomID] = unread
+        publishUnread(evenIfUnchanged: true)
+    }
+    
+    private func updateSeenReplies() {
+        var seenReplies = UnreadThreads()
+        for (roomID, threads) in unreadWithNewReplies {
+            for (threadRootEventID, count) in threads {
+                // At most these can be from before the visit.
+                let older = repliesSinceVisit.values.filter { $0.threadRootEventID == threadRootEventID }.reduce(count) { $0 - $1.count }
+                let seen = self.seenReplies[roomID]?[threadRootEventID] ?? .init()
+                
+                if roomsOpenedBeforeAnswer.contains(roomID) {
+                    seenReplies[roomID, default: [:]][threadRootEventID] = older
+                } else if older.notifications >= seen.notifications {
+                    seenReplies[roomID, default: [:]][threadRootEventID] = seen.capped(at: older)
+                } // Otherwise the member has read the thread on another device, and all of these are new.
+            }
+        }
+        self.seenReplies = seenReplies.mapValues { $0.filter { $0.value != .init() } }.filter { !$0.value.isEmpty }
+        roomsOpenedBeforeAnswer = []
     }
     
     /// A reply from the very second of the answer counts as contained if its thread has a mark.
@@ -244,13 +326,7 @@ final class MemberThreads {
     }
     
     private func publishUnread(evenIfUnchanged: Bool = false) {
-        var unread = unreadOnServer
-        for reply in newReplies.values {
-            unread[reply.roomID, default: [:]][reply.threadRootEventID, default: .init()].notifications += 1
-            unread[reply.roomID, default: [:]][reply.threadRootEventID, default: .init()].mentions += reply.isMention ? 1 : 0
-        }
-        unread = unread.filter { !$0.value.isEmpty }
-        
+        let unread = unreadWithNewReplies
         if evenIfUnchanged || unread != unreadSubject.value {
             unreadSubject.send(unread)
         }
@@ -258,20 +334,18 @@ final class MemberThreads {
 }
 
 extension ClientProxyProtocol {
-    /// All unread messages, with the replies in threads.
+    /// All unread messages, with the new replies in threads.
     var unreadCount: Int {
-        let unreadReplies = threads.unreadPublisher.value.values.flatMap(\.values).map(\.notifications).reduce(0, +)
-        return Int(totalUnreadNotifications) + Int(unreadReplies)
+        let unseenReplies = threads.unreadPublisher.value.keys.map { threads.unseenReplies(roomID: $0).notifications }.reduce(0, +)
+        return Int(totalUnreadNotifications) + Int(unseenReplies)
     }
 }
 
 extension RoomSummary {
-    /// Makes unread replies count for their room.
-    mutating func add(_ unreadThreads: [String: MemberThreads.Unread]?) {
-        for unread in (unreadThreads ?? [:]).values {
-            unreadNotificationsCount += unread.notifications
-            unreadMentionsCount += unread.mentions
-        }
+    /// Makes new replies in threads count for their room.
+    mutating func add(_ unseenReplies: UnreadReplies) {
+        unreadNotificationsCount += unseenReplies.notifications
+        unreadMentionsCount += unseenReplies.mentions
     }
 }
 

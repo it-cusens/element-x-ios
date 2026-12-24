@@ -41,6 +41,7 @@ struct ClientProxyMockConfiguration {
     var threads = MemberThreads(client: nil) // SENS
     var plannedMessages = PlannedMessages(client: nil) // SENS
     var eventCards = EventCards(client: nil) // SENS
+    var apps = MemberApps(client: nil) // SENS
     
     class Overrides {
         var joinedRoomIDs: Set<String> = []
@@ -66,6 +67,7 @@ extension ClientProxyMock {
         threads = configuration.threads // SENS
         plannedMessages = configuration.plannedMessages // SENS
         eventCards = configuration.eventCards // SENS
+        apps = configuration.apps // SENS
         
         roomSummaryProvider = configuration.roomSummaryProvider
         alternateRoomSummaryProvider = RoomSummaryProviderMock(.init())

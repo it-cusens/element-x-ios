@@ -160,7 +160,10 @@ final class SearchScreensTests {
         clientProxy.searchService = searchService
         spaces.send([.init(room: .mock(id: "s1", name: "Filiala Cluj", isSpace: true, joinedMembersCount: 40), level: 0, descendants: ["cluj", "maria"])])
         let viewModel = makeSearchViewModel()
+        // The empty search of the start would clear the messages again.
+        let isSearching = deferFulfillment(viewModel.context.observe(\.viewState.searchedQueries)) { !$0.isEmpty }
         viewModel.context.searchQuery = "Salut"
+        try await isSearching.fulfill()
         
         let messages = deferFulfillment(viewModel.context.observe(\.viewState.messages)) { $0.map(\.roomName) == ["Anunțuri · Cluj", "Maria Pop"] }
         results.send(["cluj", "maria"].map { roomID in

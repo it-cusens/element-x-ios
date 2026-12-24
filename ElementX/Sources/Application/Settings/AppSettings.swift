@@ -403,7 +403,7 @@ final nonisolated class AppSettings: @unchecked Sendable {
     @UserPreference(defaultValue: false)
     var galleryEnabled: Bool
     
-    @UserPreference(defaultValue: AppBuildType.current != .release)
+    @UserPreference(defaultValue: true) // SENS: for members too, not only in debug builds.
     var jumpToReadMarkerEnabled: Bool
     
     @UserPreference(defaultValue: true) // SENS: members can add a computer by scanning a code.

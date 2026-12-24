@@ -21,6 +21,7 @@ from an Element release and takes in the next one about once a month. Plan and t
 | The banner about a member's changed identity shows only in private chats, and always for people one has verified | `RoomScreenViewModel.swift` |
 | The conversation list shows the space under each room's name, because every branch has rooms with the same name. In several spaces, the smallest one counts | `SENS/Sources/RoomSpaces`, `HomeScreenModels.swift`, `HomeScreenViewModel.swift`, the three cells in `HomeScreen/View` |
 | A notification or a ringing call names the branch beside the room, for example "Anunțuri · Cluj" | `NotificationSpace.swift` in `SENS/Sources/RoomSpaces`, `AccountSettings.swift`, `HomeScreenViewModel.swift`, `NotificationContentBuilder.swift`, `NotificationHandler.swift` |
+| Members can jump to the first unread message in a conversation (Element has it only in test versions). When many unread messages load while scrolling up, the SDK can put the line "New" up to 20 messages too low, with and without the button | `AppSettings.swift` |
 | `maria.pop` instead of `@maria.pop:cusens.eu` in the conversation list, and wherever a sender has no name or shares it with someone. People on other servers keep the full address | `SENS/Sources/Names`, `RoomSummary.swift`, `TimelineItemSender.swift`, `RoomStateEventStringBuilder.swift` |
 | Names instead of Matrix addresses on all other screens. `maria.pop` shows beside a name only where it's needed to tell people apart, or where a person is the subject. The profile copies the full address without showing it | `SENS/Sources/Names`, `ShortAddress` and `SameNames` in Element's files |
 | A request to confirm a device that arrives while the app is paused, or during another confirmation, still shows for as long as it's valid (10 minutes) | `SENS/Sources/DeviceRequests`, `ClientProxy.swift`, `SessionVerificationControllerProxy.swift` and its protocol, `RootFlowCoordinator.swift` |
@@ -81,3 +82,16 @@ it doesn't know yet (`VerificationMachine::receive_any_event` in `matrix-sdk-cry
   `element_web` and `matrix` roles in the Infrastructure repository. Until they're live, a computer has no button to press.
 - Notifications: they need SENS's Apple account and our push server (`push.cusens.eu`).
 - The recovery key: Element Web doesn't store keys yet. Until it does, only this app gives SENS one, from a phone that is confirmed.
+
+## Element's features that stay off
+
+Tried on 24 December 2026 with the library of 26.12.2, Synapse 1.167.1 and Element Web 1.12.38. Try them again after each
+Element release. Members can still switch on the first two under "Labs", where our texts say what goes missing.
+
+- Threads (`threadsEnabled`): with the switch on, replies in a thread don't count as unread and don't show in the conversation,
+  not even when they name the member. The SDK counts them for each thread, but its Swift interface doesn't pass that on yet.
+  With the switch off, members see them in the conversation like any other message.
+- Several photos in one message (`galleryEnabled`): on a computer the message looks empty. Members can already pick up to 10
+  photos at once. Each goes out as its own message, which everyone sees.
+- Asking to join a room (`knockingEnabled`): an administrator gets no notification and no unread mark for a request, and nobody can
+  ask from a computer. More in the issue. Its switch is hidden in `LabsScreen.swift`, because it lets members open rooms to requests.

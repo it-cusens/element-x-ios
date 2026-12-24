@@ -144,7 +144,7 @@ nonisolated struct NotificationContentBuilder {
                                   mediaProvider: MediaProviderProtocol) async {
         notificationContent.title = notificationItem.senderDisplayName ?? notificationItem.roomDisplayName
         if notificationContent.title != notificationItem.roomDisplayName {
-            notificationContent.subtitle = notificationItem.roomDisplayName
+            notificationContent.subtitle = roomName(for: notificationItem)
         }
         notificationContent.categoryIdentifier = NotificationConstants.Category.message
         
@@ -164,6 +164,11 @@ nonisolated struct NotificationContentBuilder {
                                       mediaProvider: mediaProvider)
     }
     
+    /// SENS: with the branch, because every branch has rooms with the same name.
+    private func roomName(for notificationItem: NotificationItemProxyProtocol) -> String {
+        notificationItem.roomNameWithSpace(userSession.userSettings.account.nseSpaceNamesSnapshot)
+    }
+    
     private func icon(for notificationItem: NotificationItemProxyProtocol) -> NotificationIcon {
         if notificationItem.isDM {
             if userSession.threadsEnabled, let threadRootEventID = notificationItem.threadRootEventID {
@@ -178,12 +183,12 @@ nonisolated struct NotificationContentBuilder {
             if userSession.threadsEnabled, let threadRootEventID = notificationItem.threadRootEventID {
                 .init(mediaSource: notificationItem.roomAvatarMediaSource,
                       groupInfo: .init(avatarDisplayName: notificationItem.roomDisplayName,
-                                       displayName: L10n.notificationThreadInRoom(notificationItem.roomDisplayName),
+                                       displayName: L10n.notificationThreadInRoom(roomName(for: notificationItem)),
                                        id: "\(notificationItem.roomID)\(threadRootEventID)"))
             } else {
                 .init(mediaSource: notificationItem.roomAvatarMediaSource,
                       groupInfo: .init(avatarDisplayName: notificationItem.roomDisplayName,
-                                       displayName: notificationItem.roomDisplayName,
+                                       displayName: roomName(for: notificationItem),
                                        id: notificationItem.roomID))
             }
         }

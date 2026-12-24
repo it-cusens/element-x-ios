@@ -40,6 +40,10 @@ final nonisolated class AccountSettings: @unchecked Sendable {
     @UserPreference(defaultValue: Set<String>())
     var nseJoinedRoomIDsSnapshot: Set<String>
     
+    /// SENS: the name of the space that each room belongs to, because the notification extension doesn't know the spaces.
+    @UserPreference(defaultValue: [String: String]())
+    var nseSpaceNamesSnapshot: [String: String]
+    
     /// The rooms this account is sharing its live location in.
     @UserPreference(key: "liveLocationSharingTimeoutDatesByRoomID", defaultValue: [String: LiveLocationSession]())
     var liveLocationSharingSessionsByRoomID: [String: LiveLocationSession]

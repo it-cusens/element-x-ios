@@ -168,7 +168,8 @@ or open another link. So whoever changes these words in the app has to go on rea
 Known limits:
 
 - Element on a computer goes on showing the old words of a card that changes while the page is open. The reply has the new ones.
-- Where only some members can write, the others can't answer either, because the server treats an answer like a message.
+- Where only some members can write, the others can answer only if the room's power levels allow it for `org.matrix.msc3381.poll.response`
+  (our server does that for new rooms without encryption). Otherwise they see no buttons, and the form says so.
 - Don't change or end a card with another app. Changed there, it's an ordinary poll in ours too. Ended there, nobody can answer any
   more, and the card can go back to what it said before its last change. Its author can still cancel it, which tells the others.
 - Deleting a card leaves the message with its link. After a new link, the message about the change says that the old one is no longer valid.

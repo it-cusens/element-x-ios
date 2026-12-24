@@ -34,16 +34,14 @@ main() {
   fi
 }
 
-# English, because the tests look for some buttons by their text. It has to be set before the first start.
 prepare_simulator() {
   echo "Preparing a simulator"
   SIMULATOR="$(xcrun simctl create "SENS whole app" "${SENS_TEST_DEVICE:-iPhone 17}")"
-  local preferences="$HOME/Library/Developer/CoreSimulator/Devices/$SIMULATOR/data/Library/Preferences"
-  mkdir -p "$preferences"
-  defaults write "$preferences/.GlobalPreferences.plist" AppleLanguages -array en
-  defaults write "$preferences/.GlobalPreferences.plist" AppleLocale en_GB
   xcrun simctl bootstatus "$SIMULATOR" -b >/dev/null
   xcrun simctl keychain "$SIMULATOR" add-root-cert "$RESULTS/server/ca.pem"
+  # English, because the tests look for some buttons by their text. Set before the first start, it was lost.
+  xcrun simctl spawn "$SIMULATOR" defaults write -g AppleLanguages -array en
+  xcrun simctl spawn "$SIMULATOR" defaults write -g AppleLocale en_GB
   # Otherwise iOS explains sliding on the first keyboard it shows.
   xcrun simctl spawn "$SIMULATOR" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true
   xcrun simctl shutdown "$SIMULATOR"
@@ -62,12 +60,20 @@ build() {
 
 # Each test gets its own copy of the simulator, because the keychain and the browser outlive the app.
 run() {
-  local test="$1" log="$RESULTS/$1.log" passed=yes copy
+  local test="$1" log="$RESULTS/$1.log" passed=yes copy languages
   copy="$(xcrun simctl clone "$SIMULATOR" "SENS $test")"
   xcrun simctl bootstatus "$copy" -b >/dev/null
+  languages="$(xcrun simctl spawn "$copy" defaults read -g AppleLanguages | tr -d '() "\n')"
+  if [[ "$languages" != en* ]]; then
+    xcrun simctl delete "$copy"
+    echo "The simulator runs in another language than English ($languages), so the tests wouldn't find the buttons."
+    exit 1
+  fi
+
   SECONDS=0
   xcodebuild test-without-building -scheme IntegrationTests -destination "id=$copy" -only-testing:"IntegrationTests/WholeAppTests/$test" \
-    -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 600 -collect-test-diagnostics never \
+    -testLanguage en -testRegion GB -parallel-testing-enabled NO -collect-test-diagnostics never \
+    -test-timeouts-enabled YES -default-test-execution-time-allowance 600 \
     -resultBundlePath "$RESULTS/$test.xcresult" >"$log" 2>&1 || passed=no
   xcrun simctl delete "$copy"
 

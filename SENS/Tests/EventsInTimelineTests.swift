@@ -45,14 +45,14 @@ struct EventsInTimelineTests {
     @Test("A card isn't ended like a poll, and its author can only delete it before others answer")
     func menu() throws {
         let menu = try #require(makeActions(for: .mock(card, createdByAccountOwner: true)))
-        #expect(!menu.actions.contains(where: \.isEndPoll))
+        #expect(!menu.actions.contains { $0.isEndPoll })
         #expect(menu.secondaryActions.contains(.redact(isMedia: false)))
         
         let menuWithAnswers = try #require(makeActions(for: .mock(card, coming: ["@ana:example.com"], createdByAccountOwner: true)))
         #expect(!menuWithAnswers.secondaryActions.contains(.redact(isMedia: false)))
         
         let menuOfPoll = try #require(makeActions(for: .disclosed(createdByAccountOwner: true)))
-        #expect(menuOfPoll.actions.contains(where: \.isEndPoll))
+        #expect(menuOfPoll.actions.contains { $0.isEndPoll })
         #expect(menuOfPoll.secondaryActions.contains(.redact(isMedia: false)))
     }
     

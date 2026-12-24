@@ -39,7 +39,7 @@ final class RolesTests {
         answer(with: people)
         
         #expect(try await requests.roles(language: "ro", now: now) == ["@maria.pop:cusens.eu": ["Vicepreședinte", "Coordonare · IT"],
-                                                                       "@ion.pop:cusens.eu": ["Co-președinte · Cluj"]])
+                                                                       "@ion.pop:cusens.eu": ["Copreședinte · Cluj"]])
         #expect(try await requests.roles(language: "en", now: now)["@ion.pop:cusens.eu"] == ["Co-president · Cluj"])
         #expect(try await requests.roles(language: "de", now: now)["@ion.pop:cusens.eu"] == ["Co-president · Cluj"], "Other languages show English")
         #expect(StandInProtocol.requests.map { $0.value(forHTTPHeaderField: "Authorization") } == Array(repeating: "Bearer ana", count: 6))
@@ -169,10 +169,10 @@ final class RolesTests {
     
     private let people = """
     {"@maria.pop:cusens.eu": [{"ro": "Vicepreședinte", "en": "Vice-president"}, {"ro": "Coordonare · IT", "en": "Coordinator · IT"}],
-     "@ion.pop:cusens.eu": [{"ro": "Co-președinte · Cluj", "en": "Co-president · Cluj"}],
+     "@ion.pop:cusens.eu": [{"ro": "Copreședinte · Cluj", "en": "Co-president · Cluj"}],
      "@fara.functie:cusens.eu": []}
     """
-    private let onlyIon = #"{"@ion.pop:cusens.eu": [{"ro": "Co-președinte · Cluj", "en": "Co-president · Cluj"}]}"#
+    private let onlyIon = #"{"@ion.pop:cusens.eu": [{"ro": "Copreședinte · Cluj", "en": "Co-president · Cluj"}]}"#
     
     private static func makeClient(accessToken: String) -> ClientSDKMock {
         let client = ClientSDKMock()

@@ -59,6 +59,10 @@ struct TimelineView: View {
                 ReadReceiptsSummaryView(orderedReadReceipts: $0.orderedReceipts)
                     .environmentObject(timelineContext)
             }
+            .sheet(item: $timelineContext.eventCardSheet) { // SENS
+                EventCardSheetView(sheet: $0)
+                    .environmentObject(timelineContext)
+            }
             .translationPresentation(isPresented: $timelineContext.showTranslation, text: timelineContext.textToBeTranslated ?? "")
             .onChange(of: timelineContext.showTranslation) { oldValue, newValue in
                 if oldValue, !newValue {

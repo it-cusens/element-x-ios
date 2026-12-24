@@ -1206,6 +1206,15 @@ class RoomFlowCoordinator: FlowCoordinatorProtocol {
     }
     
     private func presentPollForm(mode: PollFormMode, timelineController: TimelineControllerProtocol) {
+        // SENS: event cards have a form of their own.
+        if case .edit(let eventID, let poll) = mode,
+           let form = EventForm(changing: poll, eventID: eventID, clientProxy: userSession.clientProxy, roomID: roomID) {
+            navigationStackCoordinator.setSheetCoordinator(EventFormCoordinator(form: form)) { [weak self] in
+                self?.stateMachine.tryEvent(.dismissPollForm)
+            }
+            return
+        }
+        
         let stackCoordinator = NavigationStackCoordinator()
         let coordinator = PollFormScreenCoordinator(parameters: .init(mode: mode,
                                                                       timelineController: timelineController,

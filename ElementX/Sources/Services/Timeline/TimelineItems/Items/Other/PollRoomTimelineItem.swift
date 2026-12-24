@@ -30,9 +30,10 @@ nonisolated struct Poll: Hashable {
     let endDate: Date?
     /// Whether the poll has been created by the account owner
     let createdByAccountOwner: Bool
+    var eventCard: EventCard? // SENS: a poll that is an event card.
     
     var hasEnded: Bool {
-        endDate != nil
+        endDate != nil || eventCard?.isClosed == true // SENS
     }
     
     enum Kind: Hashable {

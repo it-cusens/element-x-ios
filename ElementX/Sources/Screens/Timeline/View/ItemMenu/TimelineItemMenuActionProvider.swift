@@ -43,7 +43,8 @@ struct TimelineItemMenuActionProvider {
             actions.append(.viewInRoomTimeline)
         }
         
-        if canRedactItem(item), let poll = item.pollIfAvailable, !poll.hasEnded, let eventID = item.id.eventID {
+        // SENS: not for event cards. They're cancelled in their form, which tells the others too.
+        if canRedactItem(item), let poll = item.pollIfAvailable, !poll.hasEnded, poll.eventCard == nil, let eventID = item.id.eventID {
             actions.append(.endPoll(pollStartID: eventID))
         }
         
@@ -111,7 +112,7 @@ struct TimelineItemMenuActionProvider {
             secondaryActions.append(.report)
         }
         
-        if canRedactItem(item) {
+        if canRedactItem(item), item.pollIfAvailable?.isAwaitedEvent != true { // SENS
             let isMedia = if case .media = timelineKind {
                 true
             } else {

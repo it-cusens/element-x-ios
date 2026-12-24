@@ -45,6 +45,8 @@ struct RoomAttachmentPicker: View {
             }
             .accessibilityIdentifier(A11yIdentifiers.roomScreen.attachmentPickerPoll)
             
+            NewEventButton() // SENS
+            
             if context.viewState.hasStickerPacks {
                 Button {
                     context.send(viewAction: .attach(.sticker))

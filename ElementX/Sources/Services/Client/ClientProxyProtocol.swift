@@ -179,6 +179,8 @@ protocol ClientProxyProtocol: AnyObject {
     var threads: MemberThreads { get }
     /// SENS: messages that the server sends later.
     var plannedMessages: PlannedMessages { get }
+    /// SENS: meetings that members answer with "I'm coming".
+    var eventCards: EventCards { get }
     
     var isReportRoomSupported: Bool { get async }
     var isLiveKitRTCSupported: Bool { get async }

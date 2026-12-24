@@ -32,6 +32,13 @@ final class ElementTextsTests {
         #expect(L10n.commonSendingFailed == "Nu s-a putut trimite")
     }
     
+    @Test("English (US) has our English too, and Element's American spelling where we have no text")
+    func americanEnglish() {
+        Bundle.overrideLocalizations = ["en-US"]
+        #expect(L10n.commonUnableToDecryptNoAccess == "Sent before you joined, so you can't see it")
+        #expect(L10n.commonFavourite == "Favorite")
+    }
+    
     @Test("Texts with a number use the right Romanian form", arguments: [(1, "1 mesaj"), (3, "3 mesaje"), (20, "20 de mesaje")])
     func textWithNumber(count: Int, messages: String) {
         #expect(L10n.actionForwardMessages(count) == "Trimite mai departe \(messages)")

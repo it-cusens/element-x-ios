@@ -19,6 +19,12 @@
         "ro" : { "stringUnit" : { "state" : "translated", "value" : "Nu poți confirma?" } }
       }
     },
+    "jump_to_thread_start" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Jump to the first message" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Mergi la primul mesaj din fir" } }
+      }
+    },
     "key_history" : {
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Key history" } },
@@ -59,6 +65,12 @@
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "The key was shown" } },
         "ro" : { "stringUnit" : { "state" : "translated", "value" : "Cheia a fost afișată" } }
+      }
+    },
+    "latest_reply_from %@" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Latest reply: %@" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Ultimul răspuns: %@" } }
       }
     },
     "opt_out_confirm" : {

@@ -3619,14 +3619,14 @@
     "screen_labs_enable_threads" : {
       "extractionState" : "manual",
       "localizations" : {
-        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Pornește răspunsurile în fir" } }
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Fire de discuție" } }
       }
     },
     "screen_labs_enable_threads_description" : {
       "extractionState" : "manual",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "The app will restart to apply this change. Replies in threads no longer show as unread, not even when they mention you." } },
-        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Aplicația repornește ca să aplice schimbarea. Răspunsurile din fire nu mai apar ca necitite, nici dacă te menționează cineva." } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The app will restart to apply this change. If you turn threads off, the replies in them show in the conversation like any other message." } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Când schimbi setarea, aplicația repornește. Dacă oprești firele, răspunsurile din ele apar în conversație, ca orice alt mesaj." } }
       }
     },
     "screen_labs_header_description" : {

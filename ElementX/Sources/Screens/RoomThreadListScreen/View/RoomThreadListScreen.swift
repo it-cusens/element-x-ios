@@ -5,6 +5,7 @@
 // Please see LICENSE files in the repository root for full details.
 //
 
+import Combine
 import Compound
 import SwiftUI
 
@@ -18,7 +19,9 @@ struct RoomThreadListScreen: View {
                     Button {
                         context.send(viewAction: .tappedThread(threadRootEventID: item.id))
                     } label: {
-                        RoomThreadListCell(item: item, mediaProvider: context.mediaProvider)
+                        RoomThreadListCell(item: item,
+                                           isUnread: context.viewState.unreadThreadRootEventIDs.contains(item.id),
+                                           mediaProvider: context.mediaProvider)
                             .padding(.horizontal, 16)
                             .padding(.vertical, 8)
                     }
@@ -55,6 +58,7 @@ struct RoomThreadListScreen: View {
 
 private struct RoomThreadListCell: View {
     let item: RoomThreadListItem
+    let isUnread: Bool // SENS
     let mediaProvider: MediaProviderProtocol?
     
     var body: some View {
@@ -125,6 +129,10 @@ private struct RoomThreadListCell: View {
                         .lineLimit(1)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
+                
+                if isUnread { // SENS
+                    UnreadRepliesDot()
+                }
             }
         }
     }
@@ -161,6 +169,7 @@ struct RoomThreadListScreen_Previews: PreviewProvider, TestablePreview {
     
     static func makeViewModel() -> RoomThreadListScreenViewModel {
         RoomThreadListScreenViewModel(threadListServiceProxy: RoomThreadListServiceProxyMock(.init()),
-                                      mediaProvider: MediaProviderMock(.init()))
+                                      mediaProvider: MediaProviderMock(.init()),
+                                      unreadThreadsPublisher: Just(["1"]).eraseToAnyPublisher())
     }
 }

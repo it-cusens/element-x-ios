@@ -198,12 +198,17 @@ struct TimelineItemBubbledStylerView<Content: View>: View {
             
             if context.viewState.areThreadsEnabled,
                !context.viewState.timelineKind.isThread,
-               let threadSummary = timelineItem.properties.threadSummary {
-                TimelineThreadSummaryView(threadSummary: threadSummary) {
+               // SENS: with the server's numbers, and a dot for unread replies.
+               let threadSummary = context.viewState.threadSummary(timelineItem.properties.threadSummary, for: timelineItem.id) {
+                TimelineThreadSummaryView(threadSummary: threadSummary,
+                                          isUnread: context.viewState.unreadThreadRootEventIDs.contains(timelineItem.id.eventID ?? "")) {
                     context.send(viewAction: .displayThread(itemID: timelineItem.id))
                 }
                 .padding(5)
                 .accessibilityHidden(isMessageSelectionActive)
+                .onChange(of: timelineItem.properties.threadSummary, initial: true) {
+                    context.send(viewAction: .threadSummaryChanged(itemID: timelineItem.id, timelineItem.properties.threadSummary))
+                }
             }
         }
     }

@@ -11,6 +11,7 @@ import SwiftUI
 
 struct TimelineThreadSummaryView: View {
     let threadSummary: TimelineItemThreadSummary
+    var isUnread = false // SENS
     var onTap: (() -> Void)?
     
     var body: some View {
@@ -18,6 +19,12 @@ struct TimelineThreadSummaryView: View {
             onTap?()
         } label: {
             content
+        }
+        .overlay(alignment: .topTrailing) { // SENS
+            if isUnread {
+                UnreadRepliesDot()
+                    .offset(x: 3, y: -3)
+            }
         }
     }
     
@@ -108,8 +115,29 @@ struct TimelineThreadSummaryView: View {
                            formattedBody: nil,
                            numberOfReplies: numberOfReplies)
             }
-        default:
+        case .notLoaded, .error: // SENS: it can stay like this for good, so it mustn't look as if it's loading.
+            UnknownThreadView()
+        case .loading:
             LoadingThreadView()
+        }
+    }
+    
+    /// SENS: a thread without its number of replies, for example while the phone is offline.
+    private struct UnknownThreadView: View {
+        var body: some View {
+            HStack(spacing: 4) {
+                CompoundIcon(\.threads, size: .xSmall, relativeTo: .compound.bodyXS)
+                    .foregroundColor(.compound.iconSecondary)
+                    .accessibilityHidden(true)
+                
+                Text(L10n.commonThread)
+                    .font(.compound.bodyXSSemibold)
+                    .foregroundColor(.compound.textPrimary)
+            }
+            .padding(.vertical, 7.0)
+            .padding(.horizontal, 8.0)
+            .background(Color.compound.bgSubtlePrimary)
+            .cornerRadius(8)
         }
     }
     
@@ -154,7 +182,7 @@ struct TimelineThreadSummaryView: View {
                 Text(sender?.disambiguatedDisplayName ?? senderID)
                     .font(.compound.bodyXSSemibold)
                     .foregroundColor(.compound.textPrimary)
-                    .accessibilityLabel(L10n.commonInReplyTo(sender?.disambiguatedDisplayName ?? senderID))
+                    .accessibilityLabel(String(localized: "latest_reply_from \(sender?.disambiguatedDisplayName ?? senderID)", table: "SENS")) // SENS
                 
                 Text(context.viewState.buildMessagePreview(formattedBody: formattedBody, plainBody: plainBody))
                     .font(.compound.bodyXS)
@@ -214,6 +242,8 @@ struct TimelineThreadSummaryView_Previews: PreviewProvider, TestablePreview {
             TimelineThreadSummaryView(threadSummary: .notLoaded),
             
             TimelineThreadSummaryView(threadSummary: .loading),
+            
+            TimelineThreadSummaryView(threadSummary: .notLoaded, isUnread: true),
             
             TimelineThreadSummaryView(threadSummary: .error(message: "Error")),
             

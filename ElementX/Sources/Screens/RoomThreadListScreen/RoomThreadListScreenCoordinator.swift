@@ -11,6 +11,7 @@ import SwiftUI
 struct RoomThreadListScreenCoordinatorParameters {
     let threadListServiceProxy: RoomThreadListServiceProxyProtocol
     let mediaProvider: MediaProviderProtocol
+    let unreadThreadsPublisher: AnyPublisher<Set<String>, Never> // SENS
 }
 
 enum RoomThreadListScreenCoordinatorAction {
@@ -29,7 +30,8 @@ final class RoomThreadListScreenCoordinator: CoordinatorProtocol {
     
     init(parameters: RoomThreadListScreenCoordinatorParameters) {
         viewModel = RoomThreadListScreenViewModel(threadListServiceProxy: parameters.threadListServiceProxy,
-                                                  mediaProvider: parameters.mediaProvider)
+                                                  mediaProvider: parameters.mediaProvider,
+                                                  unreadThreadsPublisher: parameters.unreadThreadsPublisher)
     }
     
     func start() {

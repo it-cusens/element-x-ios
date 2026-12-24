@@ -20,7 +20,9 @@ class RoomThreadListScreenViewModel: RoomThreadListScreenViewModelType, RoomThre
         actionsSubject.eraseToAnyPublisher()
     }
     
-    init(threadListServiceProxy: RoomThreadListServiceProxyProtocol, mediaProvider: MediaProviderProtocol) {
+    init(threadListServiceProxy: RoomThreadListServiceProxyProtocol,
+         mediaProvider: MediaProviderProtocol,
+         unreadThreadsPublisher: AnyPublisher<Set<String>, Never>) {
         self.threadListServiceProxy = threadListServiceProxy
         
         super.init(initialViewState: .init(bindings: .init()), mediaProvider: mediaProvider)
@@ -32,6 +34,11 @@ class RoomThreadListScreenViewModel: RoomThreadListScreenViewModelType, RoomThre
             .sink { [weak self] items in
                 self?.updateItems(items)
             }
+            .store(in: &cancellables)
+        
+        // SENS
+        unreadThreadsPublisher
+            .weakAssign(to: \.state.unreadThreadRootEventIDs, on: self)
             .store(in: &cancellables)
         
         threadListServiceProxy.paginationStatePublisher

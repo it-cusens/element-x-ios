@@ -74,6 +74,7 @@ struct RoomScreenViewState: BindableState {
     var isDM: Bool
     
     var roomThreadListEnabled = false
+    var hasUnreadThreads = false // SENS
     var isKnockableRoom = false
     var canAcceptKnocks = false
     var canDeclineKnocks = false

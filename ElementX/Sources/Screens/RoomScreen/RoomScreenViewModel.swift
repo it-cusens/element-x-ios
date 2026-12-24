@@ -170,6 +170,12 @@ class RoomScreenViewModel: RoomScreenViewModelType, RoomScreenViewModelProtocol 
             .weakAssign(to: \.state.roomThreadListEnabled, on: self)
             .store(in: &cancellables)
         
+        // SENS
+        clientProxy.threads.unreadThreadsPublisher(roomID: roomProxy.id)
+            .map { !$0.isEmpty }
+            .weakAssign(to: \.state.hasUnreadThreads, on: self)
+            .store(in: &cancellables)
+        
         userSettings.account.liveLocationSharingSessionsByRoomIDPublisher
             .receive(on: DispatchQueue.main)
             .sink { [weak self] sessionsByRoomID in

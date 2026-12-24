@@ -144,6 +144,7 @@ class TimelineTableViewController: UIViewController {
     
     @Binding private var isScrolledToBottom: Bool
     @Binding private var isReadMarkerVisible: Bool
+    @Binding private var isThreadStartVisible: Bool // SENS
     @Binding private var hasNewMessagesAtBottom: Bool
     @Binding private var floatingDate: Date?
     
@@ -182,6 +183,7 @@ class TimelineTableViewController: UIViewController {
     init(coordinator: TimelineViewRepresentable.Coordinator,
          isScrolledToBottom: Binding<Bool>,
          isReadMarkerVisible: Binding<Bool>,
+         isThreadStartVisible: Binding<Bool>, // SENS
          hasNewMessagesAtBottom: Binding<Bool>,
          floatingDate: Binding<Date?>,
          scrollToBottomPublisher: PassthroughSubject<Void, Never>,
@@ -190,6 +192,7 @@ class TimelineTableViewController: UIViewController {
         self.coordinator = coordinator
         _isScrolledToBottom = isScrolledToBottom
         _isReadMarkerVisible = isReadMarkerVisible
+        _isThreadStartVisible = isThreadStartVisible // SENS
         _hasNewMessagesAtBottom = hasNewMessagesAtBottom
         _floatingDate = floatingDate
         
@@ -391,6 +394,7 @@ class TimelineTableViewController: UIViewController {
         // Re-evaluate after the snapshot has been applied so the new layout is reflected.
         DispatchQueue.main.async { [weak self] in
             self?.updateReadMarkerVisibility()
+            self?.updateThreadStartVisibility() // SENS
             
             // Make sure we paginate with the final timeline geometry
             self?.paginatePublisher.send(())
@@ -487,6 +491,20 @@ class TimelineTableViewController: UIViewController {
         }
     }
     
+    /// SENS: updates `isThreadStartVisible` in a thread, for the button that goes up to its first message.
+    private func updateThreadStartVisibility() {
+        guard let threadRootEventID = coordinator.context.viewState.timelineKind.threadRootEventID else { return }
+        
+        let isVisible = (tableView.indexPathsForVisibleRows ?? []).contains { indexPath in
+            guard let uniqueID = dataSource?.itemIdentifier(for: indexPath) else { return false }
+            return timelineItemsDictionary[uniqueID]?.identifier.eventID == threadRootEventID
+        }
+        
+        if isThreadStartVisible != isVisible {
+            isThreadStartVisible = isVisible
+        }
+    }
+    
     private func sendLastVisibleItemReadReceipt() {
         // Find the last visible timeline item and send a read receipt for it
         guard let visibleIndexPaths = tableView.indexPathsForVisibleRows else {
@@ -529,6 +547,7 @@ extension TimelineTableViewController: UITableViewDelegate {
             }
             
             updateReadMarkerVisibility()
+            updateThreadStartVisibility() // SENS
         }
         
         // We never want the table view to be fully at the bottom to allow the status bar tap to work properly

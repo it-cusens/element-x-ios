@@ -13,6 +13,8 @@ enum RoomThreadListScreenViewModelAction {
 
 struct RoomThreadListScreenViewState: BindableState {
     var items = [RoomThreadListItem]()
+    /// SENS: the threads with unread replies.
+    var unreadThreadRootEventIDs: Set<String> = []
     
     var isPaginating = false
     

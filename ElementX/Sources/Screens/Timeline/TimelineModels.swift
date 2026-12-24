@@ -62,6 +62,10 @@ enum TimelineViewAction {
     case scrollToBottom
     case scrollToFirstItemForCurrentDate
     case scrollToReadMarker
+    /// SENS: go to the message that started the thread.
+    case scrollToThreadStart
+    /// SENS: the line under a message that started a thread came into view or changed.
+    case threadSummaryChanged(itemID: TimelineItemIdentifier, TimelineItemThreadSummary?)
     case markAllAsRead
     
     case displayTimelineItemMenu(itemID: TimelineItemIdentifier)
@@ -137,6 +141,11 @@ struct TimelineViewState: BindableState {
     var linkPreviewsMode = LinkPreviewMode.off
     var jumpToReadMarkerEnabled: Bool
     
+    /// SENS: what the server knows about threads, by the ID of the message that started them.
+    var threadsOnServer: [String: ThreadOnServer] = [:]
+    /// SENS: the messages whose threads have unread replies.
+    var unreadThreadRootEventIDs: Set<String> = []
+    
     var messageSelection = TimelineMessageSelectionState()
     
     let hasPredecessor: Bool
@@ -183,6 +192,9 @@ struct TimelineViewStateBindings {
     /// Whether the read marker (NEW banner) is currently visible in the timeline viewport.
     /// Used to hide the jump-to-unread button once the user has scrolled to the read marker.
     var isReadMarkerVisible = false
+    
+    /// SENS: whether the message that started the thread is on screen. `true` until the timeline says otherwise.
+    var isThreadStartVisible = true
     
     /// Whether new messages have arrived while the user is scrolled away from the bottom of a
     /// live timeline. Drives the presence dot on the scroll-to-bottom button and resets when the

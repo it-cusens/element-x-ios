@@ -382,7 +382,7 @@ final nonisolated class AppSettings: @unchecked Sendable {
     @UserPreference(defaultValue: false)
     var knockingEnabled: Bool
     
-    @UserPreference(defaultValue: false)
+    @UserPreference(defaultValue: true) // SENS: for everyone, because we show unread replies (`MemberThreads`).
     var threadsEnabled: Bool
     
     @UserPreference(key: "globalSearchEnabledV2", defaultValue: true)

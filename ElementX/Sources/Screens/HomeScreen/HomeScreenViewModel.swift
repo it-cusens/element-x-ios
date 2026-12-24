@@ -128,6 +128,14 @@ class HomeScreenViewModel: HomeScreenViewModelType, HomeScreenViewModelProtocol 
             }
             .store(in: &cancellables)
         
+        // SENS: unread replies in threads count for their room too.
+        userSession.clientProxy.threads.unreadPublisher
+            .dropFirst()
+            .sink { [weak self] _ in
+                self?.updateRooms()
+            }
+            .store(in: &cancellables)
+        
         selectedRoomPublisher
             .weakAssign(to: \.state.selectedRoomID, on: self)
             .store(in: &cancellables)
@@ -221,6 +229,7 @@ class HomeScreenViewModel: HomeScreenViewModelType, HomeScreenViewModelProtocol 
     
     // MARK: - Public
     
+    // swiftlint:disable:next function_body_length
     override func process(viewAction: HomeScreenViewAction) {
         switch viewAction {
         case .selectRoom(let roomIdentifier):
@@ -313,6 +322,9 @@ class HomeScreenViewModel: HomeScreenViewModelType, HomeScreenViewModelProtocol 
                     if case .failure(let error) = await roomProxy.markAsRead(receiptType: userSettings.account.sharePresence ? .read : .readPrivate) {
                         MXLog.error("Failed marking room \(roomIdentifier) as read with error: \(error)")
                     }
+                    
+                    // SENS: otherwise the mark for unread replies would stay.
+                    await userSession.clientProxy.threads.markAllAsRead(roomID: roomIdentifier, isPrivate: !userSettings.account.sharePresence)
                 case .failure(let error):
                     MXLog.error("Failed flagging room \(roomIdentifier) as read with error: \(error)")
                 }
@@ -438,8 +450,10 @@ class HomeScreenViewModel: HomeScreenViewModelType, HomeScreenViewModelProtocol 
         
         var rooms = [HomeScreenRoom]()
         let seenInvites = userSettings.account.seenInvites
+        let unreadThreads = userSession.clientProxy.threads.unreadPublisher.value // SENS
         
-        for summary in roomSummaryProvider.roomListPublisher.value {
+        for var summary in roomSummaryProvider.roomListPublisher.value {
+            summary.add(unreadThreads[summary.id]) // SENS
             var room = HomeScreenRoom(summary: summary,
                                       showAllActivity: userSettings.account.showAllRoomListActivity,
                                       seenInvites: seenInvites)

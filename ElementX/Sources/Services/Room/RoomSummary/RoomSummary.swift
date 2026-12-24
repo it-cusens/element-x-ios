@@ -44,8 +44,8 @@ nonisolated struct RoomSummary {
     let lastMessageDate: Date?
     let lastMessageState: LastMessageState?
     let unreadMessagesCount: UInt
-    let unreadMentionsCount: UInt
-    let unreadNotificationsCount: UInt
+    var unreadMentionsCount: UInt
+    var unreadNotificationsCount: UInt
     let notificationMode: RoomNotificationModeProxy?
     let canonicalAlias: String?
     let alternativeAliases: Set<String>

@@ -34,6 +34,7 @@ class ClientProxy: ClientProxyProtocol {
     private var syncServiceStateUpdateTaskHandle: TaskHandle?
     
     private lazy var newDeviceCheck = NewDeviceCheck(client: client) // SENS
+    private(set) lazy var threads = MemberThreads(client: client) // SENS
     
     private var userProfileListenerTaskHandle: TaskHandle?
     
@@ -1080,6 +1081,18 @@ class ClientProxy: ClientProxyProtocol {
                 Task { await self?.capabilities.refresh() }
             }
             .store(in: &cancellables)
+        
+        // SENS: something new can be a reply in a thread.
+        staticRoomSummaryProvider.roomListPublisher
+            .dropFirst()
+            .sink { [weak self] _ in self?.refreshThreads(isUrgent: false) }
+            .store(in: &cancellables)
+    }
+    
+    /// SENS: asks the server for unread replies in threads.
+    private func refreshThreads(isUrgent: Bool) {
+        guard userSettings.app.threadsEnabled, case .running(offline: false) = desiredServiceState else { return }
+        threads.scheduleRefresh(isUrgent: isUrgent)
     }
     
     // MARK: - Pausing and resuming
@@ -1128,6 +1141,8 @@ class ClientProxy: ClientProxyProtocol {
             if await newDeviceCheck.needsFreshSync() {
                 await syncService.expireSessions()
             }
+            
+            refreshThreads(isUrgent: true) // SENS: for the replies that arrived while the app was closed.
             
             MXLog.info("Starting sync")
             await syncService.start()

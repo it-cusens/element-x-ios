@@ -61,8 +61,8 @@ private struct NameWithRole<Name: View>: View {
                     name
                     RoleBadge(role: role)
                 }
-                .padding(.bottom, 8) // The message covers this much of the space above it.
             }
+            .padding(.bottom, 11) // The message covers 8 of it. The frame has the same colour, so it mustn't touch the message.
         } else {
             name
         }

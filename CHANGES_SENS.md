@@ -28,6 +28,7 @@ from an Element release and takes in the next one about once a month. Plan and t
 | `maria.pop` instead of `@maria.pop:cusens.eu` in the conversation list, and wherever a sender has no name or shares it with someone. People on other servers keep the full address | `SENS/Sources/Names`, `RoomSummary.swift`, `TimelineItemSender.swift`, `RoomStateEventStringBuilder.swift` |
 | Names instead of Matrix addresses on all other screens. `maria.pop` shows beside a name only where it's needed to tell people apart, or where a person is the subject. The profile copies the full address without showing it | `SENS/Sources/Names`, `ShortAddress` and `SameNames` in Element's files |
 | A person's office in SENS, for example "Vicepreședinte" or "Copreședinte · Cluj": the highest one beside the name over a message, all of them in the member list and on the profile. They are official titles, so they are Romanian on every phone. They come from Authentik through a list that only our bot can write, in the room "General" (`docs/organigram.md` in the Infrastructure repository). The small frame around it is there because nobody can type one into their name. An office is never cut off, it moves under the name instead. No office shows once the list is 50 hours old, or the server hasn't answered for an hour | `SENS/Sources/Roles`, `TimelineItemBubbledStylerView.swift`, `TimelineItemAccessibilityModifier.swift`, `RoomMembersListScreenMemberCell.swift`, `AvatarHeaderView.swift`, one place in `AuthenticationService.swift` |
+| People are found by their office, their branch or both ("copresedinte prahova"), in any order and without diacritics: in the search tab, when starting a chat, inviting, forwarding and sharing, and in member lists. Rooms are found by their branch too ("anunturi cluj"), and these lists show it ("Search" below) | `SENS/Sources/Search`, `SENS/Sources/Roles`, `SearchScreen`, `MessageForwardingScreen`, `RoomSelectionScreen`, `StartChatScreen.swift`, `InviteUsersScreen.swift`, `SelectedItemsCarousel.swift`, `UserSessionFlowCoordinator.swift`, `UserDiscoveryService.swift`, `RoomMemberDetails.swift`, `RoomSummaryProvider.swift` and its protocol, `TimelineController.swift` |
 | A request to confirm a device that arrives while the app is paused, or during another confirmation, still shows for as long as it's valid (10 minutes) | `SENS/Sources/DeviceRequests`, `ClientProxy.swift`, `SessionVerificationControllerProxy.swift` and its protocol, `RootFlowCoordinator.swift` |
 | Quiet hours: between two times that the member sets, notifications arrive without a sound and wait in the list. Private calls and messages that name the member still make a sound, if the member wants that. An "@room" doesn't | `SENS/Sources/QuietHours`, `NotificationServiceExtension.swift`, `NotificationHandler.swift`, `NotificationSettingsScreen.swift` |
 | A bell in the bar of a thread switches notifications about its replies off and on. Our server decides who gets them: replies are quiet until a member opens the thread or writes in it | `SENS/Sources/ThreadNotifications`, `ThreadTimelineScreen.swift`, `ThreadTimelineScreenCoordinator.swift` |
@@ -129,6 +130,26 @@ same two levels. Known limits:
 After an Element release, check if the SDK now hands over `unread_notifications` for each thread and the right number of
 replies (matrix-rust-sdk pull request 7516, element-x-ios issue 4789), also for older messages after a restart. Then our part
 can go.
+
+## Search
+
+The offices come from the same list as the ones beside people's names. It has only people's addresses, so the first search for an
+office asks the server for the names and pictures of everyone in the room "General". The app keeps them in memory for an hour.
+
+- The search tab shows people with the office below the chats. A tap opens the person's profile, with all offices and a button to
+  write to them. Someone with a private chat in the list above isn't shown again.
+- Most words are found unfinished and in all their forms: "co-președinte", "copreședintă", "coordonator". "Președinte" also finds
+  "Copreședinte" and "Vicepreședinte". A text of one or two letters only finds whole words, for example "IT".
+- People with the office come before those who only typed it into their name. The line with the office under a name comes from our
+  list, nobody can type it.
+
+Known limits:
+
+- Only people with an office are found by their branch, because the list has no others. That is on purpose.
+- Only people in "General" can search for offices, and only people in "General" are found.
+- When forwarding or sharing, a person is found only if there is a private chat with them already.
+- Suggestions after "@" and the list of public rooms work as in Element.
+- A long office can be cut off with "…" in the lists where one picks a chat or a person. The search tab and the profile show all of it.
 
 ## Send later
 

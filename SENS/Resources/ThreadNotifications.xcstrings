@@ -1,0 +1,30 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "thread_notifications_off" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "No more notifications from this thread, unless someone mentions you" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Nu mai primești notificări din acest fir decât dacă te menționează cineva" } }
+      }
+    },
+    "thread_notifications_on" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "You'll be notified about new replies in this thread" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Primești notificări când apar răspunsuri noi în acest fir" } }
+      }
+    },
+    "thread_notifications_turn_off" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Turn off notifications for this thread" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Oprește notificările pentru acest fir" } }
+      }
+    },
+    "thread_notifications_turn_on" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Turn on notifications for this thread" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Pornește notificările pentru acest fir" } }
+      }
+    }
+  },
+  "version" : "1.0"
+}

@@ -46,6 +46,7 @@ final class ThreadTimelineScreenCoordinator: CoordinatorProtocol {
     private let timelineViewModel: TimelineViewModelProtocol
     private var composerViewModel: ComposerToolbarViewModelProtocol
     private let userSettings: UserSettings
+    private let threadNotifications: ThreadNotifications? // SENS: The bell.
     
     private var cancellables = Set<AnyCancellable>()
     
@@ -86,6 +87,8 @@ final class ThreadTimelineScreenCoordinator: CoordinatorProtocol {
                                                      analyticsService: parameters.analytics,
                                                      composerDraftService: parameters.composerDraftService,
                                                      imagePackProvider: parameters.userSession.clientProxy.imagePackProvider(roomID: parameters.roomProxy.id))
+        
+        threadNotifications = ThreadNotifications(parameters) // SENS:
     }
     
     func start() {
@@ -172,7 +175,8 @@ final class ThreadTimelineScreenCoordinator: CoordinatorProtocol {
         
         return AnyView(ThreadTimelineScreen(context: viewModel.context,
                                             timelineContext: timelineViewModel.context,
-                                            composerToolbar: composerToolbar))
+                                            composerToolbar: composerToolbar,
+                                            threadNotifications: threadNotifications))
     }
     
     func focusOnEvent(eventID: String) {

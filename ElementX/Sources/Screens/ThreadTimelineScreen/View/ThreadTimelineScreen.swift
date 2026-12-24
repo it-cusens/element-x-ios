@@ -13,13 +13,16 @@ struct ThreadTimelineScreen: View {
     @ObservedObject private var context: ThreadTimelineScreenViewModelType.Context
     @ObservedObject private var timelineContext: TimelineViewModelType.Context
     private let composerToolbar: ComposerToolbar
+    private let threadNotifications: ThreadNotifications? // SENS:
     
     init(context: ThreadTimelineScreenViewModelType.Context,
          timelineContext: TimelineViewModelType.Context,
-         composerToolbar: ComposerToolbar) {
+         composerToolbar: ComposerToolbar,
+         threadNotifications: ThreadNotifications?) {
         self.context = context
         self.timelineContext = timelineContext
         self.composerToolbar = composerToolbar
+        self.threadNotifications = threadNotifications
     }
     
     var body: some View {
@@ -104,6 +107,10 @@ struct ThreadTimelineScreen: View {
         if isMessageSelectionActive {
             TimelineMessageSelectionToolbar {
                 timelineContext.send(viewAction: .clearMessageSelection)
+            }
+        } else if let threadNotifications, let isOn = threadNotifications.isOn { // SENS: The bell.
+            ToolbarItem(placement: .primaryAction) {
+                ThreadNotificationsButton(isOn: isOn, isBusy: threadNotifications.isBusy, action: threadNotifications.toggle)
             }
         }
     }

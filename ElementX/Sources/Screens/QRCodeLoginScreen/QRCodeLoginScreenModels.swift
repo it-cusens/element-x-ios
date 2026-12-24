@@ -247,18 +247,8 @@ struct QRCodeLoginScreenInstructions {
         AttributedString(L10n.screenQrCodeLoginInitialStateItem4)
     ]
     
-    private static let linkDesktopItem2 = {
-        let boldPlaceholder = "{bold}"
-        var finalString = AttributedString(L10n.screenLinkNewDeviceMobileStep2(boldPlaceholder))
-        var boldString = AttributedString(String(localized: "sign_in_with_phone_button", table: "AddComputer")) // SENS: our button on Element's sign-in page.
-        boldString.bold()
-        finalString.replace(boldPlaceholder, with: boldString)
-        return finalString
-    }()
-    
     let linkDesktopItems = [
-        AttributedString(L10n.screenLinkNewDeviceDesktopStep1(InfoPlistReader.main.productionAppName)),
-        linkDesktopItem2,
+        AttributedString(String(localized: "open_address_step", table: "AddComputer")), // SENS: our address shows the code at once, without Element's step 2.
         AttributedString(L10n.screenLinkNewDeviceDesktopStep3)
     ]
     

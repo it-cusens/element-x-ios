@@ -1,10 +1,10 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "sign_in_with_phone_button" : {
+    "open_address_step" : {
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "“Sign in with your phone”" } },
-        "ro" : { "stringUnit" : { "state" : "translated", "value" : "„Intră cu telefonul”" } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "On the computer, open element.cusens.eu/telefon" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Pe calculator, deschide element.cusens.eu/telefon" } }
       }
     }
   },

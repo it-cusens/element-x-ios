@@ -85,8 +85,12 @@ it doesn't know yet (`VerificationMachine::receive_any_event` in `matrix-sdk-cry
 
 The SDK counts unread replies for each thread, but its Swift interface doesn't pass that on, and it leaves them out of the
 room's numbers. So `MemberThreads` asks the server when the app opens and then at most once a minute, while something changes
-in the list (`/sync`, about 400 bytes a room). In between it adds the replies that the SDK reports. **Never add `since` to that
-request**: the server would delete the encryption keys that wait for the phone.
+in the list. In between it adds the replies that the SDK reports.
+
+Our server has an address of its own for this, `/_synapse/client/eu.cusens/unread_threads` (`unread_threads.py`, role `matrix` in
+the Infrastructure repository). A server without it is asked through `/sync`, at most every ten minutes, because it goes through
+all of the member's rooms: about a second of work for 200 rooms, also if the filter names only some of them. **Never add `since`
+to that request**: the server would delete the encryption keys that wait for the phone.
 
 The SDK also keeps older messages on the phone without saying that they started a thread (`strip_relations_from_event`). Once the
 app is opened again, nothing in the conversation would lead to those replies. So `RoomThreads` asks the server for the threads of
@@ -136,6 +140,7 @@ Known limits:
 
 - Adding a computer: the address in the first step, element.cusens.eu/telefon, comes from the `element_web` role in the
   Infrastructure repository. Until that's live, the address shows an error.
+- Unread replies in threads: until `unread_threads.py` runs on our server (same role), the app asks through `/sync`.
 - The bell in a thread: it shows once `thread_notifications.py` runs on our server (role `matrix` in the Infrastructure repository).
 - Notifications: they need SENS's Apple account and our push server (`push.cusens.eu`).
 - The recovery key: Element Web doesn't store keys yet. Until it does, only this app gives SENS one, from a phone that is confirmed.

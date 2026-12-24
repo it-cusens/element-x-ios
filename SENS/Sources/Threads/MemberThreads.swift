@@ -39,6 +39,8 @@ final class MemberThreads {
     
     /// Whether the server has answered since the member last opened the app. Until then, no mark doesn't mean that all is read.
     private(set) var isUpToDate = false
+    /// How long the app waits before it asks again.
+    var pause = Duration.seconds(60)
     
     private var isListening = false
     private var lastRequest: ContinuousClock.Instant?
@@ -81,7 +83,7 @@ final class MemberThreads {
             .eraseToAnyPublisher()
     }
     
-    /// Asks the server for all unread replies, at most once a minute.
+    /// Asks the server for all unread replies, at most once a minute, or every ten minutes if that's a lot of work for it.
     /// - Parameter isUrgent: Whether the member has just opened the app. Something new in a room reaches many phones at the same
     ///   moment, so otherwise each phone waits a little, not all equally long.
     func scheduleRefresh(isUrgent: Bool) {
@@ -91,8 +93,8 @@ final class MemberThreads {
             isUpToDate = false
         }
         nextRequest?.cancel()
-        let pause = lastRequest.map { .seconds(60) - $0.duration(to: .now) } ?? .zero
-        let delay = max(pause, isUrgent ? .zero : .seconds(Double.random(in: 5...20)))
+        let rest = lastRequest.map { pause - $0.duration(to: .now) } ?? .zero
+        let delay = max(rest, isUrgent ? .zero : .seconds(Double.random(in: 5...20)))
         nextRequest = Task { [weak self] in
             try? await Task.sleep(for: delay)
             guard !Task.isCancelled else { return }
@@ -115,7 +117,7 @@ final class MemberThreads {
         
         threadsReadWhileAsking = []
         do {
-            let (unread, date) = try await requests.unreadThreads()
+            let (unread, date) = try await unreadThreads(from: requests)
             let stillUnread = await reportThreadsReadOffline(in: unread)
             setServerAnswer(stillUnread.mapValues { $0.filter { !threadsReadWhileAsking.contains($0.key) } }, date: date)
             
@@ -173,6 +175,17 @@ final class MemberThreads {
     }
     
     // MARK: - Private
+    
+    private func unreadThreads(from requests: MemberRequests) async throws -> (UnreadThreads, Date) {
+        if let answer = try await requests.unreadThreads() {
+            pause = .seconds(60)
+            return answer
+        }
+        
+        // Before the answer, because the server may be too busy to give one.
+        pause = .seconds(600)
+        return try await requests.unreadThreadsFromSync()
+    }
     
     /// A thread that was read while the phone was offline is still unread on the server, because the library tells it only once.
     /// - Returns: The threads that really are unread.

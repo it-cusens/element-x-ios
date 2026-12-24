@@ -120,7 +120,12 @@ struct MemberRequests {
         try await answer(to: method, url, body: body).0
     }
     
-    func answer(to method: String, _ url: URL, body: [String: Any]? = nil) async throws -> (Data, HTTPURLResponse) {
+    /// - Parameters:
+    ///   - method: The HTTP method.
+    ///   - url: The address to ask.
+    ///   - body: What to send along as JSON.
+    ///   - returnsNotFound: Whether the caller wants to look at an answer with the status 404 itself.
+    func answer(to method: String, _ url: URL, body: [String: Any]? = nil, returnsNotFound: Bool = false) async throws -> (Data, HTTPURLResponse) {
         var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 10)
         request.httpMethod = method
         if let body {
@@ -133,7 +138,7 @@ struct MemberRequests {
             _ = try await client.encryption().backupExistsOnServer() // Makes the SDK renew the token, which lives for minutes.
             (data, response) = try await answer(to: request)
         }
-        guard 200..<300 ~= response.statusCode else { throw Failure.status(response.statusCode) }
+        guard 200..<300 ~= response.statusCode || (returnsNotFound && response.statusCode == 404) else { throw Failure.status(response.statusCode) }
         return (data, response)
     }
     

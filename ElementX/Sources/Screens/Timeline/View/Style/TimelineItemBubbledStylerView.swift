@@ -234,7 +234,7 @@ struct TimelineItemBubbledStylerView<Content: View>: View {
                 !isMessageSelectionActive && timelineItem.canBeRepliedTo
             } action: {
                 context.send(viewAction: .handleTimelineItemMenuAction(itemID: timelineItem.id,
-                                                                       action: .reply(isThread: timelineItem.properties.isThreaded)))
+                                                                       action: context.viewState.replyAction(for: timelineItem))) // SENS
             }
             .contextMenu {
                 if !isMessageSelectionActive {
@@ -256,7 +256,8 @@ struct TimelineItemBubbledStylerView<Content: View>: View {
                                                       isViewSourceEnabled: context.viewState.isViewSourceEnabled,
                                                       areThreadsEnabled: context.viewState.areThreadsEnabled,
                                                       timelineKind: context.viewState.timelineKind,
-                                                      emojiProvider: context.viewState.emojiProvider)
+                                                      emojiProvider: context.viewState.emojiProvider,
+                                                      needsThreadToWrite: context.viewState.needsThreadToWrite) // SENS
         TimelineItemMacContextMenu(item: timelineItem, actionProvider: provider) { action in
             context.send(viewAction: .handleTimelineItemMenuAction(itemID: timelineItem.id, action: action))
         }

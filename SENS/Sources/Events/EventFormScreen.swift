@@ -31,8 +31,9 @@ private struct OffersEventsModifier: ViewModifier {
     func body(content: Content) -> some View {
         content
             .environment(\.createEvent) {
-                let powerLevels = room.infoPublisher.value.powerLevels?.values
-                form = EventForm(events: events, roomID: room.id, isForReaders: powerLevels.map { $0.eventsDefault > $0.usersDefault } ?? false)
+                let info = room.infoPublisher.value
+                let canMembersAnswer = info.powerLevels?.canOrdinaryMember(sendMessage: info.isEncrypted ? .roomEncrypted : .unstablePollResponse) ?? true
+                form = EventForm(events: events, roomID: room.id, isForReaders: !canMembersAnswer)
             }
             .sheet(item: $form) { EventFormScreen(form: $0) }
     }

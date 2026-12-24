@@ -11483,6 +11483,48 @@ nonisolated class RoomPowerLevelsProxyMock: RoomPowerLevelsProxyProtocol, @unche
             return canOwnUserSendStateEventReturnValue
         }
     }
+    //MARK: - canOrdinaryMember
+
+    private let canOrdinaryMemberSendMessageCallsCountLock = NSLock()
+    private nonisolated(unsafe) var canOrdinaryMemberSendMessageUnderlyingCallsCount = 0
+    var canOrdinaryMemberSendMessageCallsCount: Int {
+        get { canOrdinaryMemberSendMessageCallsCountLock.withLock { canOrdinaryMemberSendMessageUnderlyingCallsCount } }
+        set { canOrdinaryMemberSendMessageCallsCountLock.withLock { canOrdinaryMemberSendMessageUnderlyingCallsCount = newValue } }
+    }
+    var canOrdinaryMemberSendMessageCalled: Bool {
+        return canOrdinaryMemberSendMessageCallsCount > 0
+    }
+    private let canOrdinaryMemberSendMessageReceivedMessageTypeLock = NSLock()
+    private nonisolated(unsafe) var canOrdinaryMemberSendMessageUnderlyingReceivedMessageType: MessageLikeEventType?
+    var canOrdinaryMemberSendMessageReceivedMessageType: MessageLikeEventType? {
+        get { canOrdinaryMemberSendMessageReceivedMessageTypeLock.withLock { canOrdinaryMemberSendMessageUnderlyingReceivedMessageType } }
+        set { canOrdinaryMemberSendMessageReceivedMessageTypeLock.withLock { canOrdinaryMemberSendMessageUnderlyingReceivedMessageType = newValue } }
+    }
+    private let canOrdinaryMemberSendMessageReceivedInvocationsLock = NSLock()
+    private nonisolated(unsafe) var canOrdinaryMemberSendMessageUnderlyingReceivedInvocations: [MessageLikeEventType] = []
+    var canOrdinaryMemberSendMessageReceivedInvocations: [MessageLikeEventType] {
+        get { canOrdinaryMemberSendMessageReceivedInvocationsLock.withLock { canOrdinaryMemberSendMessageUnderlyingReceivedInvocations } }
+        set { canOrdinaryMemberSendMessageReceivedInvocationsLock.withLock { canOrdinaryMemberSendMessageUnderlyingReceivedInvocations = newValue } }
+    }
+
+    private let canOrdinaryMemberSendMessageReturnValueLock = NSLock()
+    private nonisolated(unsafe) var canOrdinaryMemberSendMessageUnderlyingReturnValue: Bool!
+    var canOrdinaryMemberSendMessageReturnValue: Bool! {
+        get { canOrdinaryMemberSendMessageReturnValueLock.withLock { canOrdinaryMemberSendMessageUnderlyingReturnValue } }
+        set { canOrdinaryMemberSendMessageReturnValueLock.withLock { canOrdinaryMemberSendMessageUnderlyingReturnValue = newValue } }
+    }
+    nonisolated(unsafe) var canOrdinaryMemberSendMessageClosure: ((MessageLikeEventType) -> Bool)?
+
+    func canOrdinaryMember(sendMessage messageType: MessageLikeEventType) -> Bool {
+        canOrdinaryMemberSendMessageCallsCountLock.withLock { canOrdinaryMemberSendMessageUnderlyingCallsCount += 1 }
+        canOrdinaryMemberSendMessageReceivedMessageType = messageType
+        canOrdinaryMemberSendMessageReceivedInvocationsLock.withLock { canOrdinaryMemberSendMessageUnderlyingReceivedInvocations.append(messageType) }
+        if let canOrdinaryMemberSendMessageClosure = canOrdinaryMemberSendMessageClosure {
+            return canOrdinaryMemberSendMessageClosure(messageType)
+        } else {
+            return canOrdinaryMemberSendMessageReturnValue
+        }
+    }
     //MARK: - canOwnUserInvite
 
     private let canOwnUserInviteCallsCountLock = NSLock()

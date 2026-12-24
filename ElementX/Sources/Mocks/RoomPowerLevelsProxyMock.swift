@@ -11,6 +11,8 @@ import MatrixRustSDK
 @MainActor extension RoomPowerLevelsProxyMock {
     struct Configuration {
         var canUserSendMessage = true
+        var canOrdinaryMemberSendMessage = true // SENS
+        var writesOnlyInThreads = false // SENS
         var canUserSendState = false
         var canUserInvite = true
         var canUserRedactOther = false
@@ -29,6 +31,10 @@ import MatrixRustSDK
         values = RoomPowerLevelsValues.mock
         
         canOwnUserSendMessageReturnValue = configuration.canUserSendMessage
+        if configuration.writesOnlyInThreads { // SENS
+            canOwnUserSendMessageClosure = { [.roomMessage, .unstablePollResponse].contains($0) }
+        }
+        canOrdinaryMemberSendMessageReturnValue = configuration.canOrdinaryMemberSendMessage
         canOwnUserSendStateEventReturnValue = configuration.canUserSendState
         canOwnUserInviteReturnValue = configuration.canUserInvite
         canOwnUserRedactOtherReturnValue = configuration.canUserRedactOther

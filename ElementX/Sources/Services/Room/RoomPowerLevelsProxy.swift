@@ -35,6 +35,12 @@ nonisolated struct RoomPowerLevelsProxy: RoomPowerLevelsProxyProtocol {
         powerLevels.canOwnUserSendState(stateEvent: stateEventType)
     }
     
+    /// SENS: For event cards.
+    func canOrdinaryMember(sendMessage messageType: MessageLikeEventType) -> Bool {
+        // A made-up member, because whoever isn't named in the power levels has the level of everyone else.
+        (try? powerLevels.canUserSendMessage(userId: "@ordinary.member:example.com", message: messageType)) ?? true
+    }
+    
     func canOwnUserInvite() -> Bool {
         powerLevels.canOwnUserInvite()
     }

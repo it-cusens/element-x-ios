@@ -129,6 +129,7 @@ struct TimelineViewState: BindableState {
     var ownUserID: String
     var canCurrentUserSendMessage = false
     var canCurrentUserAnswerPolls = false // SENS
+    var writesOnlyInThreads = false // SENS
     var canCurrentUserRedactOthers = false
     var canCurrentUserRedactSelf = false
     var canCurrentUserPin = false

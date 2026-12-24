@@ -24,6 +24,7 @@ from an Element release and takes in the next one about once a month. Plan and t
 | Members can jump to the first unread message in a conversation (Element has it only in test versions). When many unread messages load while scrolling up, the SDK can put the line "New" up to 20 messages too low, with and without the button | `AppSettings.swift` |
 | Threads are on for everyone (Element has them in Labs). Unread replies count in the conversation list and on the app's icon until the member has been in the conversation. They have a dot on the threads button, in the list of threads and under the message that started the thread until the member has read them | `SENS/Sources/Threads`, `AppSettings.swift`, `AccountSettings.swift`, `ClientProxy.swift`, `HomeScreenViewModel.swift`, `NotificationService.swift`, `RoomScreen.swift`, `RoomScreenViewModel.swift`, `RoomThreadListScreen` |
 | The line under a message shows the server's number of replies, because the SDK's is often too low, and it no longer looks as if it's loading for good. It also stays under older messages when the app is opened again. In a thread, a button goes up to the message that started it | `RoomThreads.swift`, `ThreadsInTimeline.swift`, `TimelineViewModel.swift`, `TimelineThreadSummaryView.swift`, `TimelineTableViewController.swift`, `ThreadTimelineScreen.swift` |
+| Where most members write only in threads ("Anunțuri"), a line says how to answer instead of the box for messages, a message's menu offers only "Reply in thread", swiping a message opens its thread, a reply typed into a notification goes into the thread, and a thread there offers no polls and stickers | `OnlyInThreads.swift` in `SENS/Sources/Threads`, `Threads.xcstrings`, `RoomScreen.swift`, `TimelineItemMenuActionProvider.swift` and where it's used, `TimelineItemBubbledStylerView.swift`, `TimelineView.swift`, `TimelineViewModel.swift`, `ThreadTimelineScreen.swift`, `RoomAttachmentPicker.swift`, `AppCoordinator.swift` |
 | `maria.pop` instead of `@maria.pop:cusens.eu` in the conversation list, and wherever a sender has no name or shares it with someone. People on other servers keep the full address | `SENS/Sources/Names`, `RoomSummary.swift`, `TimelineItemSender.swift`, `RoomStateEventStringBuilder.swift` |
 | Names instead of Matrix addresses on all other screens. `maria.pop` shows beside a name only where it's needed to tell people apart, or where a person is the subject. The profile copies the full address without showing it | `SENS/Sources/Names`, `ShortAddress` and `SameNames` in Element's files |
 | A person's office in SENS, for example "Vicepreședinte" or "Copreședinte · Cluj": the highest one beside the name over a message, all of them in the member list and on the profile. They are official titles, so they are Romanian on every phone. They come from Authentik through a list that only our bot can write, in the room "General" (`docs/organigram.md` in the Infrastructure repository). The small frame around it is there because nobody can type one into their name. An office is never cut off, it moves under the name instead. No office shows once the list is 50 hours old, or the server hasn't answered for an hour | `SENS/Sources/Roles`, `TimelineItemBubbledStylerView.swift`, `TimelineItemAccessibilityModifier.swift`, `RoomMembersListScreenMemberCell.swift`, `AvatarHeaderView.swift`, one place in `AuthenticationService.swift` |
@@ -115,6 +116,16 @@ Known limits:
   thread has an ordinary mark.
 - Without a connection, older messages have no line for their thread. The threads button at the top still leads there.
 
+Matrix has no level for "only in threads". The server's module `threads_only.py` (role `matrix`) refuses a message outside a thread
+from members below the room's general level (`events_default`) who may still send messages (`m.room.message`). The app reads the
+same two levels. Known limits:
+
+- Element's own apps show the box for messages there, and a message outside a thread stays "not sent" with them.
+- Where threads are off (the default in Element's own phone apps), replies in threads stand between the announcements.
+- In an encrypted room members can only read.
+- What someone shares into such a conversation from another app isn't sent.
+- A deleted reply leaves "Message deleted" between the announcements, because a deleted message no longer says which thread it was in.
+
 After an Element release, check if the SDK now hands over `unread_notifications` for each thread and the right number of
 replies (matrix-rust-sdk pull request 7516, element-x-ios issue 4789), also for older messages after a restart. Then our part
 can go.
@@ -168,7 +179,8 @@ or open another link. So whoever changes these words in the app has to go on rea
 Known limits:
 
 - Element on a computer goes on showing the old words of a card that changes while the page is open. The reply has the new ones.
-- Where only some members can write, the others can't answer either, because the server treats an answer like a message.
+- Where only some members can write, the others can answer only if the room's power levels allow it for `org.matrix.msc3381.poll.response`
+  (our server does that for new rooms without encryption). Otherwise they see no buttons, and the form says so.
 - Don't change or end a card with another app. Changed there, it's an ordinary poll in ours too. Ended there, nobody can answer any
   more, and the card can go back to what it said before its last change. Its author can still cancel it, which tells the others.
 - Deleting a card leaves the message with its link. After a new link, the message about the change says that the old one is no longer valid.

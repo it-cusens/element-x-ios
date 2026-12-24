@@ -1,0 +1,13 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "only_in_threads_hint" : {
+      "comment" : "%@ is the name of the action in the menu of a message, for example \"Reply in thread\"",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "To answer, press and hold a message and choose “%@”." } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Ca să răspunzi, ține apăsat pe un mesaj și alege „%@”." } }
+      }
+    }
+  },
+  "version" : "1.0"
+}

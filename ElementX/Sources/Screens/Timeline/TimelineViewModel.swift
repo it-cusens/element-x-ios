@@ -470,6 +470,7 @@ class TimelineViewModel: TimelineViewModelType, TimelineViewModelProtocol {
         if let powerLevels = roomInfo.powerLevels {
             state.canCurrentUserSendMessage = powerLevels.canOwnUserSendMessage(isEncrypted: roomInfo.isEncrypted)
             state.canCurrentUserAnswerPolls = powerLevels.canOwnUser(sendMessage: roomInfo.isEncrypted ? .roomEncrypted : .unstablePollResponse) // SENS
+            state.writesOnlyInThreads = roomInfo.ownUserWritesOnlyInThreads // SENS
             state.canCurrentUserRedactOthers = powerLevels.canOwnUserRedactOther()
             state.canCurrentUserRedactSelf = powerLevels.canOwnUserRedactOwn()
             state.canCurrentUserPin = powerLevels.canOwnUserPinOrUnpin()

@@ -13,6 +13,7 @@ import WysiwygComposer
 struct RoomAttachmentPicker: View {
     @ObservedObject var context: ComposerToolbarViewModel.Context
     @Environment(SendLater.self) private var sendLater: SendLater? // SENS
+    @Environment(\.writesOnlyInThreads) private var writesOnlyInThreads // SENS
     
     var body: some View {
         // Use a menu instead of the popover/sheet shown in Figma because overriding the colour scheme
@@ -38,16 +39,18 @@ struct RoomAttachmentPicker: View {
             }
             .accessibilityIdentifier(A11yIdentifiers.roomScreen.attachmentPickerTextFormatting)
             
-            Button {
-                context.send(viewAction: .attach(.poll))
-            } label: {
-                Label(L10n.screenRoomAttachmentSourcePoll, icon: \.polls)
+            if !writesOnlyInThreads { // SENS
+                Button {
+                    context.send(viewAction: .attach(.poll))
+                } label: {
+                    Label(L10n.screenRoomAttachmentSourcePoll, icon: \.polls)
+                }
+                .accessibilityIdentifier(A11yIdentifiers.roomScreen.attachmentPickerPoll)
             }
-            .accessibilityIdentifier(A11yIdentifiers.roomScreen.attachmentPickerPoll)
             
             NewEventButton() // SENS
             
-            if context.viewState.hasStickerPacks {
+            if context.viewState.hasStickerPacks, !writesOnlyInThreads { // SENS: the second condition
                 Button {
                     context.send(viewAction: .attach(.sticker))
                 } label: {

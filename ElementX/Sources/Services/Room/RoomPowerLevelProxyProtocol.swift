@@ -15,6 +15,8 @@ protocol RoomPowerLevelsProxyProtocol: Sendable {
     
     func canOwnUser(sendMessage messageType: MessageLikeEventType) -> Bool
     func canOwnUser(sendStateEvent event: StateEventType) -> Bool
+    /// SENS: Whether members without a role of their own can send this.
+    func canOrdinaryMember(sendMessage messageType: MessageLikeEventType) -> Bool
     func canOwnUserInvite() -> Bool
     func canOwnUserRedactOther() -> Bool
     func canOwnUserRedactOwn() -> Bool

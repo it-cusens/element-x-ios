@@ -84,6 +84,7 @@ struct ThreadTimelineScreen: View {
     private var composer: some View {
         if context.viewState.canSendMessage {
             composerToolbar
+                .environment(\.writesOnlyInThreads, timelineContext.viewState.writesOnlyInThreads) // SENS
         } else {
             ComposerDisabledView()
         }

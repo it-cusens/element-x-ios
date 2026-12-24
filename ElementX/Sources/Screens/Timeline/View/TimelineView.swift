@@ -41,7 +41,8 @@ struct TimelineView: View {
                                                              isViewSourceEnabled: timelineContext.viewState.isViewSourceEnabled,
                                                              areThreadsEnabled: timelineContext.viewState.areThreadsEnabled,
                                                              timelineKind: timelineContext.viewState.timelineKind,
-                                                             emojiProvider: timelineContext.viewState.emojiProvider)
+                                                             emojiProvider: timelineContext.viewState.emojiProvider,
+                                                             needsThreadToWrite: timelineContext.viewState.needsThreadToWrite) // SENS
                     .makeActions()
                 if let actions {
                     TimelineItemMenu(item: info.item, actions: actions)
@@ -73,7 +74,7 @@ struct TimelineView: View {
             .onDrop(of: ["public.item", "public.file-url"], isTargeted: nil) { providers -> Bool in
                 let supportedProviders = providers.filter(\.isSupportedForPasteOrDrop)
                 
-                guard !supportedProviders.isEmpty else {
+                guard !supportedProviders.isEmpty, !timelineContext.viewState.needsThreadToWrite else { // SENS: the condition
                     return false
                 }
                 

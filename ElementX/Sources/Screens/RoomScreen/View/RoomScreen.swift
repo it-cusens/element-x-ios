@@ -272,6 +272,8 @@ struct RoomScreen: View {
     private var composer: some View {
         if context.viewState.hasSuccessor {
             tombstonedDialogue
+        } else if timelineContext.viewState.needsThreadToWrite { // SENS
+            OnlyInThreadsHint()
         } else if context.viewState.canSendMessage, !ProcessInfo.isRunningAccessibilityTests {
             // We are not sure why but when wrapped in the room screen the composer toolbar breaks the accessibility tests
             composerToolbar

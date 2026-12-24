@@ -81,6 +81,7 @@ struct QRCodeLoginScreen: View {
                 TitleAndIcon(title: L10n.screenLinkNewDeviceDesktopTitle(InfoPlistReader.main.productionAppName),
                              icon: \.computer,
                              iconStyle: .default)
+                    .frame(maxWidth: .infinity) // SENS: our title has two lines, and Element's layout then moved it to the left.
                     .padding(.bottom, 8)
                 
                 SFNumberedListView(items: context.viewState.instructions.linkDesktopItems)

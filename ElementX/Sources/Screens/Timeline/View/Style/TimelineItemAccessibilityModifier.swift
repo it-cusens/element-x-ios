@@ -45,6 +45,7 @@ private struct TimelineItemAccessibilityModifier: ViewModifier {
                 .accessibilityElement(children: isSelecting ? .combine : .contain)
                 .accessibilityLabel { _ in
                     Text(timelineItem.sender.displayName ?? timelineItem.sender.id)
+                    SpokenRole(timelineItem: timelineItem) // SENS
                     if let caption = timelineItem.content.caption, !caption.isBlank {
                         Text(caption)
                     }
@@ -55,6 +56,7 @@ private struct TimelineItemAccessibilityModifier: ViewModifier {
                 .accessibilityRepresentation {
                     VStack(spacing: 8) {
                         Text(timelineItem.sender.displayName ?? timelineItem.sender.id)
+                        SpokenRole(timelineItem: timelineItem) // SENS
                         content
                     }
                 }

@@ -45,6 +45,8 @@ struct RoomMembersListScreenMemberCell: View {
                                 .foregroundColor(.compound.textSecondary)
                                 .lineLimit(1)
                         }
+                        
+                        RoleBadges(userID: listEntry.member.id) // SENS
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     

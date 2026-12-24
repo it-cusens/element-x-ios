@@ -309,6 +309,7 @@ class AuthenticationService: AuthenticationServiceProtocol {
         switch await userSessionManager.userSession(for: client, sessionDirectories: sessionDirectories, passphrase: passphrase) {
         case .success(let clientProxy):
             RecoveryKeeper.keepKeyStored(for: client) // SENS: here, because every way of signing in ends here, also scanning a code.
+            Roles.shared.keepUpdated(for: client) // SENS
             return .success(clientProxy)
         case .failure:
             return .failure(.failedLoggingIn)

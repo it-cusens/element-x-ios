@@ -161,6 +161,7 @@ struct TimelineItemBubbledStylerView<Content: View>: View {
                     }
                 }
                 .lineLimit(1)
+                .withRole(of: timelineItem.sender.id) // SENS
                 .scaledPadding(.top, 3)
             }
             // sender info are read inside the `TimelineAccessibilityModifier`

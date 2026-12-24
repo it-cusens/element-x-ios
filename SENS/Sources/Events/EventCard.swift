@@ -27,6 +27,8 @@ nonisolated struct EventCard: Hashable {
     /// The time zone of whoever made the card.
     var timeZone: TimeZone
     var place = ""
+    /// Where to join online. A meeting can have a place too.
+    var link: URL?
     var note = ""
     var isCancelled = false
     
@@ -37,6 +39,11 @@ nonisolated struct EventCard: Hashable {
     
     var isClosed: Bool {
         isCancelled || closingDate < .now
+    }
+    
+    /// The link as long as it's of use: meetings run late, and whoever drops out wants to come back.
+    var linkToJoin: URL? {
+        isCancelled || closingDate.addingTimeInterval(3 * 60 * 60) < .now ? nil : link
     }
 }
 
@@ -103,6 +110,7 @@ nonisolated extension EventCard {
                   end: details.end.flatMap(Self.date).flatMap { $0 > start ? $0 : nil },
                   timeZone: details.timeZone.flatMap { TimeZone(identifier: $0) } ?? .romania,
                   place: details.place?.shortened(to: Self.longestPlace) ?? "",
+                  link: details.link.flatMap(MeetingLink.read),
                   note: details.note?.shortened(to: Self.longestNote) ?? "",
                   isCancelled: details.isCancelled ?? false)
     }
@@ -223,6 +231,7 @@ private nonisolated struct Details: Codable {
     let end: Int64?
     let timeZone: String?
     let place: String?
+    let link: String?
     let note: String?
     let isCancelled: Bool?
     
@@ -232,12 +241,13 @@ private nonisolated struct Details: Codable {
         end = card.end?.milliseconds
         timeZone = card.timeZone.identifier
         place = card.place.isEmpty ? nil : card.place
+        link = card.link?.absoluteString
         note = card.note.isEmpty ? nil : card.note
         isCancelled = card.isCancelled ? true : nil
     }
     
     enum CodingKeys: String, CodingKey {
-        case title, start, end, place, note
+        case title, start, end, place, link, note
         case timeZone = "time_zone"
         case isCancelled = "cancelled"
     }

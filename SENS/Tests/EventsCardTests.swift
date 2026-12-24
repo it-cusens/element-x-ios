@@ -17,7 +17,8 @@ struct EventsCardTests {
     private let berlin = TimeZone(identifier: "Europe/Berlin")! // swiftlint:disable:this force_unwrapping
     
     private var card: EventCard {
-        .init(title: "Ședința filialei", start: start, end: start + 90 * 60, timeZone: .romania, place: "Sediul, Str. Exemplului 1", note: "Aduceți propunerile.")
+        .init(title: "Ședința filialei", start: start, end: start + 90 * 60, timeZone: .romania, place: "Sediul, Str. Exemplului 1",
+              link: "https://meet.example.com/abc", note: "Aduceți propunerile.")
     }
     
     // MARK: - What's in the message
@@ -38,6 +39,7 @@ struct EventsCardTests {
         📅 Ședința filialei
         🕒 joi, 14 ianuarie 2027, 18:30–20:00
         📍 Sediul, Str. Exemplului 1
+        💻 Online: https://meet.example.com/abc
         📝 Aduceți propunerile.
         """)
         #expect(poll["kind"] as? String == "org.matrix.msc3381.poll.disclosed")
@@ -81,15 +83,19 @@ struct EventsCardTests {
     @Test("A poll that says something else in words shows no card, because people with another app answer the words")
     func otherWords() throws {
         let json = try message(card.content)
-        var others = Array(repeating: card, count: 5)
+        var others = Array(repeating: card, count: 6)
         others[0].title = "Protest"
         others[1].start += 24 * 60 * 60
         others[2].place = "Biblioteca"
         others[3].note = "Fără propuneri."
         others[4].isCancelled = true
+        others[5].link = "https://meet.example.com/other"
         for other in others {
             #expect(EventCard(question: other.words, originalJSON: json, latestEditJSON: nil) == nil)
         }
+        // Another link that begins like this one, and one more line.
+        #expect(EventCard(question: card.words.replacing("/abc", with: "/abcd"), originalJSON: json, latestEditJSON: nil) == nil)
+        #expect(EventCard(question: card.words + "\n💻 Online: https://example.com/abc", originalJSON: json, latestEditJSON: nil) == nil)
     }
     
     @Test("Details that don't make sense show no card", arguments: [
@@ -103,13 +109,37 @@ struct EventsCardTests {
         #expect(EventCard(question: "Ședință", originalJSON: #"{"content": {"eu.cusens.event": \#(details)}}"#, latestEditJSON: nil) == nil)
     }
     
-    @Test("An end before the start and an unknown time zone are left out, and texts are cut")
+    @Test("An end before the start, an unknown time zone and an unsafe link are left out, and texts are cut")
     func repaired() {
         let title = String(repeating: "a", count: 5000)
-        let details = #"{"title": "\#(title)", "start": 1799944200000, "end": 1, "time_zone": "Mars", "place": " \n", "cancelled": true}"#
-        let card = EventCard(title: title, start: start, timeZone: .romania, isCancelled: true)
-        #expect(EventCard(question: card.words, originalJSON: #"{"content": {"eu.cusens.event": \#(details)}}"#, latestEditJSON: nil)
-            == .init(title: String(repeating: "a", count: EventCard.longestTitle), start: start, timeZone: .romania, isCancelled: true))
+        let details = #"{"title": "\#(title)", "start": 1799944200000, "end": 1, "time_zone": "Mars", "place": " \n", "link": "http://example.com", "cancelled": true}"#
+        let card = EventCard(title: String(repeating: "a", count: EventCard.longestTitle), start: start, timeZone: .romania, isCancelled: true)
+        #expect(EventCard(question: card.words, originalJSON: #"{"content": {"eu.cusens.event": \#(details)}}"#, latestEditJSON: nil) == card)
+    }
+    
+    // MARK: - Links
+    
+    @Test("A link is found with and without https:// and in an invitation", arguments: [
+        "https://meet.example.com/abc",
+        " meet.example.com/abc\n",
+        "Ședința începe la 18:30.\nIntră aici: https://meet.example.com/abc Cod: 123",
+        "Ne vedem pe https://meet.example.com/abc.",
+        "Linkul:https://meet.example.com/abc, codul 123",
+        "Ședința (https://meet.example.com/abc)",
+        "Ședința <https://meet.example.com/abc>"
+    ])
+    func findLink(text: String) {
+        #expect(MeetingLink.find(in: text) == "https://meet.example.com/abc")
+    }
+    
+    @Test("No link is made out of other texts, front pages, unsafe links and links that look like another one", arguments: [
+        "", "Meet", "la sediu", "http://meet.example.com/abc", "https://", "sens://meet.example.com/abc", "ana@example.com",
+        "https://meet.example.com", "https://meet.example.com/", "https://meet.%C8%99.example/abc",
+        "https://meet.example.com@evil.example/abc", "https://example.com/" + String(repeating: "a", count: 500),
+        "https://example.com/" + String(repeating: "ș", count: 90)
+    ])
+    func findNoLink(text: String) {
+        #expect(MeetingLink.find(in: text) == nil)
     }
     
     // MARK: - Words
@@ -122,7 +152,7 @@ struct EventsCardTests {
         #expect(card.isClosed)
     }
     
-    @Test("The others hear about a new title, time or place and about cancelling, and not about a new note")
+    @Test("The others hear about a new title, time, place or link and about cancelling, and not about a new note")
     func news() {
         var new = card
         new.note = "Aduceți și un pix."
@@ -133,8 +163,15 @@ struct EventsCardTests {
         #expect(new.news(comparedTo: card)?.hasPrefix("🔄 S-a modificat: Ședința filialei\n🕒 vineri, 15 ianuarie 2027, 18:30\n📍 Sediul, Str. Exemplului 1\n") == true)
         
         new = card
+        new.link = "https://meet.example.com/new"
+        #expect(new.news(comparedTo: card)?.contains("\n💻 Online: https://meet.example.com/new\nLinkul vechi nu mai e valabil.\n") == true)
+        
+        new.link = nil
+        #expect(new.news(comparedTo: card)?.contains("\n💻 Nu se mai poate participa online\n") == true)
+        
+        new = card
         new.place = ""
-        #expect(new.news(comparedTo: card)?.contains("📍 Locul nu mai este stabilit\n") == true)
+        #expect(new.news(comparedTo: card)?.contains("📍") == false)
         
         new = card
         new.title = "Protest"
@@ -147,7 +184,10 @@ struct EventsCardTests {
     
     @Test("Another time zone than Romania's is named")
     func zoneInWords() {
-        #expect(EventCard(title: "Protest", start: start, timeZone: berlin).words == "📅 Protest\n🕒 joi, 14 ianuarie 2027, 17:30 (ora din Germania)")
+        let card = EventCard(title: "Protest", start: start, timeZone: berlin)
+        #expect(card.words == "📅 Protest\n🕒 joi, 14 ianuarie 2027, 17:30 (ora din Germania)")
+        #expect(card.isSaid(by: "📅 Protest\n🕒 joi, 14 ianuarie 2027, 17:30 (ora Berlinului)"))
+        #expect(!card.isSaid(by: "📅 Protest\n🕒 joi, 14 ianuarie 2027, 17:30"))
     }
     
     // MARK: - Times on the card
@@ -183,6 +223,18 @@ struct EventsCardTests {
         #expect(EventCard(title: "Protest", start: start, timeZone: .romania).closingDate == start + 3 * 60 * 60)
         #expect(!EventCard(title: "Protest", start: .now - 60 * 60, timeZone: .romania).isClosed)
         #expect(EventCard(title: "Protest", start: .now - 4 * 60 * 60, timeZone: .romania).isClosed)
+    }
+    
+    @Test("The link stays on the card a while after the end, but not on a cancelled one")
+    func linkToJoin() {
+        var card = card
+        card.start = .now - 3 * 60 * 60
+        card.end = .now - 60 * 60
+        #expect(card.isClosed)
+        #expect(card.linkToJoin == card.link)
+        card.isCancelled = true
+        #expect(card.linkToJoin == nil)
+        #expect(EventCard(title: "Protest", start: .now - 7 * 60 * 60, timeZone: .romania, link: card.link).linkToJoin == nil)
     }
     
     // MARK: - Answers

@@ -17,6 +17,7 @@ enum SENSConfiguration {
     /// Not running yet. Notifications start to work once it is.
     static let pushGatewayURL: URL = "https://push.cusens.eu"
     
+    static let meetURL: URL = "https://meet.cusens.eu"
     static let websiteURL: URL = "https://cusens.eu"
     /// The page with all of SENS's apps that members see after signing in.
     static let appsPageURL: URL = "https://authentik.cusens.eu/if/user/"

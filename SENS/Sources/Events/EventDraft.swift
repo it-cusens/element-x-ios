@@ -18,14 +18,17 @@ nonisolated struct EventDraft: Equatable {
     var hasEnd = false
     var end: Date
     var place = ""
+    var isOnline = false
+    /// As the member typed or pasted it.
+    var link = ""
     var note = ""
     /// The clock that the form shows.
     let timeZone: TimeZone
     
-    /// The card to send, once there's a title.
+    /// The card to send, once there's a title, and a link if it's online.
     var card: EventCard? {
         let title = title.shortened(to: EventCard.longestTitle)
-        guard !title.isEmpty else { return nil }
+        guard !title.isEmpty, !isOnline || MeetingLink.find(in: link) != nil else { return nil }
         // Where the clock is the same as in Romania, nobody has to know that the author is somewhere else.
         let isRomanianTime = timeZone.secondsFromGMT(for: start) == TimeZone.romania.secondsFromGMT(for: start)
         return EventCard(title: title,
@@ -33,6 +36,7 @@ nonisolated struct EventDraft: Equatable {
                          end: hasEnd && end > start ? end : nil,
                          timeZone: isRomanianTime ? .romania : timeZone,
                          place: place.shortened(to: EventCard.longestPlace),
+                         link: isOnline ? MeetingLink.find(in: link) : nil,
                          note: note.shortened(to: EventCard.longestNote))
     }
     
@@ -58,6 +62,8 @@ nonisolated struct EventDraft: Equatable {
         hasEnd = card.end != nil
         end = card.end ?? max(card.start, .now).addingTimeInterval(60 * 60)
         place = card.place
+        isOnline = card.link != nil
+        link = card.link?.absoluteString ?? ""
         note = card.note
         timeZone = card.timeZone
     }

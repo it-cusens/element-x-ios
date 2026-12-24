@@ -13,7 +13,7 @@ struct EventCardView: View {
     let card: EventCard
     let poll: Poll
     let sender: TimelineItemSender
-    /// Only what and when, for the list of pinned messages.
+    /// Only what and when, and how to join online, for the list of pinned messages.
     let isShort: Bool
     let actionHandler: (PollViewAction) -> Void
     
@@ -86,7 +86,7 @@ struct EventCardView: View {
     
     private var answerButtons: some View {
         // One below the other where large letters don't leave enough room.
-        let layout = dynamicTypeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
+        let layout = dynamicTypeSize >= .xxLarge ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
         return layout {
             ForEach(EventCard.Answer.allCases, id: \.self) { answer in
                 answerButton(answer)
@@ -201,6 +201,9 @@ private struct EventDetails: View {
                         .foregroundStyle(.compound.textPrimary)
                 }
             }
+            if let link = card.linkToJoin {
+                row(\.videoCall) { joinLink(link) }
+            }
             if !isShort, !card.note.isEmpty {
                 Text(card.note.withLinks)
                     .foregroundStyle(.compound.textPrimary)
@@ -208,6 +211,22 @@ private struct EventDetails: View {
         }
         .font(.compound.bodyMD)
         .tint(.compound.textLinkExternal)
+    }
+    
+    /// Names the website, because any member can put any link into a card.
+    private func joinLink(_ link: URL) -> some View {
+        Link(destination: link) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(EventTexts["event_join"])
+                    .font(.compound.bodyMDSemibold)
+                    .foregroundStyle(.compound.textLinkExternal)
+                Text(link.host() ?? "")
+                    .foregroundStyle(.compound.textSecondary)
+                    .lineLimit(1)
+                    .truncationMode(.head)
+            }
+            .contentShape(.rect)
+        }
     }
     
     private func row(_ icon: KeyPath<CompoundIcons, Image>, @ViewBuilder content: () -> some View) -> some View {
@@ -305,7 +324,7 @@ extension EventCard.Answer {
 }
 
 private extension String {
-    /// With web addresses to tap on, for example of an online meeting.
+    /// With web addresses to tap on.
     var withLinks: AttributedString {
         var text = AttributedString(self)
         let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue)
@@ -323,7 +342,8 @@ private extension String {
 struct EventCardView_Previews: PreviewProvider {
     static let viewModel = TimelineViewModel.mock
     static let meeting = EventCard(title: "Ședința filialei", start: .now + 26 * 60 * 60, end: .now + 28 * 60 * 60, timeZone: .romania,
-                                   place: "Sediul, Str. Exemplului 1", note: "Aduceți propunerile. Pe internet: https://example.com/sedinta")
+                                   place: "Sediul, Str. Exemplului 1", link: "https://meet.example.com/abc-defg-hij",
+                                   note: "Aduceți propunerile: https://example.com/propuneri")
     static let short = EventCard(title: "Protest", start: .now + 50 * 60 * 60, timeZone: .romania)
     static let abroad = EventCard(title: "Întâlnirea diasporei", start: .now + 50 * 60 * 60, timeZone: TimeZone(identifier: "America/New_York") ?? .gmt)
     static let over = EventCard(title: "Ședința filialei", start: .now - 26 * 60 * 60, timeZone: .romania)

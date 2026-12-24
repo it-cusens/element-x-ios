@@ -20,16 +20,29 @@ nonisolated extension EventCard {
         if !place.isEmpty {
             lines.append("📍 \(place)")
         }
+        if let link {
+            lines.append("💻 Online: \(link.absoluteString)")
+        }
         if !note.isEmpty {
             lines.append("📝 \(note)")
         }
         return lines.joined(separator: "\n")
     }
     
-    /// Whether a poll with this question says the same as this card. Otherwise people with another app would answer something else.
+    /// Whether a poll with this question says the same as this card. Otherwise people with another app would answer something else, or open
+    /// another link. So whoever changes these words has to go on reading the old ones too.
     func isSaid(by question: String) -> Bool {
-        // Without the name of the time zone, which can be another one in the next version of iOS.
-        question.hasPrefix(Self.cancelled) == isCancelled && [title, dateInWords, place, note].allSatisfy { $0.isEmpty || question.contains($0) }
+        let said = question.components(separatedBy: "\n")
+        let words = words.components(separatedBy: "\n")
+        return said.count == words.count && zip(said, words).allSatisfy { said, words in
+            // The name of a time zone can be another one in the next version of iOS.
+            said == words || (words == "🕒 \(timeInWords)" && words != "🕒 \(dateInWords)" && said.hasPrefix("🕒 \(dateInWords) ("))
+        }
+    }
+    
+    /// The link once more, as a message of its own, because Element's own apps show the link in a poll, but don't open it.
+    var linkInWords: String? {
+        link.map { "💻 Linkul pentru „\(title)”: \($0.absoluteString)" }
     }
     
     /// Tells the others that the card has changed. Nobody gets a notification about the change itself, and Element on a computer
@@ -39,7 +52,7 @@ nonisolated extension EventCard {
         if isCancelled {
             return "❌ S-a anulat: \(title), \(timeInWords).\nDacă ai trecut evenimentul în calendar, șterge-l și de acolo."
         }
-        guard title != old.title || start != old.start || end != old.end || place != old.place else { return nil }
+        guard title != old.title || start != old.start || end != old.end || place != old.place || link != old.link else { return nil }
         
         var lines = ["🔄 S-a modificat: \(old.title)"]
         if title != old.title {
@@ -48,8 +61,16 @@ nonisolated extension EventCard {
         lines.append("🕒 \(timeInWords)")
         if !place.isEmpty {
             lines.append("📍 \(place)")
-        } else if !old.place.isEmpty {
+        } else if !old.place.isEmpty, link == nil {
             lines.append("📍 Locul nu mai este stabilit")
+        }
+        if let link {
+            lines.append("💻 Online: \(link.absoluteString)")
+            if let oldLink = old.link, oldLink != link {
+                lines.append("Linkul vechi nu mai e valabil.")
+            }
+        } else if old.link != nil {
+            lines.append("💻 Nu se mai poate participa online")
         }
         lines.append("Dacă răspunsul tău nu mai e valabil, schimbă-l. Dacă ai trecut evenimentul în calendar, modifică-l și acolo.")
         return lines.joined(separator: "\n")

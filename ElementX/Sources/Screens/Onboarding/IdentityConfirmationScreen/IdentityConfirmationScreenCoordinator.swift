@@ -25,6 +25,7 @@ enum IdentityConfirmationScreenCoordinatorAction {
 
 final class IdentityConfirmationScreenCoordinator: CoordinatorProtocol {
     private let viewModel: IdentityConfirmationScreenViewModelProtocol
+    private let storedKey: StoredKeyCheck // SENS: why the phone didn't confirm itself.
     
     private var cancellables = Set<AnyCancellable>()
     
@@ -35,6 +36,7 @@ final class IdentityConfirmationScreenCoordinator: CoordinatorProtocol {
     
     init(parameters: IdentityConfirmationScreenCoordinatorParameters) {
         viewModel = IdentityConfirmationScreenViewModel(userSession: parameters.userSession, userSettings: parameters.userSettings)
+        storedKey = RecoveryKeeper.check(for: parameters.userSession.clientProxy.userID) // SENS
     }
     
     func start() {
@@ -59,6 +61,6 @@ final class IdentityConfirmationScreenCoordinator: CoordinatorProtocol {
     }
     
     func toPresentable() -> AnyView {
-        AnyView(IdentityConfirmationScreen(context: viewModel.context))
+        AnyView(IdentityConfirmationScreen(context: viewModel.context, storedKey: storedKey)) // SENS
     }
 }

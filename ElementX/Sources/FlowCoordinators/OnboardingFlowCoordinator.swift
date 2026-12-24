@@ -90,6 +90,11 @@ class OnboardingFlowCoordinator: FlowCoordinatorProtocol {
                       value == .verified,
                       stateMachine.state == .identityConfirmation else { return }
                 
+                // SENS: the stored key was faster than the reset the member was about to start.
+                if RecoveryKeeper.check(for: userSession.clientProxy.userID).isConfirming {
+                    navigationStackCoordinator.setSheetCoordinator(nil)
+                }
+                
                 userSettings.account.hasRunIdentityConfirmationOnboarding = true
                 stateMachine.tryEvent(.nextSkippingIdentityConfirmed)
             }

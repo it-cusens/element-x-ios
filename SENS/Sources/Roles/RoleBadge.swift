@@ -15,7 +15,7 @@ private struct RoleBadge: View {
     var body: some View {
         Text(role)
             .font(.compound.bodySM)
-            .foregroundStyle(.compound.textSecondary)
+            .foregroundStyle(.compound.textPrimary) // The paler grey has a contrast of 4.2 on this background, 4.5 is needed.
             .padding(.horizontal, 6)
             .padding(.vertical, 1)
             .background(.compound.bgSubtlePrimary, in: .rect(cornerRadius: 10))

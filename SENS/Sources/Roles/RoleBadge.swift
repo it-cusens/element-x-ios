@@ -90,7 +90,7 @@ struct SpokenRole: View {
 struct RoleBadge_Previews: PreviewProvider {
     private static let people = [("@ana.pop:cusens.eu", "Ana Pop", ["Președinte"]),
                                  ("@maria.pop:cusens.eu", "Maria Pop", ["Vicepreședinte", "Coordonare · IT"]),
-                                 ("@ion.pop:cusens.eu", "Alexandru-Ioan Popescu-Constantinescu", ["Co-președinte · București Sector 1", "Consiliul Național"]),
+                                 ("@ion.pop:cusens.eu", "Alexandru-Ioan Popescu-Constantinescu", ["Copreședinte · București Sector 1", "Consiliul Național"]),
                                  ("@dan.pop:cusens.eu", "Dan Pop", [])]
     private static let timeline = TimelineViewModel.mock
     private static let members = RoomMembersListScreenViewModel(userSession: UserSessionMock(.init()),

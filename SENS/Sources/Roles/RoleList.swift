@@ -14,6 +14,7 @@ import Foundation
 nonisolated struct RoleList: Decodable {
     struct Content: Decodable {
         /// By the person's ID: the names of their offices by language, the highest office first. Gone from an entry that was taken back.
+        // The bot writes the Romanian name in every language, because offices are official titles.
         let people: [String: [[String: String]]]?
     }
     

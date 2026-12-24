@@ -2604,6 +2604,11 @@ nonisolated class ClientProxyMock: ClientProxyProtocol, @unchecked Sendable {
         set(value) { underlyingEventCards = value }
     }
     nonisolated(unsafe) var underlyingEventCards: EventCards!
+    var apps: MemberApps {
+        get { return underlyingApps }
+        set(value) { underlyingApps = value }
+    }
+    nonisolated(unsafe) var underlyingApps: MemberApps!
     nonisolated(unsafe) var isReportRoomSupportedCallsCount = 0
     var isReportRoomSupportedCalled: Bool {
         return isReportRoomSupportedCallsCount > 0

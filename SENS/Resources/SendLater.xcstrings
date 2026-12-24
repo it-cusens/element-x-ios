@@ -76,7 +76,7 @@
     "planned_messages_none" : {
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "No scheduled messages. To schedule one, write it in a conversation and hold the send button." } },
-        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Nu ai mesaje programate. Ca să programezi unul, scrie-l într-o conversație și ține apăsat butonul de trimitere." } }
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Nu ai mesaje programate. Ca să programezi unul, scrie‑l într-o conversație și ține apăsat butonul de trimitere." } }
       }
     },
     "planned_messages_not_loaded" : {

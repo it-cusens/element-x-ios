@@ -150,6 +150,8 @@ struct PlannedTimePicker: View {
     @Environment(\.dismiss) private var dismiss
     @State private var date: Date
     @State private var isEncryptedGroup: Bool
+    /// Room for the whole footer, also on the smallest iPhone, where half of the screen is too little.
+    @ScaledMetric(relativeTo: .footnote) private var height: CGFloat = 480
     private let range: ClosedRange<Date>
     
     /// - Parameters:
@@ -204,7 +206,7 @@ struct PlannedTimePicker: View {
                 }
             }
         }
-        .presentationDetents([.medium, .large])
+        .presentationDetents([.height(height), .large])
         .task {
             guard let roomID, await planned.isEncryptedGroup(roomID) else { return }
             isEncryptedGroup = true

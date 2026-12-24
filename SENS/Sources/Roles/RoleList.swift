@@ -43,16 +43,23 @@ nonisolated struct RoleList: Decodable {
 extension MemberRequests {
     /// The names of everyone's offices, by the person's ID. Empty for people who aren't in "General".
     func roles(language: String = .appLanguage, now: Date = .now) async throws -> [String: [String]] {
-        struct Room: Decodable { let room_id: String }
-        
-        let matrix = try homeserverURL.appending(path: "_matrix/client/v3")
         do {
-            let room = try await JSONDecoder().decode(Room.self, from: send("GET", matrix.appending(path: "directory/room/\(SENSConfiguration.generalRoom)")))
-            let entry = matrix.appending(path: "rooms/\(room.room_id)/state/eu.cusens.offices").appending(queryItems: [.init(name: "format", value: "event")])
+            let entry = try await generalRoom.appending(path: "state/eu.cusens.offices").appending(queryItems: [.init(name: "format", value: "event")])
             return try await JSONDecoder().decode(RoleList.self, from: send("GET", entry)).roles(language: language, now: now)
         } catch Failure.status(403), Failure.status(404) {
             MXLog.info("[SENS] No list of offices for this member")
             return [:]
+        }
+    }
+    
+    /// The address for questions about the room "General".
+    var generalRoom: URL {
+        get async throws {
+            struct Room: Decodable { let room_id: String }
+            
+            let matrix = try homeserverURL.appending(path: "_matrix/client/v3")
+            let room = try await JSONDecoder().decode(Room.self, from: send("GET", matrix.appending(path: "directory/room/\(SENSConfiguration.generalRoom)")))
+            return matrix.appending(path: "rooms/\(room.room_id)")
         }
     }
 }

@@ -21,6 +21,16 @@ final class Roles {
     /// The names of the offices by the person's ID, the highest office first.
     var byPerson: [String: [String]] = [:]
     
+    /// The names and pictures of the people that a search finds by their office.
+    @ObservationIgnored let profiles = MemberProfiles()
+    
+    /// `nil` once the member has signed out.
+    var requests: MemberRequests? {
+        client.map { MemberRequests(client: $0, keyServiceURL: SENSConfiguration.keyServiceURL, urlSession: urlSession) }
+    }
+    
+    @ObservationIgnored private weak var client: ClientProtocol?
+    @ObservationIgnored private var urlSession = URLSession.shared
     @ObservationIgnored private var updatedAt = Date.distantPast
     @ObservationIgnored private var updates: Task<Void, Never>?
     private let updateInterval: Duration
@@ -40,9 +50,12 @@ final class Roles {
     /// The pauses go on while the app is closed, so an app that comes back after a while asks at once.
     func keepUpdated(for client: ClientProtocol, urlSession: URLSession = .shared) {
         updates?.cancel()
+        self.client = client
+        self.urlSession = urlSession
         byPerson = [:]
-        updates = Task { [weak client] in
-            while !Task.isCancelled, let isUpdated = await update(for: client, urlSession: urlSession) {
+        profiles.forget()
+        updates = Task {
+            while !Task.isCancelled, let isUpdated = await update() {
                 try? await Task.sleep(for: isUpdated ? updateInterval : retryInterval)
             }
         }
@@ -68,17 +81,18 @@ final class Roles {
     // MARK: - Private
     
     /// Returns `nil` once the member has signed out.
-    private func update(for client: ClientProtocol?, urlSession: URLSession) async -> Bool? {
-        guard let client else {
+    private func update() async -> Bool? {
+        guard let requests else {
             show([:])
             return nil
         }
-        return await update(with: MemberRequests(client: client, keyServiceURL: SENSConfiguration.keyServiceURL, urlSession: urlSession))
+        return await update(with: requests)
     }
     
     /// Every name on the screen is drawn again after a change, so not when nothing changed.
     private func show(_ current: [String: [String]]) {
         guard byPerson != current else { return }
         byPerson = current
+        profiles.forget()
     }
 }

@@ -345,7 +345,7 @@ final nonisolated class ThreadsServer: URLProtocol {
     }
 }
 
-private nonisolated extension URLRequest {
+nonisolated extension URLRequest {
     /// `URLSession` hands the body over as a stream.
     var bodyData: Data? {
         guard let httpBodyStream else { return httpBody }

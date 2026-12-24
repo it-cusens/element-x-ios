@@ -38,9 +38,11 @@ targets:
     - path: Sources/SessionFolders.swift
     - path: Sources/QuietHours/QuietHours.swift
     - path: Sources/RoomSpaces/NotificationSpace.swift
+    - path: Sources/SendLater/PlannedMessage.swift
   ShareExtension:
     sources:
     - path: Sources/SessionFolders.swift
+    - path: Sources/SendLater/PlannedMessage.swift
   UnitTests:
     sources:
     - path: Tests

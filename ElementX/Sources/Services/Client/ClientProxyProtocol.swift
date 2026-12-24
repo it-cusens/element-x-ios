@@ -177,6 +177,8 @@ protocol ClientProxyProtocol: AnyObject {
     
     /// SENS: unread replies in threads.
     var threads: MemberThreads { get }
+    /// SENS: messages that the server sends later.
+    var plannedMessages: PlannedMessages { get }
     
     var isReportRoomSupported: Bool { get async }
     var isLiveKitRTCSupported: Bool { get async }

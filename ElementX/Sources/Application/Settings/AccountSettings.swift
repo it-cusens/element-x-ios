@@ -93,5 +93,6 @@ final nonisolated class AccountSettings: @unchecked Sendable {
     func reset() {
         MXLog.warning("Resetting AccountSettings for \(userID).")
         store.reset()
+        PlannedMessagesFile(userID: userID).delete() // SENS
     }
 }

@@ -117,6 +117,10 @@ struct MemberRequests {
     
     @discardableResult
     func send(_ method: String, _ url: URL, body: [String: Any]? = nil) async throws -> Data {
+        try await answer(to: method, url, body: body).0
+    }
+    
+    func answer(to method: String, _ url: URL, body: [String: Any]? = nil) async throws -> (Data, HTTPURLResponse) {
         var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 10)
         request.httpMethod = method
         if let body {
@@ -124,20 +128,20 @@ struct MemberRequests {
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         }
         
-        var (data, status) = try await answer(to: request)
-        if status == 401 {
+        var (data, response) = try await answer(to: request)
+        if response.statusCode == 401 {
             _ = try await client.encryption().backupExistsOnServer() // Makes the SDK renew the token, which lives for minutes.
-            (data, status) = try await answer(to: request)
+            (data, response) = try await answer(to: request)
         }
-        guard 200..<300 ~= status else { throw Failure.status(status) }
-        return data
+        guard 200..<300 ~= response.statusCode else { throw Failure.status(response.statusCode) }
+        return (data, response)
     }
     
-    private func answer(to request: URLRequest) async throws -> (Data, Int) {
+    private func answer(to request: URLRequest) async throws -> (Data, HTTPURLResponse) {
         var request = request
         try request.setValue("Bearer \(client.session().accessToken)", forHTTPHeaderField: "Authorization")
         let (data, response) = try await urlSession.data(for: request)
         guard let response = response as? HTTPURLResponse else { throw Failure.unexpectedAnswer }
-        return (data, response.statusCode)
+        return (data, response)
     }
 }

@@ -38,6 +38,7 @@ struct ClientProxyMockConfiguration {
     var maxMediaUploadSize: UInt = 100 * 1024 * 1024
     
     var totalUnreadNotifications: UInt64 = 0
+    var threads = MemberThreads(client: nil) // SENS
     
     class Overrides {
         var joinedRoomIDs: Set<String> = []
@@ -60,6 +61,7 @@ extension ClientProxyMock {
         userIDServerName = configuration.userIDServerName
         
         totalUnreadNotifications = configuration.totalUnreadNotifications
+        threads = configuration.threads // SENS
         
         roomSummaryProvider = configuration.roomSummaryProvider
         alternateRoomSummaryProvider = RoomSummaryProviderMock(.init())

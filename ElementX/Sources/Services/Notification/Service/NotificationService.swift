@@ -43,7 +43,7 @@ final class NotificationService: NotificationServiceProtocol {
     init(clientProxy: ClientProxyProtocol, userSettings: UserSettings) {
         self.clientProxy = clientProxy
         self.userSettings = userSettings
-        badgeCountSubject = .init(Int(clientProxy.totalUnreadNotifications))
+        badgeCountSubject = .init(clientProxy.unreadCount)
         joinedRoomIDs = userSettings.account.nseJoinedRoomIDsSnapshot
         
         setupSubscriptions()
@@ -75,7 +75,18 @@ final class NotificationService: NotificationServiceProtocol {
             }
         guard !roomsToLastMessageDates.isEmpty else { return }
         
+        // SENS
+        let unreadThreads = clientProxy.threads.unreadPublisher.value
+        let isWaitingForThreads = userSettings.app.threadsEnabled && !clientProxy.threads.isUpToDate
+        
         actionsSubject.send(.removeDeliveredNotifications { notification in
+            // SENS: a room without unread messages can still have unread replies.
+            if let roomID = notification.request.content.roomID,
+               let threadRootEventID = notification.request.content.threadRootEventID,
+               isWaitingForThreads || unreadThreads[roomID]?[threadRootEventID] != nil {
+                return false
+            }
+            
             guard let roomID = notification.request.content.roomID,
                   let lastMessageDate = roomsToLastMessageDates[roomID] else {
                 return false
@@ -108,12 +119,22 @@ final class NotificationService: NotificationServiceProtocol {
                 }
                 
                 // Sent even when unchanged as the extension may have moved the app badge since.
-                badgeCountSubject.send(Int(clientProxy.totalUnreadNotifications))
+                badgeCountSubject.send(clientProxy.unreadCount)
                 removeDeliveredNotificationsForFullyReadRooms(roomSummaries)
                 updateJoinedRoomIDs(with: roomSummaries)
             }
         }
         .store(in: &cancellables)
+        
+        // SENS: replies in threads don't change the room list.
+        clientProxy.threads.unreadPublisher
+            .dropFirst()
+            .sink { [weak self] _ in
+                guard let self else { return }
+                badgeCountSubject.send(clientProxy.unreadCount)
+                removeDeliveredNotificationsForFullyReadRooms(clientProxy.staticRoomSummaryProvider.roomListPublisher.value)
+            }
+            .store(in: &cancellables)
         
         // The settings screen turns notifications on and off through `AccountSettings.enableNotifications`.
         userSettings.account.enableNotificationsPublisher

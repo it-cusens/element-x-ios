@@ -175,6 +175,9 @@ protocol ClientProxyProtocol: AnyObject {
     
     var capabilities: HomeserverCapabilitiesProxyProtocol { get }
     
+    /// SENS: unread replies in threads.
+    var threads: MemberThreads { get }
+    
     var isReportRoomSupported: Bool { get async }
     var isLiveKitRTCSupported: Bool { get async }
     

@@ -2589,6 +2589,11 @@ nonisolated class ClientProxyMock: ClientProxyProtocol, @unchecked Sendable {
         set(value) { underlyingCapabilities = value }
     }
     nonisolated(unsafe) var underlyingCapabilities: HomeserverCapabilitiesProxyProtocol!
+    var threads: MemberThreads {
+        get { return underlyingThreads }
+        set(value) { underlyingThreads = value }
+    }
+    nonisolated(unsafe) var underlyingThreads: MemberThreads!
     nonisolated(unsafe) var isReportRoomSupportedCallsCount = 0
     var isReportRoomSupportedCalled: Bool {
         return isReportRoomSupportedCallsCount > 0

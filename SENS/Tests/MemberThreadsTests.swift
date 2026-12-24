@@ -29,7 +29,7 @@ final class MemberThreadsTests {
         ThreadsServer.reset()
     }
     
-    @Test("The unread replies come from the server, without taking away the keys that wait for the phone")
+    @Test("The unread replies come from the server")
     func firstAnswer() async throws {
         ThreadsServer.setUnread([room: ["$one": (3, 0), "$two": (1, 1), "$read": (0, 0)], "!quiet:example.com": [:]])
         #expect(threads.unreadPublisher.value.isEmpty)
@@ -39,9 +39,39 @@ final class MemberThreadsTests {
         #expect(threads.unreadPublisher.value == [room: ["$one": .init(notifications: 3, mentions: 0), "$two": .init(notifications: 1, mentions: 1)]])
         let request = try #require(ThreadsServer.requests.first?.url)
         #expect(ThreadsServer.requests.count == 1)
+        #expect(request.path() == "/_synapse/client/eu.cusens/unread_threads")
+        #expect(threads.pause == .seconds(60))
+    }
+    
+    @Test("A server without our address is asked less often, and without taking away the keys that wait for the phone")
+    func serverWithoutOurAddress() async throws {
+        ThreadsServer.setUnreadInSync([room: ["$one": (3, 0), "$two": (1, 1), "$read": (0, 0)], "!quiet:example.com": [:]])
+        #expect(threads.pause == .seconds(60))
+        
+        await threads.refresh()
+        
+        #expect(threads.unreadPublisher.value == [room: ["$one": .init(notifications: 3, mentions: 0), "$two": .init(notifications: 1, mentions: 1)]])
+        let request = try #require(ThreadsServer.requests.last?.url)
+        #expect(ThreadsServer.requests.count == 2)
         #expect(request.path() == "/_matrix/client/v3/sync")
         #expect(request.query()?.contains("since") == false)
         #expect(request.query()?.contains("unread_thread_notifications") == true)
+        #expect(threads.pause == .seconds(600))
+        
+        // It's too busy to answer. What the app plans while it asks also waits for the longer time.
+        ThreadsServer.statusCodes["/_matrix/client/v3/sync"] = 503
+        ThreadsServer.onRequest = { [threads] in #expect(threads.pause == .seconds(600)) }
+        await threads.refresh()
+        #expect(ThreadsServer.requests.count == 4)
+        #expect(threads.pause == .seconds(600))
+        ThreadsServer.onRequest = nil
+        
+        // Now it has our address.
+        ThreadsServer.setUnread([:])
+        await threads.refresh()
+        #expect(ThreadsServer.requests.count == 5)
+        #expect(threads.unreadPublisher.value.isEmpty)
+        #expect(threads.pause == .seconds(60))
     }
     
     @Test("The app asks at once when it opens, and then waits for a minute, also after it's opened again")
@@ -60,6 +90,13 @@ final class MemberThreadsTests {
         threads.scheduleRefresh(isUrgent: true)
         try await isAnsweredAgain.fulfill()
         #expect(ThreadsServer.requests.count == 1)
+        
+        // The time has passed.
+        threads.pause = .zero
+        let isAnswered = deferFulfillment(threads.unreadPublisher) { $0.isEmpty }
+        threads.scheduleRefresh(isUrgent: true)
+        try await isAnswered.fulfill()
+        #expect(ThreadsServer.requests.count == 2)
     }
     
     @Test("A reply counts once on top of the server's answer, and an older one doesn't")
@@ -160,15 +197,17 @@ final class MemberThreadsTests {
         #expect(unread == ["$two": .init(notifications: 1, mentions: 0)])
     }
     
-    @Test("The marks stay when the server doesn't answer")
-    func serverTrouble() async {
+    @Test("The marks stay when our server restarts or is too busy, and it isn't asked for more work", arguments: [404, 500, 502])
+    func serverTrouble(statusCode: Int) async {
         ThreadsServer.setUnread([room: ["$one": (3, 0)]])
         await threads.refresh()
         #expect(unread["$one"]?.notifications == 3)
         
-        ThreadsServer.answers = [:]
+        ThreadsServer.statusCodes["/_synapse/client/eu.cusens/unread_threads"] = statusCode
         await threads.refresh()
         #expect(unread["$one"]?.notifications == 3)
+        #expect(ThreadsServer.requests.count == 2)
+        #expect(threads.pause == .seconds(60))
     }
     
     @Test("Marking a room as read tells the server about the newest reply of each unread thread", arguments: [true, false])
@@ -267,6 +306,8 @@ final nonisolated class ThreadsServer: URLProtocol {
     
     /// The answers by path. Any other path is unknown.
     nonisolated(unsafe) static var answers: [String: any Sendable] = [:]
+    /// The status by path, if it isn't the usual one.
+    nonisolated(unsafe) static var statusCodes: [String: Int] = [:]
     nonisolated(unsafe) static var requests: [Request] = []
     nonisolated(unsafe) static var date = start
     nonisolated(unsafe) static var onRequest: (@MainActor () -> Void)?
@@ -278,15 +319,21 @@ final nonisolated class ThreadsServer: URLProtocol {
     }
     
     static func reset() {
-        (answers, requests, date, onRequest) = ([:], [], start, nil)
+        (answers, statusCodes, requests, date, onRequest) = ([:], [:], [], start, nil)
     }
     
     static func setUnread(_ rooms: [String: [String: (Int, Int)]], at seconds: TimeInterval = 0) {
         date = start.addingTimeInterval(seconds)
-        let rooms = rooms.mapValues { threads in
-            ["unread_thread_notifications": threads.mapValues { ["notification_count": $0.0, "highlight_count": $0.1] }]
-        }
+        answers["/_synapse/client/eu.cusens/unread_threads"] = ["rooms": makeCounts(rooms)] as [String: any Sendable]
+        statusCodes = [:]
+    }
+    
+    /// Makes it a server without our own address.
+    static func setUnreadInSync(_ rooms: [String: [String: (Int, Int)]]) {
+        let rooms = makeCounts(rooms).mapValues { ["unread_thread_notifications": $0] }
         answers["/_matrix/client/v3/sync"] = ["next_batch": "s1", "rooms": ["join": rooms]] as [String: any Sendable]
+        answers["/_synapse/client/eu.cusens/unread_threads"] = ["errcode": "M_UNRECOGNIZED", "error": "Unrecognized request"]
+        statusCodes["/_synapse/client/eu.cusens/unread_threads"] = 404
     }
     
     static func setThread(_ eventID: String, in room: String, count: Int, type: String = "m.room.message",
@@ -309,6 +356,10 @@ final nonisolated class ThreadsServer: URLProtocol {
         var answer: [String: any Sendable] = ["chunk": roots]
         answer["next_batch"] = nextPage
         answers["/_matrix/client/v1/rooms/\(room)/threads"] = answer
+    }
+    
+    private static func makeCounts(_ rooms: [String: [String: (Int, Int)]]) -> [String: [String: [String: Int]]] {
+        rooms.mapValues { $0.mapValues { ["notification_count": $0.0, "highlight_count": $0.1] } }
     }
     
     private static func makeThreadRoot(_ eventID: String, count: Int, latestReply: [String: any Sendable]) -> [String: any Sendable] {
@@ -338,7 +389,7 @@ final nonisolated class ThreadsServer: URLProtocol {
         formatter.timeZone = .gmt
         formatter.dateFormat = "EEE, dd MMM yyyy HH:mm:ss 'GMT'"
         // swiftlint:disable:next force_unwrapping
-        let response = HTTPURLResponse(url: url, statusCode: answer == nil ? 404 : 200, httpVersion: nil, headerFields: ["Date": formatter.string(from: Self.date)])!
+        let response = HTTPURLResponse(url: url, statusCode: Self.statusCodes[url.path(percentEncoded: false)] ?? (answer == nil ? 404 : 200), httpVersion: nil, headerFields: ["Date": formatter.string(from: Self.date)])!
         client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
         if let answer, let data = try? JSONSerialization.data(withJSONObject: answer) { client?.urlProtocol(self, didLoad: data) }
         client?.urlProtocolDidFinishLoading(self)

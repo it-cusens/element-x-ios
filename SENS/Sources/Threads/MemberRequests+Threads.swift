@@ -8,11 +8,24 @@
 import Foundation
 
 extension MemberRequests {
-    /// All threads with unread replies, and the server's time when it answered.
+    /// All threads with unread replies, and the server's time when it answered. `nil` from a server without our own address
+    /// for this (`unread_threads.py` in the Infrastructure repository).
+    func unreadThreads() async throws -> (MemberThreads.UnreadThreads, Date)? {
+        let url = try homeserverURL.appending(path: "_synapse/client/eu.cusens/unread_threads")
+        let (data, response) = try await answer(to: "GET", url, returnsNotFound: true)
+        if response.statusCode == 404 {
+            // While our server restarts, the proxy in front of it answers 404 as well, but without this code.
+            guard try JSONDecoder().decode(ErrorAnswer.self, from: data).errcode == "M_UNRECOGNIZED" else { throw Failure.status(404) }
+            return nil
+        }
+        return try (JSONDecoder().decode(UnreadAnswer.self, from: data).unreadThreads, response.date ?? .now)
+    }
+    
+    /// The same from any server, but it has to go through all of the member's rooms for this, which can take it seconds.
     ///
     /// Never add `since` to this request: the server would delete the encryption keys that wait for this phone, because it
     /// takes them as received.
-    func unreadThreads() async throws -> (MemberThreads.UnreadThreads, Date) {
+    func unreadThreadsFromSync() async throws -> (MemberThreads.UnreadThreads, Date) {
         let nothing = ["types": [String]()]
         // With `lazy_load_members` the server doesn't have to go through all members of each room.
         let noState: [String: Any] = ["types": [String](), "lazy_load_members": true, "include_redundant_members": true]
@@ -31,7 +44,7 @@ extension MemberRequests {
         ])
         
         let (data, response) = try await answer(to: "GET", url)
-        return try (JSONDecoder().decode(UnreadAnswer.self, from: data).unreadThreads, response.date ?? .now)
+        return try (JSONDecoder().decode(SyncAnswer.self, from: data).unreadThreads, response.date ?? .now)
     }
     
     /// The thread that a message started, or `nil` if it has no replies.
@@ -86,20 +99,31 @@ struct ThreadsOnServer {
 
 // MARK: - The server's answers
 
+private struct ErrorAnswer: Decodable { let errcode: String }
+
+private struct UnreadCount: Decodable { let notification_count: UInt?, highlight_count: UInt? }
+
 private struct UnreadAnswer: Decodable {
-    struct Rooms: Decodable { let join: [String: Room]? }
-    struct Room: Decodable { let unread_thread_notifications: [String: Count]? }
-    struct Count: Decodable { let notification_count: UInt?, highlight_count: UInt? }
-    
-    let rooms: Rooms?
+    let rooms: [String: [String: UnreadCount]]
     
     var unreadThreads: MemberThreads.UnreadThreads {
-        (rooms?.join ?? [:]).compactMapValues { room in
-            let threads = (room.unread_thread_notifications ?? [:])
+        rooms.compactMapValues { threads in
+            let threads = threads
                 .mapValues { MemberThreads.Unread(notifications: $0.notification_count ?? 0, mentions: $0.highlight_count ?? 0) }
                 .filter { $0.value != .init() }
             return threads.isEmpty ? nil : threads
         }
+    }
+}
+
+private struct SyncAnswer: Decodable {
+    struct Rooms: Decodable { let join: [String: Room]? }
+    struct Room: Decodable { let unread_thread_notifications: [String: UnreadCount]? }
+    
+    let rooms: Rooms?
+    
+    var unreadThreads: MemberThreads.UnreadThreads {
+        UnreadAnswer(rooms: (rooms?.join ?? [:]).compactMapValues(\.unread_thread_notifications)).unreadThreads
     }
 }
 

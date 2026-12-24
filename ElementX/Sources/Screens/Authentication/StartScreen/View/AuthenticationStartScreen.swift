@@ -135,6 +135,8 @@ struct AuthenticationStartScreen: View {
                 .buttonStyle(.compound(.tertiary))
             }
             
+            HelpButton(topic: .signingIn) // SENS: members can't ask in the chat yet.
+            
             if context.viewState.mode != .addAccount {
                 versionText
                     .font(.compound.bodySM)

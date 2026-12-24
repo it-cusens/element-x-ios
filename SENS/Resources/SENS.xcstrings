@@ -19,18 +19,6 @@
         "ro" : { "stringUnit" : { "state" : "translated", "value" : "Nu poți confirma?" } }
       }
     },
-    "help_mail_body" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "I can't confirm my new phone in the SENS app.\n\nApp version: %@" } },
-        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Nu reușesc să confirm telefonul nou în aplicația SENS.\n\nVersiunea aplicației: %@" } }
-      }
-    },
-    "help_mail_subject" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "I can't confirm my new phone" } },
-        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Nu pot confirma telefonul nou" } }
-      }
-    },
     "key_history" : {
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Key history" } },

@@ -37,6 +37,7 @@ struct IdentityConfirmationScreen: View {
             }
         }
         .toolbar { toolbar }
+        .helpButton(placement: .topBarLeading) { .confirming(context.viewState.isUnverified ? .unverified : .unknown) } // SENS
         .background()
         .backgroundStyle(.compound.bgCanvasDefault)
         .navigationBarBackButtonHidden(true)

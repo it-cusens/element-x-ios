@@ -122,7 +122,7 @@ struct SearchScreenViewModelTests {
             switch action {
             case .presentRoom(let roomID, _):
                 roomID == "2"
-            case .cancel:
+            case .presentPerson, .cancel: // SENS: people
                 false
             }
         }

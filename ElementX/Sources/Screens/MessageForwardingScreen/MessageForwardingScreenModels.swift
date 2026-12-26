@@ -59,10 +59,10 @@ struct MessageForwardingRoom: Identifiable, Equatable {
 }
 
 extension MessageForwardingRoom {
-    init(summary: RoomSummary) {
+    init(summary: RoomSummary, spaceNames: [String: String], searchQuery: String = "") {
         self.init(id: summary.id,
                   title: summary.name,
-                  description: summary.roomListDescription,
+                  description: summary.listDescription(spaceNames: spaceNames, searchQuery: searchQuery), // SENS: the branch or the office
                   avatar: summary.avatar)
     }
 }

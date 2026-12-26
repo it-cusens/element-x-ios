@@ -17,23 +17,27 @@ final class UserDiscoveryService: UserDiscoveryServiceProtocol {
     
     func searchProfiles(with searchQuery: String) async -> Result<[UserProfile], UserDiscoveryErrorType> {
         async let queriedProfile = profileIfPossible(with: searchQuery)
+        async let officeHolders = Roles.shared.people(searchQuery: searchQuery) // SENS
         
         do {
             let searchedUsers = try await clientProxy.searchUsers(searchTerm: searchQuery, limit: 10).get()
-            let users = await merge(queriedProfile: queriedProfile, searchResults: searchedUsers)
+            let users = await merge(queriedProfile: queriedProfile, officeHolders: officeHolders, searchResults: searchedUsers)
             return .success(filterAccountOwner(users))
         } catch {
             // we want to show the profile (if any) even if the search fails
             if let queriedProfile = await queriedProfile {
                 return .success([queriedProfile])
-            } else {
-                return .failure(.failedSearchingUsers)
             }
+            // SENS: the offices don't need the search
+            let officeHolders = await filterAccountOwner(officeHolders)
+            return officeHolders.isEmpty ? .failure(.failedSearchingUsers) : .success(officeHolders)
         }
     }
     
-    private func merge(queriedProfile: UserProfile?, searchResults: SearchUsersResults) -> [UserProfile] {
-        let searchResults = searchResults.results
+    private func merge(queriedProfile: UserProfile?, officeHolders: [UserProfile], searchResults: SearchUsersResults) -> [UserProfile] {
+        // SENS: people with an office come before those who only typed it into their name.
+        let officeHolderIDs = Set(officeHolders.map(\.id))
+        let searchResults = officeHolders + searchResults.results.filter { !officeHolderIDs.contains($0.id) }
         
         guard let queriedProfile else {
             return searchResults

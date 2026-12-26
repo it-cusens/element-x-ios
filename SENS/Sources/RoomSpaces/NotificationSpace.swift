@@ -19,10 +19,15 @@ nonisolated extension NotificationItemProxyProtocol {
 nonisolated extension String {
     /// A room's name with the one of its space, for example "Anunțuri · Cluj". The line is short, so "Filiala" is left out.
     func withSpaceName(_ spaceName: String) -> String {
-        let branch = "Filiala "
-        let shortName = spaceName.hasPrefix(branch) ? String(spaceName.dropFirst(branch.count)) : spaceName
+        let shortName = spaceName.withoutBranchWord
         // Whole words only: "Dezvoltare" doesn't name the branch Olt.
         let isNamed = " \(self) ".localizedStandardContains(" \(shortName) ")
         return isNamed ? self : "\(self) · \(shortName)"
+    }
+    
+    /// "Cluj" for the space "Filiala Cluj".
+    var withoutBranchWord: String {
+        let branch = "Filiala "
+        return hasPrefix(branch) ? String(dropFirst(branch.count)) : self
     }
 }

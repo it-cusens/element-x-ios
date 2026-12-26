@@ -628,10 +628,14 @@ class TimelineController: TimelineControllerProtocol {
     }
     
     private func donateSendMessageIntent() async {
-        guard let displayName = roomProxy.details.name ?? roomProxy.details.canonicalAlias, !displayName.isEmpty else {
+        guard let roomName = roomProxy.details.name ?? roomProxy.details.canonicalAlias, !roomName.isEmpty else {
             MXLog.error("Failed donating send message intent, room missing name or alias.")
             return
         }
+        
+        // SENS: every branch has a room "Anunțuri", so iPhone's share sheet suggests it with the name of the branch.
+        let spaceName = roomProxy.infoPublisher.value.isDM ? nil : userSettings.account.nseSpaceNamesSnapshot[roomProxy.id]
+        let displayName = spaceName.map(roomName.withSpaceName) ?? roomName
         
         let groupName = INSpeakableString(spokenPhrase: displayName)
         

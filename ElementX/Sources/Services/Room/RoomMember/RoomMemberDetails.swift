@@ -23,9 +23,10 @@ nonisolated struct RoomMemberDetails: Identifiable, Hashable {
     let role: RoomRole
     let powerLevel: RoomPowerLevel
     
-    func matches(searchQuery: String) -> Bool {
+    @MainActor func matches(searchQuery: String) -> Bool {
         guard !searchQuery.isEmpty else { return true }
         return ShortAddress.matches(id, searchQuery: searchQuery) || name?.localizedStandardContains(searchQuery) == true
+            || Roles.shared.matches(id, name: name, searchQuery: searchQuery) // SENS: also by office
     }
 }
 

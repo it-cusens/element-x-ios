@@ -157,8 +157,12 @@ class RoomSummaryProvider: RoomSummaryProviderProtocol {
         switch filter {
         case .excludeAll:
             _ = listUpdatesSubscriptionResult?.controller().setFilter(kind: .none)
-        case let .search(query):
-            let filters = nameFilter(for: query) + baseFilter
+        case let .search(query, otherRoomIDs):
+            var filters = nameFilter(for: query)
+            if !otherRoomIDs.isEmpty { // SENS
+                filters = [.any(filters: filters + [.identifiers(identifiers: Array(otherRoomIDs))])]
+            }
+            filters += baseFilter
             _ = listUpdatesSubscriptionResult?.controller().setFilter(kind: .all(filters: filters))
         case .rooms(let roomIDs, let filters):
             var rustFilters = filters.map(\.rustFilter) + baseFilter
@@ -382,6 +386,7 @@ class RoomSummaryProvider: RoomSummaryProviderProtocol {
                            avatarURL: roomInfo.avatarUrl.flatMap(URL.init(string:)),
                            heroes: roomInfo.heroes.map(UserProfile.init),
                            activeMembersCount: UInt(roomInfo.activeMembersCount),
+                           joinedMembersCount: UInt(roomInfo.joinedMembersCount), // SENS
                            lastMessage: attributedLastMessage,
                            lastMessageDate: lastMessageDate,
                            lastMessageState: lastMessageState,

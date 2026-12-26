@@ -49,8 +49,8 @@ class MessageForwardingScreenViewModel: MessageForwardingScreenViewModelType, Me
             .sink { [weak self] searchQuery in
                 if searchQuery.isEmpty {
                     self?.roomSummaryProvider.setFilter(.all(filters: []))
-                } else {
-                    self?.roomSummaryProvider.setFilter(.search(query: searchQuery))
+                } else if let self {
+                    self.roomSummaryProvider.setFilter(clientProxy.roomFilter(searchQuery: searchQuery)) // SENS: also by branch and office
                 }
             }
             .store(in: &cancellables)
@@ -87,21 +87,23 @@ class MessageForwardingScreenViewModel: MessageForwardingScreenViewModelType, Me
     // MARK: - Private
     
     private func updateRooms() {
+        let spaceNames = clientProxy.spaceNames // SENS
         state.rooms = roomSummaryProvider.roomListPublisher.value
             .filter { $0.id != forwardingPayload.roomID && !$0.isTombstoned }
-            .map(MessageForwardingRoom.init(summary:))
+            .map { MessageForwardingRoom(summary: $0, spaceNames: spaceNames, searchQuery: state.bindings.searchQuery) }
     }
     
     /// Built from the room summaries: building room proxies is slow and would shift the list down when the section appears.
     private func loadSuggestedRooms() async {
         guard case let .success(roomIDs) = await clientProxy.recentlyVisitedRoomIDs() else { return }
         
+        let spaceNames = clientProxy.spaceNames // SENS
         state.suggestedRooms = roomIDs
             .filter { $0 != forwardingPayload.roomID }
             .compactMap(clientProxy.roomSummaryForIdentifier)
             .filter { $0.isJoined && !$0.isSpace && !$0.isTombstoned }
             .prefix(Self.maxSuggestedRoomCount)
-            .map(MessageForwardingRoom.init(summary:))
+            .map { MessageForwardingRoom(summary: $0, spaceNames: spaceNames) }
     }
     
     /// The actual range values don't matter as long as they contain the lower

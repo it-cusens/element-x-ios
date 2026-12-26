@@ -43,11 +43,11 @@ extension RoomSummaryProviderMock {
         
         setFilterClosure = { [initialRooms, roomListSubject] filter in
             switch filter {
-            case let .search(query):
+            case let .search(query, otherRoomIDs): // SENS: other rooms
                 var rooms = initialRooms
                 
                 if !query.isEmpty {
-                    rooms = rooms.filter { $0.name.localizedCaseInsensitiveContains(query) }
+                    rooms = rooms.filter { $0.name.localizedCaseInsensitiveContains(query) || otherRoomIDs.contains($0.id) }
                 }
                 
                 roomListSubject.send(rooms)
@@ -74,17 +74,19 @@ extension RoomSummary {
                      name: String,
                      isSpace: Bool = false,
                      isJoined: Bool = true,
+                     person: UserProfile? = nil, // SENS: makes it a private chat
                      canonicalAlias: String? = nil) -> RoomSummary {
         RoomSummary(room: RoomSDKMock(.init()),
                     id: id,
                     joinRequestType: nil,
                     isJoined: isJoined,
                     name: name,
-                    isDirect: false,
+                    isDirect: person != nil,
                     isSpace: isSpace,
                     avatarURL: nil,
-                    heroes: [],
-                    activeMembersCount: 0,
+                    heroes: person.map { [$0] } ?? [],
+                    activeMembersCount: 2,
+                    joinedMembersCount: 2,
                     lastMessage: AttributedString("I do not wish to take the trouble to understand mysticism"),
                     lastMessageDate: .mock,
                     lastMessageState: nil,

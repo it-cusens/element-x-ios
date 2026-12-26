@@ -245,6 +245,13 @@ class RoomSelectionScreenViewModel: RoomSelectionScreenViewModelType, RoomSelect
                     self?.showRoomListErrorIfNeeded()
                 }
                 .store(in: &roomSummaryProviderCancellables)
+            
+            // SENS: the branches and offices come after the chats when sharing opens the app.
+            userSession?.clientProxy.observeSearch(storedIn: &roomSummaryProviderCancellables) { [weak self] in
+                guard let self else { return }
+                if state.isSearching { applySearchFilter(state.bindings.searchQuery) }
+                updateRooms()
+            }
         }
         
         updateRooms()
@@ -254,8 +261,8 @@ class RoomSelectionScreenViewModel: RoomSelectionScreenViewModelType, RoomSelect
     private func applySearchFilter(_ searchQuery: String) {
         if searchQuery.isEmpty {
             roomSummaryProvider?.setFilter(.all(filters: []))
-        } else {
-            roomSummaryProvider?.setFilter(.search(query: searchQuery))
+        } else if let userSession {
+            roomSummaryProvider?.setFilter(userSession.clientProxy.roomFilter(searchQuery: searchQuery)) // SENS: also by branch and office
         }
     }
     
@@ -292,11 +299,12 @@ class RoomSelectionScreenViewModel: RoomSelectionScreenViewModelType, RoomSelect
     
     private func updateRooms() {
         var rooms = [RoomSelectionRoom]()
+        let spaceNames = userSession?.clientProxy.spaceNames ?? [:] // SENS
         
         for summary in roomSummaryProvider?.roomListPublisher.value ?? [] where !summary.isTombstoned {
             rooms.append(.init(id: summary.id,
                                title: summary.name,
-                               description: summary.roomListDescription,
+                               description: summary.listDescription(spaceNames: spaceNames, searchQuery: state.bindings.searchQuery), // SENS: the branch or the office
                                avatar: summary.avatar))
         }
         

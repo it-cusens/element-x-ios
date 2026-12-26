@@ -20,7 +20,8 @@ struct RoomChangeRolesScreenRow: View {
     var body: some View {
         ListRow(label: .avatar(title: member.name ?? ShortAddress.of(member.id), // SENS: no Matrix address
                                status: member.isInvited ? L10n.screenRoomMemberListPendingStatus : nil,
-                               description: member.name == nil ? nil : ShortAddress.of(member.id),
+                               // SENS: the office, which nobody can type into their name.
+                               description: Roles.shared.of(member.id).first ?? (member.name == nil ? nil : ShortAddress.of(member.id)),
                                icon: avatar),
                 kind: .multiSelection(isSelected: isSelected, action: action))
     }

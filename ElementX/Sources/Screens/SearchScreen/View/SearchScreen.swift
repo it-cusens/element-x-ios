@@ -31,7 +31,7 @@ struct SearchScreen: View {
         }
         
         return switch context.viewState.bindings.searchMode {
-        case .rooms: context.viewState.rooms.map(\.id)
+        case .rooms: context.viewState.results.map(\.id) // SENS: chats and people
         case .messages: context.viewState.messages.map(\.id)
         }
     }
@@ -61,8 +61,8 @@ struct SearchScreen: View {
             
             switch context.viewState.bindings.searchMode {
             case .rooms:
-                if context.viewState.rooms.isEmpty {
-                    if context.viewState.isLoadingRooms {
+                if context.viewState.results.isEmpty { // SENS: chats and people
+                    if context.viewState.isLoadingRooms || context.viewState.isLoadingPeople {
                         loadingState
                     } else {
                         emptyState
@@ -183,6 +183,20 @@ struct SearchScreen: View {
                         }
                     }
             }
+            
+            // SENS: people found by their office
+            if !context.viewState.otherPeople.isEmpty {
+                Section {
+                    ForEach(context.viewState.otherPeople) { person in
+                        SearchScreenRoomCell(room: person,
+                                             context: context,
+                                             isSelected: isHardwareKeyboardConnected && selectedID == person.id)
+                    }
+                } header: {
+                    Text(L10n.commonPeople)
+                        .compoundListSectionHeader()
+                }
+            }
         }
         .compoundList(.plain)
     }
@@ -278,7 +292,8 @@ struct SearchScreen: View {
         
         switch context.viewState.bindings.searchMode {
         case .rooms:
-            context.send(viewAction: .selectRoom(roomID: selectedID))
+            guard let result = context.viewState.results.first(where: { $0.id == selectedID }) else { return } // SENS
+            context.send(viewAction: result.selection)
         case .messages:
             guard let message = context.viewState.messages.first(where: { $0.id == selectedID }) else { return }
             context.send(viewAction: .selectMessage(roomID: message.roomID, eventID: message.id))
@@ -313,7 +328,7 @@ private struct SearchScreenRoomCell: View {
     
     var body: some View {
         Button {
-            context.send(viewAction: .selectRoom(roomID: room.id))
+            context.send(viewAction: room.selection) // SENS
         } label: {
             HStack(spacing: 16) {
                 avatar
@@ -327,7 +342,9 @@ private struct SearchScreenRoomCell: View {
                             .foregroundStyle(.compound.textPrimary)
                             .lineLimit(1)
                         
-                        if !room.description.isEmpty {
+                        if let userID = room.userID, !Roles.shared.of(userID).isEmpty {
+                            RoleBadges(userID: userID) // SENS
+                        } else if !room.description.isEmpty {
                             Text(room.description)
                                 .font(.compound.bodyMD)
                                 .foregroundStyle(.compound.textSecondary)

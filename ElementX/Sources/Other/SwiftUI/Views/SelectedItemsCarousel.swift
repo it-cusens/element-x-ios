@@ -74,7 +74,7 @@ struct SelectedItemsCarousel: View {
          mediaProvider: MediaProviderProtocol?,
          removeAction: @escaping (RoomSelectionRoom) -> Void) {
         let items = rooms.map { room in
-            Item(id: room.id, title: room.title, avatar: .room(room.avatar)) {
+            Item(id: room.id, title: rooms.shortTitle(of: room), avatar: .room(room.avatar)) { // SENS: with the branch if needed
                 removeAction(room)
             }
         }

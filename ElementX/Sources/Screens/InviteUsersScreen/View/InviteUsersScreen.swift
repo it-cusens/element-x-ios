@@ -85,7 +85,7 @@ struct InviteUsersScreen: View {
                 ForEach(context.viewState.usersSection.users, id: \.id) { user in
                     UserProfileListRow(user: user,
                                        membership: context.viewState.membershipState(user),
-                                       details: sameNames.details(for: user),
+                                       details: user.officeDescription(searchQuery: context.viewState.bindings.searchQuery) ?? sameNames.details(for: user), // SENS: the office
                                        mediaProvider: context.mediaProvider,
                                        kind: .multiSelection(isSelected: context.viewState.isUserSelected(user)) {
                                            context.send(viewAction: .toggleUser(user))

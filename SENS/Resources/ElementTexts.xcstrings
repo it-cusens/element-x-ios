@@ -5856,7 +5856,8 @@
     "screen_search_empty_state_message" : {
       "extractionState" : "manual",
       "localizations" : {
-        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Caută în conversații și în mesaje" } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Type a name, a word from a message, an office or a branch, for example “copreședinte Cluj”" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Scrie un nume, un cuvânt dintr-un mesaj, o funcție sau o filială, de exemplu „copreședinte Cluj”" } }
       }
     },
     "screen_search_empty_state_title" : {

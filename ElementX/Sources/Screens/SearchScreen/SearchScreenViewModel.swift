@@ -24,6 +24,8 @@ class SearchScreenViewModel: SearchScreenViewModelType, SearchScreenViewModelPro
     private var searchModeObservationTask: Task<Void, Never>?
     private var loadingObservationTask: Task<Void, Never>?
     private var setQueryTask: Task<Void, Never>?
+    private var findPeopleTask: Task<Void, Never>? // SENS
+    private var spaceNames = [String: String]() // SENS
     
     private let actionsSubject: PassthroughSubject<SearchScreenViewModelAction, Never> = .init()
     var actionsPublisher: AnyPublisher<SearchScreenViewModelAction, Never> {
@@ -44,6 +46,8 @@ class SearchScreenViewModel: SearchScreenViewModelType, SearchScreenViewModelPro
         super.init(initialViewState: SearchScreenViewState(bindings: .init(searchQuery: initialSearchQuery, searchMode: initialSearchMode)),
                    mediaProvider: userSession.mediaProvider)
         
+        spaceNames = clientProxy.spaceNames // SENS
+        
         roomSummaryProvider.roomListPublisher
             .receive(on: DispatchQueue.main)
             .sink { [weak self] summaries in
@@ -63,6 +67,7 @@ class SearchScreenViewModel: SearchScreenViewModelType, SearchScreenViewModelPro
                 state.messages = results.map { result in
                     SearchScreenMessage(result,
                                         roomSummary: clientProxy.roomSummaryForIdentifier(result.roomID),
+                                        spaceNames: spaceNames,
                                         isOutgoing: result.sender.id == clientProxy.userID)
                 }
             }
@@ -79,6 +84,11 @@ class SearchScreenViewModel: SearchScreenViewModelType, SearchScreenViewModelPro
                 state.breadcrumbs = breadcrumbs
             }
             .store(in: &cancellables)
+        
+        // SENS
+        clientProxy.observeSearch(storedIn: &cancellables) { [weak self] in
+            self?.updateBranchesAndPeople()
+        }
         
         searchService.paginationStatePublisher
             .receive(on: DispatchQueue.main)
@@ -126,6 +136,7 @@ class SearchScreenViewModel: SearchScreenViewModelType, SearchScreenViewModelPro
         searchModeObservationTask?.cancel()
         loadingObservationTask?.cancel()
         setQueryTask?.cancel()
+        findPeopleTask?.cancel()
     }
     
     // MARK: - Public
@@ -144,6 +155,9 @@ class SearchScreenViewModel: SearchScreenViewModelType, SearchScreenViewModelPro
         case .selectRoom(let roomID):
             recordBreadcrumb(.room(roomID: roomID))
             actionsSubject.send(.presentRoom(roomID: roomID, eventID: nil))
+        case .selectPerson(let userID): // SENS
+            recordBreadcrumb(.query(state.bindings.searchQuery))
+            actionsSubject.send(.presentPerson(userID: userID))
         case .selectMessage(let roomID, let eventID):
             recordBreadcrumb(.room(roomID: roomID))
             actionsSubject.send(.presentRoom(roomID: roomID, eventID: eventID))
@@ -173,8 +187,11 @@ class SearchScreenViewModel: SearchScreenViewModelType, SearchScreenViewModelPro
         guard !searchQuery.isEmpty else {
             // Supersede any in-flight query so its results can't land after a newer one's.
             setQueryTask?.cancel()
+            findPeopleTask?.cancel() // SENS
             state.searchedQueries.removeAll()
             roomSummaryProvider.setFilter(.excludeAll)
+            state.people = [] // SENS
+            state.isLoadingPeople = false // SENS
             state.messages = []
             return
         }
@@ -190,7 +207,7 @@ class SearchScreenViewModel: SearchScreenViewModelType, SearchScreenViewModelPro
         switch mode {
         case .rooms:
             state.searchedQueries[mode] = searchQuery
-            roomSummaryProvider.setFilter(.search(query: searchQuery))
+            findRoomsAndPeople(for: searchQuery) // SENS: also by branch and office
         case .messages:
             setQueryTask = Task { [weak self] in
                 // Debounce message queries; superseded keystrokes cancel this before it commits.
@@ -204,6 +221,29 @@ class SearchScreenViewModel: SearchScreenViewModelType, SearchScreenViewModelPro
         }
     }
     
+    /// SENS: does the search again, because the branches or the offices have changed.
+    private func updateBranchesAndPeople() {
+        spaceNames = clientProxy.spaceNames
+        state.rooms = roomSummaryProvider.roomListPublisher.value.map { SearchScreenRoom($0, spaceNames: spaceNames) }
+        state.breadcrumbs = makeBreadcrumbs(from: userSettings.account.searchBreadcrumbs)
+        if state.isSearching, state.bindings.searchMode == .rooms {
+            findRoomsAndPeople(for: state.bindings.searchQuery)
+        }
+    }
+    
+    /// SENS: finds rooms by their name or branch, and people by their office, for example "copresedinte prahova".
+    private func findRoomsAndPeople(for searchQuery: String) {
+        roomSummaryProvider.setFilter(clientProxy.roomFilter(searchQuery: searchQuery))
+        findPeopleTask?.cancel()
+        state.isLoadingPeople = true
+        findPeopleTask = Task { [weak self] in
+            let people = await Roles.shared.people(searchQuery: searchQuery)
+            guard let self, !Task.isCancelled else { return }
+            state.people = people.filter { $0.id != self.clientProxy.userID }.map(SearchScreenRoom.init)
+            state.isLoadingPeople = false
+        }
+    }
+    
     private func makeBreadcrumbs(from storedBreadcrumbs: [SearchBreadcrumb]) -> [SearchScreenBreadcrumb] {
         storedBreadcrumbs.compactMap { breadcrumb in
             switch breadcrumb {
@@ -212,7 +252,7 @@ class SearchScreenViewModel: SearchScreenViewModelType, SearchScreenViewModelPro
             case .room(let roomID):
                 // Drop rooms the user has since left or is only invited to, we've got nothing to show for them.
                 guard let summary = clientProxy.roomSummaryForIdentifier(roomID), summary.isJoined else { return nil }
-                return .room(SearchScreenRoom(summary))
+                return .room(SearchScreenRoom(summary, spaceNames: spaceNames))
             }
         }
     }
@@ -246,7 +286,7 @@ class SearchScreenViewModel: SearchScreenViewModelType, SearchScreenViewModelPro
     private func updateRooms(with summaries: [RoomSummary]) {
         // The list has caught up with the current filter, so we're no longer waiting on results.
         state.isLoadingRooms = false
-        state.rooms = summaries.map(SearchScreenRoom.init)
+        state.rooms = summaries.map { SearchScreenRoom($0, spaceNames: spaceNames) }
     }
     
     /// The actual range values don't matter as long as they contain the lower

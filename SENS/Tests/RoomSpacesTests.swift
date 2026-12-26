@@ -42,6 +42,14 @@ struct RoomSpacesTests {
         #expect(room.nameWithSpace == "\(room.name), Filiala Cluj")
     }
     
+    @Test("A space always has the same colour, and SENS General one that no branch has")
+    func colours() {
+        #expect(Shade.ofSpace("Filiala Cluj").uiColor === Shade.onSky.uiColor)
+        #expect(Shade.ofSpace("Filiala Prahova").uiColor === Shade.onPeach.uiColor)
+        let general = Shade.ofSpace("SENS General").uiColor
+        #expect(Shade.branches.allSatisfy { $0.uiColor !== general })
+    }
+    
     @Test("The room list shows each room's space, except for private chats, and follows when a space is joined, renamed or left")
     mutating func roomList() async throws {
         let spaces = CurrentValueSubject<[SpaceServiceFilter], Never>([])

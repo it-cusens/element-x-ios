@@ -74,6 +74,14 @@ struct ShadeTests {
         }
     }
     
+    @Test("The spaces in the room list can be read, also when a room is selected on an iPad", arguments: Screen.allCases)
+    func spaces(on screen: Screen) {
+        for space in Shade.branches + [.ofSpace("SENS General")] {
+            #expect(screen.contrast(of: space, on: .paper) >= 4.5)
+            #expect(screen.contrast(of: space, on: .mist) >= 4.5)
+        }
+    }
+    
     @Test("A room's picture has the slant of the logo and stays inside its square")
     func slant() {
         let square = CGRect(x: 10, y: 20, width: 100, height: 100)

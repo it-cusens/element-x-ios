@@ -8,16 +8,24 @@
 import Compound
 import SwiftUI
 
-/// The lime dot for something new that has no number: an invitation, replies in a thread, or a conversation marked as unread.
+/// The dot for something new that has no number: an invitation, replies in a thread, or a conversation marked as unread.
 ///
-/// The ring keeps it visible on the light screen.
+/// It's lime on the dark screen. On the light screen, lime would shine too much, so the dot is as green as the numbers.
 struct UnreadDot: View {
     var size: CGFloat = 12
     
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.modeWithGreenHeader) private var modeWithGreenHeader
+    
     var body: some View {
         Circle()
-            .fill(Shade.lime.color)
+            .fill(isScreenDark ? Shade.lime.color : .compound.iconAccentPrimary)
             .strokeBorder(.compound.iconAccentPrimary, lineWidth: 2)
             .scaledFrame(size: size)
+    }
+    
+    /// The green header has dark colours on the light screen too.
+    private var isScreenDark: Bool {
+        (modeWithGreenHeader ?? colorScheme) == .dark
     }
 }

@@ -107,7 +107,7 @@ struct CreateRoomScreen: View {
                     .resizable()
                     .scaledToFill()
                     .scaledFrame(size: 70, relativeTo: .title)
-                    .avatarShape(context.viewState.isSpace ? .roundedRect : .circle, size: 70)
+                    .avatarShape(context.viewState.isSpace ? .roundedRect : .slanted, size: 70) // SENS
                     .overlay(alignment: .bottomTrailing) {
                         EditAvatarBadge()
                             .scaledOffset(x: 8, y: 0, relativeTo: .title)

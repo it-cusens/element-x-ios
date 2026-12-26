@@ -36,7 +36,7 @@ struct RoomHeaderView: View {
                 // the Button styling results in a view that is slightly taller than a bar item should be.
                 .padding(6)
                 .padding(.trailing, 6)
-                .glassEffect(.regular.interactive())
+                .greenHeaderCapsuleOrGlass() // SENS: was glassEffect(.regular.interactive()).
                 .roomHeaderAction(action)
         } else {
             // On iOS 18 and lower, the editor role causes an animation glitch with the back button whenever
@@ -60,7 +60,7 @@ struct RoomHeaderView: View {
                     Text(roomSubtitle)
                         .lineLimit(1)
                         .font(.compound.bodyXS)
-                        .foregroundStyle(.compound.textSecondary)
+                        .foregroundStyle(.compound.textSecondary, inGreenHeader: .white) // SENS
                 }
             }
         }
@@ -72,7 +72,7 @@ struct RoomHeaderView: View {
                 Text(roomName)
                     .lineLimit(1)
                     .font(.compound.bodyMDSemibold)
-                    .foregroundStyle(.compound.textPrimary)
+                    .foregroundStyle(.compound.textPrimary, inGreenHeader: .white) // SENS
                     .accessibilityIdentifier(A11yIdentifiers.roomScreen.name)
                 
                 if let statusEmoji = dmRecipientDetails.statusEmoji {
@@ -87,7 +87,7 @@ struct RoomHeaderView: View {
             
             if let historySharingIcon {
                 CompoundIcon(historySharingIcon, size: .xSmall, relativeTo: .compound.bodyMDSemibold)
-                    .foregroundStyle(.compound.iconInfoPrimary)
+                    .foregroundStyle(.compound.iconInfoPrimary, inGreenHeader: .white) // SENS
             }
         }
     }
@@ -96,6 +96,7 @@ struct RoomHeaderView: View {
         RoomAvatarImage(avatar: roomAvatar,
                         avatarSize: .room(on: .timeline),
                         mediaProvider: mediaProvider)
+            .ownModeInGreenHeader() // SENS
             .accessibilityIdentifier(A11yIdentifiers.roomScreen.avatar)
     }
     

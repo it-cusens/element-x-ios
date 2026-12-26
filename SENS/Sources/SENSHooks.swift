@@ -11,8 +11,15 @@ import MatrixRustSDK
 /// Element's own way to adapt the app without changing its code. The app calls this at launch.
 nonisolated extension AppHooks {
     func setUp() {
+        registerAppCoordinatorHook(SENSAppCoordinatorHook())
         registerAppSettingsHook(SENSAppSettingsHook())
         registerUserSessionHook(SENSUserSessionHook())
+    }
+}
+
+private struct SENSAppCoordinatorHook: AppCoordinatorHookProtocol {
+    func configure() {
+        SENSLook.apply()
     }
 }
 

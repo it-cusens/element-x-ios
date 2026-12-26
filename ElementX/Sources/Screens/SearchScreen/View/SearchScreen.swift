@@ -41,11 +41,12 @@ struct SearchScreen: View {
             // Rendered as content rather than a navigation title so it stays visible while the search field is focused.
             Text(L10n.actionSearch)
                 .font(.compound.headingLGBold)
-                .foregroundStyle(.compound.textPrimary)
+                .foregroundStyle(.compound.textPrimary, inGreenHeader: .white) // SENS
                 .accessibilityAddTraits(.isHeader)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 8)
+                .titleInGreenHeader() // SENS
             
             // There's nothing to switch between until the user searches for something.
             if context.viewState.isSearching {
@@ -90,6 +91,7 @@ struct SearchScreen: View {
         }
         .frame(maxHeight: .infinity, alignment: .top)
         .background(Color.compound.bgCanvasDefault)
+        .greenHeader() // SENS
         .conditionalSearchable(searchQuery: $context.searchQuery)
         .searchFocused($isSearchFieldFocused)
         .autocorrectionDisabled(true)

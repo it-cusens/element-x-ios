@@ -39,6 +39,7 @@ struct SpaceScreen: View {
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(isEditModeActive)
         .toolbar { toolbar }
+        .greenHeader() // SENS
         .sheet(isPresented: $context.isPresentingRemoveChildrenConfirmation) {
             SpaceRemoveChildrenConfirmationView(spaceName: context.viewState.space.name) {
                 context.send(viewAction: .confirmRemoveSelectedChildren)
@@ -96,7 +97,9 @@ struct SpaceScreen: View {
                 Button(L10n.actionCancel, role: .cancel) {
                     context.send(viewAction: .finishManagingChildren)
                 }
+                .greenHeaderButton(padding: 14) // SENS
             }
+            .withoutGlassInGreenHeader() // SENS
         }
         
         // Use the same trick as the RoomScreen for a leading title view that
@@ -174,7 +177,9 @@ struct SpaceScreen: View {
                     Image(systemSymbol: .ellipsis)
                 }
                 .accessibilityIdentifier(A11yIdentifiers.spaceScreen.moreMenu)
+                .greenHeaderButton() // SENS
             }
+            .withoutGlassInGreenHeader() // SENS
         }
     }
 }

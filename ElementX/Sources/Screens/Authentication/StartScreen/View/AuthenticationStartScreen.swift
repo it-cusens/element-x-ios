@@ -42,6 +42,7 @@ struct AuthenticationStartScreen: View {
                         .frame(width: geometry.size.width)
                         .padding(.bottom, geometry.safeAreaInsets.bottom > 0 ? 0 : 16)
                         .padding(.top, 8)
+                        .onStartSheet(context.viewState.mode != .addAccount) // SENS
                     
                     Spacer()
                         .frame(height: UIConstants.spacerHeight(in: geometry))
@@ -83,6 +84,7 @@ struct AuthenticationStartScreen: View {
                     
                     AuthenticationStartLogo(hideBrandChrome: context.viewState.hideBrandChrome,
                                             isOnGradient: !context.viewState.hideBrandChrome)
+                        .aboveStartLandscape() // SENS
                 }
                 
                 Spacer()

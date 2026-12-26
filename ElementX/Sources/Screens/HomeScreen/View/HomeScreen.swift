@@ -35,7 +35,7 @@ struct HomeScreen: View {
             .toolbarRole(Compound.supportsGlass ? .editor : .automatic)
             .background(Color.compound.bgCanvasDefault.ignoresSafeArea())
             .track(screen: .Home)
-            .toolbarBloom(hasSearchBar: context.viewState.isRoomListSearchEnabled)
+            .greenHeader() // SENS
             .sentryTrace("\(Self.self)")
             .sheet(item: $context.spaceFiltersViewModel) { vm in
                 ChatsSpaceFiltersScreen(context: vm.context)
@@ -71,21 +71,24 @@ struct HomeScreen: View {
                 if #available(iOS 26, *) {
                     Text(title)
                         .font(isInSidebar ? .compound.bodyLGSemibold : .compound.headingLGBold)
-                        .foregroundStyle(.compound.textPrimary)
+                        .foregroundStyle(.compound.textPrimary, inGreenHeader: .white) // SENS
                         .minimumScaleFactor(isInSidebar ? 1 : 0.6) // Allow scaling down to bodyLG if needed.
                 }
             }
+            .environment(\.colorScheme, .dark) // SENS: the side bar of an iPad doesn't pass on the header's own.
         }
         .backportSharedBackgroundVisibility(.hidden)
         
         ToolbarItem(placement: .primaryAction) {
             if #available(iOS 26, *) {
                 newRoomButton
+                    .greenHeaderButton() // SENS
             } else {
                 newRoomButton
-                    .buttonStyle(.compound(.super, size: .toolbarIcon))
+                    .buttonStyle(.compound(.tertiary, size: .toolbarIcon)) // SENS: was super, it's as quiet as the others.
             }
         }
+        .withoutGlassInGreenHeader() // SENS
         
         if context.viewState.shouldShowSpaceFilters {
             if #available(iOS 26, *) {
@@ -99,6 +102,7 @@ struct HomeScreen: View {
                 .matchedTransitionSource(id: NavigationTransitionSourceID.spaceFilters,
                                          in: navigationTransitionNamespace)
             }
+            .withoutGlassInGreenHeader() // SENS
         }
     }
     
@@ -164,6 +168,8 @@ struct HomeScreen: View {
                 if selected {
                     content
                         .buttonStyle(.compound(.primary, size: .toolbarIcon))
+                } else if #available(iOS 26, *) {
+                    content // SENS: white in the side bar, like the button beside it.
                 } else {
                     content
                         .buttonStyle(.compound(.tertiary, size: .toolbarIcon))
@@ -180,6 +186,7 @@ struct HomeScreen: View {
             .accessibilityLabel(L10n.screenRoomlistYourSpaces)
             .accessibilityAddTraits(selected ? .isSelected : [])
             .accessibilityIdentifier(A11yIdentifiers.homeScreen.spaceFilters)
+            .greenHeaderButton(isOn: selected) // SENS
         }
     }
 }

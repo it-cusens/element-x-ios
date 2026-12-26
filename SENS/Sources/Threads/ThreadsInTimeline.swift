@@ -11,9 +11,7 @@ import SwiftUI
 /// Says that there are unread replies.
 struct UnreadRepliesDot: View {
     var body: some View {
-        Circle()
-            .fill(Color.compound.iconAccentPrimary)
-            .frame(width: 10, height: 10)
+        UnreadDot(size: 10)
             .accessibilityLabel(L10n.a11yNotificationsNewMessages)
     }
 }

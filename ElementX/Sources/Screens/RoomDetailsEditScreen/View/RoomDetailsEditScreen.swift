@@ -61,7 +61,7 @@ struct RoomDetailsEditScreen: View {
                                    url: context.viewState.avatarURL,
                                    name: context.viewState.initialName,
                                    contentID: context.viewState.roomID,
-                                   shape: isSpace ? .roundedRect : .circle,
+                                   shape: isSpace ? .roundedRect : .slanted, // SENS
                                    avatarSize: .room(on: isSpace ? .editSpaceDetails : .editRoomDetails),
                                    mediaProvider: context.mediaProvider)
                 .accessibilityLabel(L10n.a11yEditAvatar)

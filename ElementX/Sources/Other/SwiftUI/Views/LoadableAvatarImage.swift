@@ -12,6 +12,7 @@ struct LoadableAvatarImage: View {
     enum Shape {
         case circle
         case roundedRect
+        case slanted // SENS
     }
     
     private let url: URL?
@@ -59,7 +60,7 @@ struct LoadableAvatarImage: View {
         avatar
             .frame(width: frameSize, height: frameSize)
             .background {
-                Color.compound.bgCanvasDefault
+                (shape == .slanted ? Color.compound.bgSubtlePrimary : .compound.bgCanvasDefault) // SENS: shows the slant behind a transparent picture.
                     .allowedDynamicRange(.standard) // Workaround an iOS 27.0 bug where full white goes HDR in a toolbar.
             }
             .avatarShape(shape, scaledSize: _frameSize)
@@ -118,6 +119,8 @@ private struct AvatarShapeModifier: ViewModifier {
             content
                 .clipShape(shape)
                 .overlay(shape.stroke(.compound.iconQuaternaryAlpha, lineWidth: 1))
+        case .slanted: // SENS
+            content.clipShape(SlantedShape())
         }
     }
 }

@@ -58,6 +58,8 @@ nonisolated struct Shade { // The system also asks for the colour of a text away
     static let pale = Shade(0x9AA69D, dark: 0x656C76, strong: (0x7F8C83, 0x808994))
     static let green = Shade(0x0C5118, dark: 0x93D184, strong: (0x083A11, 0xB4E2A8))
     static let greenOnLeaf = Shade(0x0A4214, dark: 0xA9D9A0, strong: (0x07300F, 0xC6E9BF))
+    /// For the name of a space: it should be seen, but not call for attention like the other greens.
+    static let sage = Shade(0x4B7353, dark: 0x9DB898, strong: (0x2F5637, 0xBFD3BA))
     /// Switches, cursors and the like.
     static let fern = Shade(0x2F7A3D, dark: 0x4F9F5C, strong: (0x1E6B2C, 0x6FB87A))
     /// Warnings, and what deletes something.

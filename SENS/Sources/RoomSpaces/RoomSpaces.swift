@@ -31,20 +31,37 @@ extension HomeScreenRoom {
     }
 }
 
-/// The space that a room belongs to, under the room's name.
+/// The space that a room belongs to, under the room's name, with the symbol of the tab for spaces. "Filiala" is left out, as in notifications.
 struct RoomSpaceLabel: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     
     let name: String
     
     var body: some View {
-        Text(name)
-            .font(.compound.bodyMD)
-            .foregroundStyle(.compound.textActionAccent)
-            .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 1)
-            .multilineTextAlignment(.leading)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityHidden(true) // The room's name says it already, see `nameWithSpace`.
+        HStack(spacing: 5) {
+            CompoundIcon(\.space, size: .custom(15), relativeTo: .compound.bodyMD)
+            
+            Text(name.withoutBranchWord)
+                .font(.compound.bodyMD.weight(.medium))
+                .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 1)
+                .multilineTextAlignment(.leading)
+        }
+        .foregroundStyle(Shade.ofSpace(name).color)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityHidden(true) // The room's name says it already, see `nameWithSpace`.
+    }
+}
+
+extension Shade {
+    /// The quiet colours that branches share, so that members can tell theirs from another one at a glance.
+    static let branches: [Shade] = [.onSky, .onSun, .sage, .onPeach, .onRose]
+    
+    /// The colour of a space in the room list, the same one on every device.
+    static func ofSpace(_ name: String) -> Shade {
+        // Every member is in it, so no branch looks the same.
+        guard name != "SENS General" else { return .onLilac }
+        let sum = name.unicodeScalars.reduce(0) { $0 + Int($1.value) }
+        return branches[sum % branches.count]
     }
 }
 

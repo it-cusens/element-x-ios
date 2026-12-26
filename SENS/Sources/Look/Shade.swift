@@ -26,12 +26,14 @@ nonisolated struct Shade { // The system also asks for the colour of a text away
     
     // MARK: - Surfaces
     
-    static let paper = Shade(0xFBFBF7, dark: 0x111712)
-    static let raised = Shade(0xFFFFFF, dark: 0x1B231C)
+    // In the dark, surfaces and texts have Element's own greys. With a green tint, they were too much beside the green header.
+    
+    static let paper = Shade(0xFBFBF7, dark: 0x101317)
+    static let raised = Shade(0xFFFFFF, dark: 0x1D1F24)
     /// Behind the groups of a form or a settings page.
-    static let form = Shade(0xF0F2EA, dark: 0x111712, strong: (0xE4E9DB, 0x111712))
-    static let mist = Shade(0xF0F2EA, dark: 0x1C251D, strong: (0xE4E9DB, 0x29342A))
-    static let stone = Shade(0xE4E9DB, dark: 0x29342A, strong: (0xD8DECE, 0x2F3B31))
+    static let form = Shade(0xF0F2EA, dark: 0x101317, strong: (0xE4E9DB, 0x101317))
+    static let mist = Shade(0xF0F2EA, dark: 0x1D1F24, strong: (0xE4E9DB, 0x26282D))
+    static let stone = Shade(0xE4E9DB, dark: 0x26282D, strong: (0xD8DECE, 0x2B2E33))
     /// Messages of others.
     static let received = Shade(0xEFF1E8, dark: 0x212B22, strong: (0xE4E9DB, 0x2F3B31))
     /// One's own messages.
@@ -40,7 +42,7 @@ nonisolated struct Shade { // The system also asks for the colour of a text away
     /// Behind the name in a message that mentions the member, also in their own messages.
     static let mention = Shade(0xB9D9B0, dark: 0x2F5A39, strong: (0xA9CF9E, 0x38693F))
     /// Behind a message that was just looked up, in steps that end in the colour of the screen.
-    static let lookedUp = [Shade(0xCAE2C0, dark: 0x284029), Shade(0xDFEDD8, dark: 0x1E2E1F), Shade(0xEDF4E7, dark: 0x182319), Shade(0xF4F7EF, dark: 0x141D15)]
+    static let lookedUp = [Shade(0xCAE2C0, dark: 0x24392A), Shade(0xDFEDD8, dark: 0x1B2822), Shade(0xEDF4E7, dark: 0x161E1D), Shade(0xF4F7EF, dark: 0x13181A)]
     /// The top of the screen. Everything on it has the dark screen's colours.
     static let header = Shade(0x0C5118, dark: 0x0A3D13)
     /// How much white lies over the header behind its buttons and the name of a room.
@@ -48,12 +50,12 @@ nonisolated struct Shade { // The system also asks for the colour of a text away
     
     // MARK: - Texts and icons
     
-    static let ink = Shade(0x1B2820, dark: 0xEDF2E9, strong: (0x111A14, 0xF6F9F3))
-    static let quietInk = Shade(0x56635A, dark: 0xA2B0A3, strong: (0x3C473F, 0xC4CEC4))
+    static let ink = Shade(0x1B2820, dark: 0xEBEEF2, strong: (0x111A14, 0xF2F5F7))
+    static let quietInk = Shade(0x56635A, dark: 0xA3AAB4, strong: (0x3C473F, 0xC8CED5))
     /// Texts about what isn't possible, such as writing in a room.
-    static let disabledInk = Shade(0x68756C, dark: 0x7F8E81, strong: (0x56635A, 0x97A598))
-    static let faded = Shade(0x7A877D, dark: 0x7F8E81, strong: (0x5F6B62, 0x97A598))
-    static let pale = Shade(0x9AA69D, dark: 0x66746A, strong: (0x7F8C83, 0x7F8E81))
+    static let disabledInk = Shade(0x68756C, dark: 0x808994, strong: (0x56635A, 0x9199A4))
+    static let faded = Shade(0x7A877D, dark: 0x808994, strong: (0x5F6B62, 0x9199A4))
+    static let pale = Shade(0x9AA69D, dark: 0x656C76, strong: (0x7F8C83, 0x808994))
     static let green = Shade(0x0C5118, dark: 0x93D184, strong: (0x083A11, 0xB4E2A8))
     static let greenOnLeaf = Shade(0x0A4214, dark: 0xA9D9A0, strong: (0x07300F, 0xC6E9BF))
     /// Switches, cursors and the like.
@@ -78,9 +80,9 @@ nonisolated struct Shade { // The system also asks for the colour of a text away
     
     static let button = Shade(0x0C5118, dark: 0xDCEFD5, strong: (0x083A11, 0xE9F6E4))
     static let pressedButton = Shade(0x2C6B37, dark: 0xA9C9A1)
-    static let disabledButton = Shade(0xA9B5AA, dark: 0x4B584E, strong: (0x7F8C83, 0x66746A))
+    static let disabledButton = Shade(0xA9B5AA, dark: 0x4A4F55, strong: (0x7F8C83, 0x656C76))
     /// Texts and icons on the buttons.
-    static let onGreen = Shade(0xFFFFFF, dark: 0x10170F)
+    static let onGreen = Shade(0xFFFFFF, dark: 0x101317)
     static let send = Shade(0x0C5118, dark: 0x3F924E, strong: (0x083A11, 0x3F924E))
     static let pressedSend = Shade(0x2C6B37, dark: 0x5BAE68)
     

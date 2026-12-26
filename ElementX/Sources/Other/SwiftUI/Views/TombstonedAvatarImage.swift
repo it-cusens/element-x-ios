@@ -32,7 +32,7 @@ struct TombstonedAvatarImage: View {
         .aspectRatio(1, contentMode: .fill)
         .frame(width: frameSize, height: frameSize)
         .background(Color.compound.bgCanvasDefault)
-        .clipShape(Circle())
+        .clipShape(SlantedShape()) // SENS
     }
 }
 

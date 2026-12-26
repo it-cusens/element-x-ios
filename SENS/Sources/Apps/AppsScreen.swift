@@ -39,10 +39,27 @@ struct AppsScreen: View {
     var body: some View {
         ZStack { content } // One view for all states. Otherwise each change of state would load again.
             .navigationTitle(AppsTexts["apps"])
+            .navigationBarTitleDisplayMode(Compound.supportsGlass ? .inline : .automatic)
+            .toolbar { toolbar }
+            .toolbarRole(Compound.supportsGlass ? .editor : .automatic)
+            .greenHeader()
             .task(id: scenePhase) {
                 guard scenePhase == .active else { return }
                 await memberApps.load()
             }
+    }
+    
+    /// As above the conversations. iOS 26 moves a large title along with the list, so it would be behind the green header.
+    @ToolbarContentBuilder
+    private var toolbar: some ToolbarContent {
+        if #available(iOS 26, *) {
+            ToolbarItem(placement: .title) {
+                Text(AppsTexts["apps"])
+                    .font(.compound.headingLGBold)
+                    .foregroundStyle(.compound.textPrimary, inGreenHeader: .white)
+            }
+            .sharedBackgroundVisibility(.hidden)
+        }
     }
     
     @ViewBuilder

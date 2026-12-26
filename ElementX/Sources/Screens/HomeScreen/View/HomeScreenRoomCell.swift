@@ -154,6 +154,9 @@ struct HomeScreenRoomCell: View {
                     if room.isHighlighted, room.badges.notificationCount > 0 {
                         NotificationCountBadge(count: Int(room.badges.notificationCount))
                             .accessibilityLabel(L10n.a11yNotificationsNewMessages)
+                    } else if room.isHighlighted {
+                        UnreadDot() // SENS
+                            .accessibilityLabel(L10n.a11yNotificationsNewMessages)
                     } else {
                         Circle()
                             .frame(width: 12, height: 12)

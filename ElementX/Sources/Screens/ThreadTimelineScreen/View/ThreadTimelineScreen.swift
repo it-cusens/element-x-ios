@@ -34,6 +34,7 @@ struct ThreadTimelineScreen: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbar }
             .toolbarBackground(.visible, for: .navigationBar) // Fix the toolbar's background.
+            .greenHeader() // SENS
             .navigationBarBackButtonHidden(isMessageSelectionActive)
             .timelineMediaPreview(viewModel: $context.mediaPreviewViewModel)
             .overlay(alignment: .top) {
@@ -112,7 +113,9 @@ struct ThreadTimelineScreen: View {
         } else if let threadNotifications, let isOn = threadNotifications.isOn { // SENS: The bell.
             ToolbarItem(placement: .primaryAction) {
                 ThreadNotificationsButton(isOn: isOn, isBusy: threadNotifications.isBusy, action: threadNotifications.toggle)
+                    .greenHeaderButton()
             }
+            .withoutGlassInGreenHeader()
         }
     }
 }

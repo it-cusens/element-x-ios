@@ -47,6 +47,7 @@ struct RoomCallControlsToolbar: ToolbarContent {
                         }
                         .accessibilityLabel(L10n.a11yStartCall)
                         .disabled(!viewState.canJoinCall)
+                        .greenHeaderButton(padding: 10) // SENS
                     }
                 } else {
                     ToolbarItem(placement: .primaryAction) {
@@ -56,6 +57,7 @@ struct RoomCallControlsToolbar: ToolbarContent {
                         .accessibilityLabel(L10n.a11yStartVideoCall)
                         .accessibilityIdentifier(A11yIdentifiers.roomScreen.startVideoCall)
                         .disabled(!viewState.canJoinCall)
+                        .greenHeaderButton() // SENS
                     }
                     
                     ToolbarItem(placement: .primaryAction) {
@@ -65,6 +67,7 @@ struct RoomCallControlsToolbar: ToolbarContent {
                         .accessibilityLabel(L10n.a11yStartVoiceCall)
                         .accessibilityIdentifier(A11yIdentifiers.roomScreen.startVoiceCall)
                         .disabled(!viewState.canJoinCall)
+                        .greenHeaderButton() // SENS
                     }
                 }
             } else {
@@ -74,6 +77,7 @@ struct RoomCallControlsToolbar: ToolbarContent {
                     }
                     .accessibilityLabel(L10n.a11yStartVideoCall)
                     .disabled(!viewState.canJoinCall)
+                    .greenHeaderButton() // SENS
                 }
             }
         }

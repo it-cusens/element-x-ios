@@ -144,6 +144,7 @@ struct RoomScreen: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbar }
             .toolbarBackground(.visible, for: .navigationBar) // Fix the toolbar's background.
+            .greenHeader() // SENS
             .overlay { loadingIndicator }
             .alert(item: $context.alertInfo)
             .timelineMediaPreview(viewModel: $context.mediaPreviewViewModel)
@@ -345,6 +346,7 @@ struct RoomScreen: View {
                 RoomCallControlsToolbar(viewState: context.viewState) { isVoiceCall in
                     context.send(viewAction: .displayCall(isVoiceCall: isVoiceCall))
                 }
+                .withoutGlassInGreenHeader() // SENS
             }
         }
         
@@ -366,7 +368,9 @@ struct RoomScreen: View {
                 }
                 .accessibilityLabel(L10n.commonThreads) // SENS
                 .accessibilityValue(context.viewState.hasUnreadThreads ? L10n.a11yNotificationsNewMessages : "")
+                .greenHeaderButton() // SENS
             }
+            .withoutGlassInGreenHeader() // SENS
         }
     }
 }

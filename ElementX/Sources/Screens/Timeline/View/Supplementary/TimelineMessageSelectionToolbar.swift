@@ -14,6 +14,8 @@ struct TimelineMessageSelectionToolbar: ToolbarContent {
     var body: some ToolbarContent {
         ToolbarItem(placement: .primaryAction) {
             ToolbarButton(role: .cancel, action: onCancel)
+                .greenHeaderButton() // SENS
         }
+        .withoutGlassInGreenHeader() // SENS
     }
 }

@@ -40,7 +40,7 @@ struct RoomSpaceLabel: View {
     var body: some View {
         Text(name)
             .font(.compound.bodyMD)
-            .foregroundStyle(.compound.textPrimary)
+            .foregroundStyle(.compound.textActionAccent)
             .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 1)
             .multilineTextAlignment(.leading)
             .frame(maxWidth: .infinity, alignment: .leading)

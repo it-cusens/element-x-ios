@@ -31,7 +31,7 @@ struct VerificationBadge: View {
                 .foregroundStyle(.compound.iconSuccessPrimary)
         case .verificationViolation:
             CompoundIcon(\.infoSolid, size: size, relativeTo: font)
-                .foregroundStyle(.compound.iconCriticalPrimary)
+                .foregroundStyle(.compound.iconCriticalPrimary, inGreenHeader: Shade.redInHeader.color) // SENS
         case .notVerified:
             EmptyView()
         }

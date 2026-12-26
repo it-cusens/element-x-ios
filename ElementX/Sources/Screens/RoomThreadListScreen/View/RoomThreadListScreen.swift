@@ -34,6 +34,7 @@ struct RoomThreadListScreen: View {
         .background(Color.compound.bgCanvasDefault.ignoresSafeArea())
         .navigationTitle(L10n.commonThreads)
         .navigationBarTitleDisplayMode(.inline)
+        .greenHeader() // SENS
     }
     
     private var footer: some View {

@@ -19,7 +19,7 @@ struct SpacesScreen: View {
             .toolbar { toolbar }
             .toolbarRole(Compound.supportsGlass ? .editor : .automatic)
             .background(Color.compound.bgCanvasDefault.ignoresSafeArea())
-            .toolbarBloom(hasSearchBar: false)
+            .greenHeader() // SENS
     }
     
     @ViewBuilder
@@ -121,7 +121,9 @@ struct SpacesScreen: View {
                     .accessibilityHidden(true)
             }
             .accessibilityLabel(L10n.actionCreateSpace)
+            .greenHeaderButton() // SENS
         }
+        .withoutGlassInGreenHeader() // SENS
     }
 }
 

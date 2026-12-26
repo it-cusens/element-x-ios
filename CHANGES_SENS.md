@@ -38,7 +38,10 @@ from an Element release and takes in the next one about once a month. Plan and t
 | Members add a computer or a second phone by scanning a code (Element has it switched off). The steps name an address of ours that shows the code at once, and closing the web page early no longer looks like a failure | `AddComputer.xcstrings`, `AppSettings.swift`, `QRCodeLoginScreenModels.swift`, `QRCodeLoginScreenViewModel.swift` |
 | A third tab beside the conversations with the SENS apps that the member may open. A tap opens the browser, where the member is usually signed in already ("Apps" below). The list comes from our server, so nothing here has to follow a new app | `SENS/Sources/Apps`, `UserSessionFlowCoordinator.swift`, `ClientProxy.swift` and its protocol |
 | iOS says our name, not "ElementX", when it asks whether to open the sign-in page | `SENS/override.yml`, `ElementX/SupportingFiles/Info.plist` |
-| Logo and green background on the start and confirm screens | `app-logo.imageset`, `launch-background.imageset`, `background-bottom.imageset` |
+| Our logo on the start and confirm screens | `app-logo.imageset` |
+| SENS's look: warm paper, dark green buttons, leaf green for one's own messages, and in the lists and on the threads button a small lime dot for something new without a number. Layout, sizes and fonts stay Element's ("Look" below) | `SENS/Sources/Look`, `CompoundColors.swift`, `HomeScreenRoomCell.swift`, `HomeScreenInviteCell.swift`, `RoomSpaces.swift`, `ThreadsInTimeline.swift`, `background-color.colorset`, `accent-color.colorset`, `background-bottom.imageset` |
+| A deep green header on the tabs and in conversations, threads, the list of threads and spaces, with white titles and buttons a little lighter than the green, also for joining a call. The back button is the system's, with a picture of ours for the arrow | `GreenHeader.swift` in `SENS/Sources/Look`, `HomeScreen.swift`, `SpacesScreen.swift`, `SpaceScreen.swift`, `SearchScreen.swift`, `AppsScreen.swift`, `RoomScreen.swift`, `RoomCallControlsToolbar.swift`, `ThreadTimelineScreen.swift`, `RoomThreadListScreen.swift`, `TimelineMessageSelectionToolbar.swift`, `RoomHeaderView.swift`, `JoinCallButton.swift`, `VerificationBadge.swift`, `AvatarSettingsButton.swift` |
+| Rooms have a slanted picture, like SENS's logo, and people a round one | `SlantedShape.swift` in `SENS/Sources/Look`, `LoadableAvatarImage.swift`, `RoomAvatarImage.swift`, `TombstonedAvatarImage.swift`, `CreateRoomScreen.swift`, `RoomDetailsEditScreen.swift` |
 | Compiles with Xcode 26.6 as well, for GitHub's ordinary Macs | `Backports.swift` |
 | A debug build started with `SENS_TEST_SERVER_PORT` signs in at a test server on the same computer, never at another address | `SENSConfiguration.swift` |
 | No analytics, crash reports or maps from Element's services | `Components/Secrets/Secrets.swift` |
@@ -85,6 +88,24 @@ it doesn't know yet (`VerificationMachine::receive_any_event` in `matrix-sdk-cry
 
 `SENS/Tools/check-romanian.py` lists the texts that need ours: new ones that Element has only in English or with
 "dumneavoastră", and ours that no longer fit Element's. New texts for members go past a Romanian reviewer.
+
+## Look
+
+Element's colours have names such as `bgCanvasDefault`, and `Color.compound.override` replaces them while the app runs. `SENSLook.swift`
+says which of our colours goes where, `Shade.swift` has the colours for the light and the dark screen and for "Increase Contrast".
+`ShadeTests` checks that texts can be read. Element's bubbles and the colours for people's names can't be replaced that way, so three
+constants in `CompoundColors.swift` are variables now. After an Element release, look for new names in `CompoundColorTokens`.
+
+Links stay blue. Warnings stay red, in a tone that can be read on our bubbles too.
+
+What still has Element's look: letters in place of pictures in notifications (always round there), the screen for sharing from other apps,
+the picture on the screen that asks about notifications, blocks of code in messages, the red button that takes rooms out of a space, and
+calls, which are a web page of Element's. A private chat for which somebody set a picture of its own counts as a room, so it's slanted.
+
+On an iPad only the side bar has the green header: beside it, iOS writes the time and the date in black at the top of the screen. The
+buttons in the side bar and on iOS 18 have no lighter circle, like the system's own. iOS 26 always draws dark glass behind the arrow for
+going back, so the arrow is a picture that covers it (`BackArrow`). Look at it after each new version of iOS.
+`GreenHeaderTests` fails if iOS no longer takes the picture, but it can't see the glass.
 
 ## Threads
 

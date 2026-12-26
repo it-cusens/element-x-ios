@@ -31,8 +31,9 @@ struct JoinCallButton: View {
                     .padding(.trailing, 4)
             }
             .font(.compound.bodyLG.weight(.medium))
-            .foregroundStyle(.compound.textOnSolidPrimary)
+            .foregroundStyle(.compound.textOnSolidPrimary, inGreenHeader: .white) // SENS
         }
+        .greenHeaderButton(padding: 10) // SENS: as quiet as the other buttons.
         .tint(.compound.bgActionPrimaryRest)
         .backportButtonStyleGlassProminent()
         .accessibilityLabel(L10n.a11yJoinCall)

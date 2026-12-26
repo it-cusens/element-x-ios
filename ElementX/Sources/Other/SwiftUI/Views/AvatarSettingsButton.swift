@@ -185,6 +185,7 @@ private struct AvatarButton: View {
                                 contentID: userID,
                                 avatarSize: avatarSize,
                                 mediaProvider: mediaProvider)
+                .ownModeInGreenHeader() // SENS
         }
     }
 }

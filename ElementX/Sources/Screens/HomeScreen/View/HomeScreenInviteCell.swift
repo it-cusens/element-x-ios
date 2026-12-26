@@ -147,9 +147,7 @@ struct HomeScreenInviteCell: View {
     @ViewBuilder
     private var badge: some View {
         if room.badges.isDotShown {
-            Circle()
-                .scaledFrame(size: 12)
-                .foregroundColor(.compound.iconAccentPrimary) // The badge is always green, no need to check isHighlighted here.
+            UnreadDot() // SENS
         }
     }
 }

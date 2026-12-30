@@ -320,6 +320,16 @@ struct CallView: UIViewRepresentable {
             }
         }
         
+        /// SENS: Element hides the call screen all the same. The call would go on with no way back to it.
+        nonisolated func pictureInPictureController(_ pictureInPictureController: AVPictureInPictureController, failedToStartPictureInPictureWithError error: any Error) {
+            MXLog.error("Picture in picture failed to start, going back to the call screen: \(error)")
+            Task { @MainActor in
+                viewModelContext?.send(viewAction: .pictureInPictureWillStop)
+                webViewWrapper.addMatchedSubview(webView)
+                _ = try? await evaluateJavaScript("controls.disablePip()")
+            }
+        }
+        
         nonisolated func pictureInPictureControllerWillStopPictureInPicture(_ pictureInPictureController: AVPictureInPictureController) {
             Task { await viewModelContext?.send(viewAction: .pictureInPictureWillStop) }
         }

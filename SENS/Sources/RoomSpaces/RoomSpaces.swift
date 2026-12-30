@@ -66,6 +66,16 @@ extension Shade {
     }
 }
 
+extension PlaceholderAvatarImage {
+    /// The letter in place of a space's picture, with the colours of its name in the room list. A branch has the letter of its place.
+    init(spaceName: String?, contentID: String) {
+        let shades = Shade.ofSpace(spaceName ?? contentID)
+        self.init(name: spaceName?.withoutBranchWord,
+                  contentID: contentID,
+                  color: DecorativeColor(background: shades.background.color, text: shades.text.color))
+    }
+}
+
 // MARK: - Previews
 
 struct RoomSpaceLabel_Previews: PreviewProvider {

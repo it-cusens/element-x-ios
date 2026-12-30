@@ -6,7 +6,6 @@
 // Please see LICENSE files in the repository root for full details.
 //
 
-import Compound
 import SwiftUI
 
 struct LoadableAvatarImage: View {
@@ -86,13 +85,9 @@ struct LoadableAvatarImage: View {
         }
     }
     
-    /// SENS: the letter of a space has the colours of its name in the room list, and a branch has the letter of its place.
+    /// SENS: only spaces have this shape.
     private var placeholder: PlaceholderAvatarImage {
-        guard shape == .roundedRect else { return PlaceholderAvatarImage(name: name, contentID: contentID) }
-        let shades = Shade.ofSpace(name ?? contentID)
-        return PlaceholderAvatarImage(name: name?.withoutBranchWord,
-                                      contentID: contentID,
-                                      color: DecorativeColor(background: shades.background.color, text: shades.text.color))
+        shape == .roundedRect ? PlaceholderAvatarImage(spaceName: name, contentID: contentID) : PlaceholderAvatarImage(name: name, contentID: contentID)
     }
 }
 

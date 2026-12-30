@@ -9,21 +9,28 @@ import Foundation
 import MatrixRustSDK
 
 nonisolated extension RoomEventStringBuilder {
-    /// The line for a message in a list, without its sender's name in front if the title above it is that name already. Either way, it has no links.
+    /// The line for a message in a list, without its sender's name in front if the title above it is that name already.
     func buildAttributedString(for content: TimelineItemContent, sender: TimelineItemSender, isOutgoing: Bool, isSenderInTitle: Bool) -> AttributedString? {
-        guard isSenderInTitle else {
-            return buildAttributedString(for: content, sender: sender, isOutgoing: isOutgoing)
-        }
-        let messageBuilder = RoomMessageEventStringBuilder(attributedStringBuilder: messageEventStringBuilder.attributedStringBuilder, style: .plain)
-        let builder = RoomEventStringBuilder(stateEventStringBuilder: stateEventStringBuilder, messageEventStringBuilder: messageBuilder, shouldPrefixSenderName: false)
-        return builder.buildAttributedString(for: content, sender: sender, isOutgoing: isOutgoing)
-            .map { AttributedString($0.string.trimmingCharacters(in: .whitespacesAndNewlines)) }
+        let line = buildAttributedString(for: content, sender: sender, isOutgoing: isOutgoing)
+        let prefix = "\(isOutgoing ? L10n.commonYou : sender.nameInLists): "
+        guard isSenderInTitle, let line, line.string.hasPrefix(prefix) else { return line }
+        return AttributedString(String(line.string.dropFirst(prefix.count)))
     }
 }
 
 nonisolated extension RoomInfo {
-    /// Whether the title is this person's name, as in a private chat. Not if the chat was given a name of its own or has a third person in it.
-    func isTitled(withNameOf userID: String) -> Bool {
-        isDirect && (rawName ?? "").isEmpty && activeMembersCount <= 2 && heroes.map(\.userId) == [userID]
+    /// Whether the title is this person's name, letter for letter, as in a private chat.
+    ///
+    /// The title can also be a name or an address that someone gave the chat. For a stranger without a name it is only a part of their address.
+    /// The name in front of the message is then the only sign of who wrote it, so it has to stay.
+    func isTitled(withNameOf sender: TimelineItemSender) -> Bool {
+        isDirect && activeMembersCount <= 2 && heroes.map(\.userId) == [sender.id] && displayName == sender.nameInLists
+    }
+}
+
+private nonisolated extension TimelineItemSender {
+    /// The name that `RoomEventStringBuilder` puts in front of a message.
+    var nameInLists: String {
+        disambiguatedDisplayName ?? id
     }
 }

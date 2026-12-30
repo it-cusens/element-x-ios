@@ -12,9 +12,9 @@ import SwiftUI
 struct PlaceholderAvatarImage: View {
     @Environment(\.redactionReasons) private var redactionReasons
     
-    private let textForImage: String
+    let textForImage: String // SENS: not private, for the tests
     private let contentID: String
-    private let color: DecorativeColor? // SENS
+    let color: DecorativeColor? // SENS
     
     var body: some View {
         GeometryReader { geometry in

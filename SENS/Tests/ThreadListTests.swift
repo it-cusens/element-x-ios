@@ -40,15 +40,19 @@ struct ThreadListTests {
         #expect(item.latestMessageDetails?.message?.string == "\(L10n.commonYou): \(Message.text.words)")
     }
     
+    @Test("What someone does keeps their name, because the sentence starts with it")
+    func emote() throws {
+        let content = makeContent(.message(content: .init(msgType: .emote(content: .init(body: "vine și ea", formatted: nil)), body: "vine și ea", isEdited: false, mentions: nil)))
+        let item = try #require(makeItem(root: content, latest: nil))
+        #expect(item.rootMessageDetails.message?.string == L10n.commonEmote("Maria Pop", "vine și ea"))
+    }
+    
     @Test("The first message has no formatting, no links and no empty lines at its start")
     func formatting() throws {
         let body = "\n\nVezi https://cusens.eu"
         let html = FormattedBody(format: .html, body: "<p></p><p><b>Vezi</b> <a href=\"https://cusens.eu\">https://cusens.eu</a></p>")
-        let item = try #require(makeItem(root: makeContent(.message(content: .init(msgType: .text(content: .init(body: body, formatted: html)),
-                                                                                   body: body,
-                                                                                   isEdited: false,
-                                                                                   mentions: nil))),
-                                         latest: nil))
+        let content = makeContent(.message(content: .init(msgType: .text(content: .init(body: body, formatted: html)), body: body, isEdited: false, mentions: nil)))
+        let item = try #require(makeItem(root: content, latest: nil))
         #expect(item.rootMessageDetails.message == AttributedString("Vezi https://cusens.eu"))
         #expect(item.latestMessageDetails == nil)
     }
@@ -58,7 +62,7 @@ struct ThreadListTests {
     private static let ownUserID = "@me:example.com"
     
     enum Message: CaseIterable {
-        case text, picture, pictureWithText, sticker, poll, eventCard, deleted, locked
+        case text, picture, pictureWithText, gallery, galleryWithText, sticker, poll, eventCard, deleted, locked
         
         private static let card = EventCard(title: "Ședința filialei", start: Date(timeIntervalSince1970: 4_102_444_800), timeZone: .romania, place: "Sediul")
         
@@ -67,6 +71,8 @@ struct ThreadListTests {
             case .text: "Ne vedem joi la sediu."
             case .picture: L10n.commonImage
             case .pictureWithText: "\(L10n.commonImage) - Afișul nou"
+            case .gallery: L10n.commonGallery
+            case .galleryWithText: "\(L10n.commonGallery) - De la cort"
             case .sticker: L10n.commonSticker
             case .poll: L10n.commonPollSummary("Joi sau vineri?")
             case .eventCard: Self.card.words
@@ -80,6 +86,8 @@ struct ThreadListTests {
             case .text: makeContent(.message(content: .init(msgType: .text(content: .init(body: words, formatted: nil)), body: words, isEdited: false, mentions: nil)))
             case .picture: makeContent(picture(caption: nil))
             case .pictureWithText: makeContent(picture(caption: "Afișul nou"))
+            case .gallery: makeContent(gallery(caption: ""))
+            case .galleryWithText: makeContent(gallery(caption: "De la cort"))
             case .sticker: makeContent(.sticker(body: "", info: Self.info, source: MediaSourceSDKMock()))
             case .poll: makeContent(poll("Joi sau vineri?", answers: [.init(id: "1", text: "Joi"), .init(id: "2", text: "Vineri")]))
             case .eventCard: makeContent(poll(Self.card.words, answers: EventCard.Answer.allCases.map { .init(id: $0.rawValue, text: $0.words) }))
@@ -93,6 +101,11 @@ struct ThreadListTests {
         private func picture(caption: String?) -> MsgLikeKind {
             let picture = ImageMessageContent(filename: "afis.png", caption: caption, formattedCaption: nil, source: MediaSourceSDKMock(), info: nil)
             return .message(content: .init(msgType: .image(content: picture), body: caption ?? "afis.png", isEdited: false, mentions: nil))
+        }
+        
+        private func gallery(caption: String) -> MsgLikeKind {
+            let pictures = Array(repeating: GalleryItemType.other(itemtype: "test", body: ""), count: 3)
+            return .message(content: .init(msgType: .gallery(content: .init(body: caption, formatted: nil, itemtypes: pictures)), body: caption, isEdited: false, mentions: nil))
         }
         
         private func poll(_ question: String, answers: [PollAnswer]) -> MsgLikeKind {

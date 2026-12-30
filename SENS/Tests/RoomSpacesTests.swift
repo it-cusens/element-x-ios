@@ -63,6 +63,15 @@ struct RoomSpacesTests {
         #expect(Shade.otherSpaces.allSatisfy { $0.text.uiColor !== general.text.uiColor && $0.background.uiColor !== general.background.uiColor })
     }
     
+    @Test("The letter in place of a space's picture is the one of a branch's place, or the first one of the name or ID", arguments: [
+        ("Filiala Cluj", "C", Shade.branch), ("Filiala Prahova", "P", .branch), ("SENS General", "S", .onLilac), ("Comisie Exemplu", "C", .onSun), (nil, "A", .onPeach)
+    ] as [(String?, String, Shade)])
+    func letters(name: String?, letter: String, shade: Shade) {
+        let placeholder = PlaceholderAvatarImage(spaceName: name, contentID: "!abc:example.com")
+        #expect(placeholder.textForImage == letter)
+        #expect(placeholder.color?.text == shade.color)
+    }
+    
     @Test("The room list shows each room's space, except for private chats, and follows when a space is joined, renamed or left")
     mutating func roomList() async throws {
         let spaces = CurrentValueSubject<[SpaceServiceFilter], Never>([])

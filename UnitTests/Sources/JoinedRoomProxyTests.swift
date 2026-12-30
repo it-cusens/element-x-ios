@@ -89,6 +89,24 @@ struct JoinedRoomProxyTests {
         #expect(permalink.absoluteString == expectedURL)
     }
     
+    // SENS
+    @Test("New names, new pictures and joining don't show up between the messages, wherever a conversation opens")
+    func hiddenMemberEvents() async throws {
+        let roomProxy = try await makeSubscribedRoom(members: []).proxy
+        _ = await roomProxy.timelineFocusedOnEvent(eventID: "$event", numberOfEvents: 10)
+        
+        let filters = room.timelineWithConfigurationConfigurationReceivedInvocations.map(\.filter)
+        #expect(filters.count == 2)
+        for filter in filters {
+            guard case .eventFilter(filter: .exclude(let conditions)) = filter else {
+                Issue.record("Nothing is left out")
+                continue
+            }
+            #expect(conditions.contains(.profileChange))
+            #expect(conditions.contains(.membershipChange(.join)))
+        }
+    }
+    
     // MARK: - Helpers
     
     private enum TestError: Error {

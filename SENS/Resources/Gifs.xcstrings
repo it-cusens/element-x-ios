@@ -1,0 +1,60 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "giphy_sees" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "GIPHY sees what you search for, but not your messages." } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "GIPHY vede ce cauți, dar nu și mesajele tale." } }
+      }
+    },
+    "no_answer" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The GIFs didn't load. Check your internet connection and try again." } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "GIF-urile nu s-au încărcat. Verifică dacă ai internet și încearcă din nou." } }
+      }
+    },
+    "not_loaded" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The GIF didn't load. Tap to try again." } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "GIF-ul nu s-a încărcat. Atinge ca să încerci din nou." } }
+      }
+    },
+    "nothing_found" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "No GIFs found. Try another word." } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Nu am găsit niciun GIF. Încearcă alt cuvânt." } }
+      }
+    },
+    "play" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Plays the GIF" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Pornește GIF-ul" } }
+      }
+    },
+    "search" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Search GIPHY" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Caută pe GIPHY" } }
+      }
+    },
+    "send" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Send a GIF" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Trimite un GIF" } }
+      }
+    },
+    "stop" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Stops the GIF" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Oprește GIF-ul" } }
+      }
+    },
+    "too_many_searches" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "There were too many GIF searches in SENS Chat in the last hour. Try again a little later." } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "S-au căutat prea multe GIF-uri în SENS Chat în ultima oră. Încearcă din nou puțin mai târziu." } }
+      }
+    }
+  },
+  "version" : "1.0"
+}

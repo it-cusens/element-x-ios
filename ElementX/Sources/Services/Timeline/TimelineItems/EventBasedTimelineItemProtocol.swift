@@ -66,6 +66,8 @@ nonisolated extension EventBasedTimelineItemProtocol {
         switch self {
         case is VoiceMessageRoomTimelineItem:
             return L10n.commonVoiceMessage
+        case _ where isGIF: // SENS
+            return "GIF"
         default:
             return body.trimmingCharacters(in: .whitespacesAndNewlines)
         }

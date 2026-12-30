@@ -337,6 +337,8 @@ private extension EventBasedTimelineItemProtocol {
             return properties.replyDetails != nil || properties.isThreaded || hasMediaCaption ? defaultColor : nil
         case is StickerRoomTimelineItem:
             return nil
+        case _ where isGIF: // SENS
+            return properties.replyDetails != nil || properties.isThreaded ? defaultColor : nil
         default:
             return defaultColor
         }
@@ -367,6 +369,8 @@ private extension EventBasedTimelineItemProtocol {
         case is LiveLocationRoomTimelineItem:
             return properties.replyDetails != nil ||
                 properties.isThreaded ? defaultInsets : .zero
+        case _ where isGIF: // SENS
+            return properties.replyDetails != nil || properties.isThreaded ? defaultInsets : .zero
         default:
             return defaultInsets
         }
@@ -375,6 +379,8 @@ private extension EventBasedTimelineItemProtocol {
     var contentCornerRadius: CGFloat {
         switch self {
         case is ImageRoomTimelineItem, is VideoRoomTimelineItem, is LocationRoomTimelineItem, is LiveLocationRoomTimelineItem:
+            return properties.replyDetails != nil || properties.isThreaded ? 8 : .zero
+        case _ where isGIF: // SENS
             return properties.replyDetails != nil || properties.isThreaded ? 8 : .zero
         default:
             return .zero

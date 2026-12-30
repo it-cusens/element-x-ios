@@ -46,12 +46,12 @@ struct ConfirmationsInTimelineTests {
     func menuOfRequest() throws {
         let poll = Poll.mockConfirmation(votes: ["@ana:example.com"], createdByAccountOwner: true)
         let menu = try #require(makeActions(for: PollRoomTimelineItem.mock(poll: poll)))
-        #expect(!menu.actions.contains(where: \.isEndPoll))
+        #expect(menu.actions.contains(where: \.isEndPoll) == false)
         #expect(menu.secondaryActions.contains(.redact(isMedia: false)))
-        #expect(!menu.actions.contains(where: \.isAskForConfirmation))
+        #expect(menu.actions.contains(where: \.isAskForConfirmation) == false)
         
         let otherMenu = try #require(makeActions(for: PollRoomTimelineItem.mock(poll: .disclosed(createdByAccountOwner: true))))
-        #expect(otherMenu.actions.contains(where: \.isEndPoll))
+        #expect(otherMenu.actions.contains(where: \.isEndPoll) == true)
     }
     
     @Test("Members can ask for their own messages in the conversation, not in threads and not where it isn't offered")

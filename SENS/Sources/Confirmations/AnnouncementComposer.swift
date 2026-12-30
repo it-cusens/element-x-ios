@@ -133,7 +133,7 @@ private struct AnnouncementModifier: ViewModifier {
 }
 
 /// "Ask people to confirm" in the menu beside the composer, for the message in it. There's none in threads.
-struct AnnouncementButton: View {
+struct ReadConfirmationButton: View {
     let composer: ComposerToolbarViewState
     
     @Environment(AnnouncementComposer.self) private var announcementComposer: AnnouncementComposer?

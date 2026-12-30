@@ -100,6 +100,7 @@ final class ConfirmationsTests {
         
         let request = try #require(sent.last?.content)
         #expect(request["m.relates_to"] == nil)
+        #expect(request["msgtype"] as? String == "m.notice") // The announcement notifies everyone, so the request doesn't.
         #expect(request["org.matrix.msc1767.text"] as? String == "Confirmă că ai citit: „Salut”\n1. Am citit")
         let poll = try #require(request["org.matrix.msc3381.poll.start"] as? [String: Any])
         #expect(poll["max_selections"] as? Int == 1)
@@ -114,6 +115,7 @@ final class ConfirmationsTests {
         #expect(sent.map(\.type) == ["org.matrix.msc3381.poll.start"])
         let relation = try #require(sent.first?.content["m.relates_to"] as? [String: [String: String]])
         #expect(relation == ["m.in_reply_to": ["event_id": "$message"]])
+        #expect(sent.first?.content["msgtype"] == nil) // Nothing else says that there's something to confirm.
     }
     
     @Test("The author hears whether the announcement itself went out")

@@ -88,18 +88,22 @@ private nonisolated extension String {
 private nonisolated struct Content: Encodable {
     let poll: PollStart
     let text: String
+    /// That of a notice for a poll right below its announcement, so that it doesn't notify everyone a second time.
+    let messageType: String?
     /// Makes the poll an answer to the announcement, so that every app shows what it's about.
     let relation: [String: [String: String]]?
     
     init(poll: PollStart, eventID: String?) {
         self.poll = poll
         text = poll.inWords
+        messageType = eventID == nil ? "m.notice" : nil
         relation = eventID.map { ["m.in_reply_to": ["event_id": $0]] }
     }
     
     enum CodingKeys: String, CodingKey {
         case poll = "org.matrix.msc3381.poll.start"
         case text = "org.matrix.msc1767.text"
+        case messageType = "msgtype"
         case relation = "m.relates_to"
     }
 }

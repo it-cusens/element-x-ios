@@ -268,6 +268,10 @@ author's app also shows who hasn't: everyone who is in the conversation now, wit
 (`/_synapse/client/eu.cusens/room_branches`, role `matrix` in the servers' repository), because Matrix shows the members of a space only
 to those who are in it. It answers whoever writes in an announcement room. Without an answer, the list is by name.
 
+An announcement notifies once. The request right below it has the `msgtype` of a notice, for which Matrix's own rules don't notify, unless
+someone switched notifications for bots on. A request for an older message notifies like every poll, if the server has Matrix's rules for polls
+(MSC3930).
+
 When an old message is opened from the pinned ones or from a link, only the part around it is loaded, and later confirmations are missing
 from the poll. Then the card asks our server for all of them (Matrix's own `/relations`). In an encrypted room it can't, and the card
 says what to do instead of showing a wrong number.
@@ -281,8 +285,6 @@ Known limits:
 - Element's old app for the iPhone (Element Classic) doesn't show a poll with a single answer. The announcement still shows there.
 - An announcement and its request are two messages. If the connection fails in between, the author is told how to ask again. When the
   server's answer gets lost, the app can't know whether they were sent, so it says what to look for before trying again.
-- Without encryption, a poll sends no notification. The announcement sends the usual one, so only a later request goes unnoticed. In
-  encrypted groups the request is a second notification, "Poll: …".
 - In groups where everyone writes, everyone can ask, also several times for the same message.
 - Not for voice messages and locations. Element's list of all polls shows the request with the count only.
 

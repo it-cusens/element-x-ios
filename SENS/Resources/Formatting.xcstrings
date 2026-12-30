@@ -1,0 +1,54 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "bold" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Bold" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Îngroșat" } }
+      }
+    },
+    "bulleted_list" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Bulleted list" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Listă cu puncte" } }
+      }
+    },
+    "format" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Format" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Formatează" } }
+      }
+    },
+    "italic" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Italic" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Cursiv" } }
+      }
+    },
+    "link" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Link" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Link" } }
+      }
+    },
+    "numbered_list" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Numbered list" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Listă numerotată" } }
+      }
+    },
+    "strikethrough" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Strikethrough" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Tăiat cu o linie" } }
+      }
+    },
+    "underline" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Underline" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Subliniat" } }
+      }
+    }
+  },
+  "version" : "1.0"
+}

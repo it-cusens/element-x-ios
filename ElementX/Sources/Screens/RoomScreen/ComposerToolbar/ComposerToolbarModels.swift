@@ -49,6 +49,8 @@ enum ComposerToolbarViewAction {
     case attach(ComposerAttachmentType)
     case handlePasteOrDrop(providers: [NSItemProvider])
     case enableTextFormatting
+    case formatSelection(FormatType) // SENS
+    case closeTextFormatting // SENS
     case composerAction(action: ComposerAction)
     case selectedSuggestion(_ suggestion: SuggestionItem)
     
@@ -87,6 +89,12 @@ struct ComposerToolbarViewState: BindableState {
     var keyCommands: [WysiwygKeyCommand] = []
     
     var bindings: ComposerToolbarViewStateBindings
+    
+    // SENS: the bar can be closed while the message keeps its formatting.
+    var formatting = FormattingState()
+    var showsFormattingBar: Bool {
+        bindings.composerFormattingEnabled && !formatting.isBarClosed
+    }
     
     var isUploading: Bool {
         switch composerMode {

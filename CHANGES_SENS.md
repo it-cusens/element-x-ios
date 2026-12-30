@@ -46,6 +46,7 @@ from an Element release and takes in the next one about once a month. Plan and t
 | In an account without rooms, or with only a space, such as a volunteer's before the first invitation, a link to a room no longer shows "Loading" until the app is started again. Element is repairing this too (issue 6720): then ours can go | `SENS/Sources/AccountWithoutRooms.swift`, one place in `ClientProxy.swift` |
 | Our logo on the start and confirm screens | `app-logo.imageset` |
 | SENS's look: warm paper, dark green buttons, leaf green for one's own messages, and in the lists and on the threads button a small dot for something new without a number, lime on the dark screen. The dark screen keeps Element's neutral background. Layout, sizes and fonts stay Element's ("Look" below) | `SENS/Sources/Look`, `CompoundColors.swift`, `HomeScreenRoomCell.swift`, `HomeScreenInviteCell.swift`, `RoomSpaces.swift`, `ThreadsInTimeline.swift`, `background-color.colorset`, `accent-color.colorset`, `background-bottom.imageset` |
+| "Search in conversation" on a conversation's details page finds messages back to the first one, in encrypted conversations too. It works without diacritics, with unfinished words and with other endings ("sedinta cluj" finds "ședințele din Cluj"). The search tab finds messages by the same words now, but still only those of the last three months ("Search in a conversation" below) | `SENS/Sources/SearchInRoom`, `RoomDetailsScreen`, `RoomFlowCoordinator.swift` and its state machine, `SpaceSettingsFlowCoordinator.swift`, `JoinedRoomProxy.swift` and its protocol, `SearchServiceProxy.swift` |
 | A deep green header on the tabs and in conversations, threads, the list of threads and spaces, with white titles and buttons a little lighter than the green, also for joining a call. The back button is the system's, with a picture of ours for the arrow | `GreenHeader.swift` in `SENS/Sources/Look`, `HomeScreen.swift`, `SpacesScreen.swift`, `SpaceScreen.swift`, `SearchScreen.swift`, `AppsScreen.swift`, `RoomScreen.swift`, `RoomCallControlsToolbar.swift`, `ThreadTimelineScreen.swift`, `RoomThreadListScreen.swift`, `TimelineMessageSelectionToolbar.swift`, `RoomHeaderView.swift`, `JoinCallButton.swift`, `VerificationBadge.swift`, `AvatarSettingsButton.swift` |
 | Rooms have a slanted picture, like SENS's logo, and people a round one | `SlantedShape.swift` in `SENS/Sources/Look`, `LoadableAvatarImage.swift`, `RoomAvatarImage.swift`, `TombstonedAvatarImage.swift`, `CreateRoomScreen.swift`, `RoomDetailsEditScreen.swift` |
 | The start screen shows the landscape from SENS Participă, with the buttons on a sheet in front of it | `StartSheet.swift` in `SENS/Sources/Look`, `SENS/Resources/Look.xcassets`, `AuthenticationStartScreen.swift`, `launch-background.imageset` |
@@ -189,6 +190,30 @@ Known limits:
 - Suggestions after "@" and "#", adding rooms to a space, and the list of public rooms work as in Element.
 - Suggestions in the iPhone's share menu from before this version have no branch until someone writes in the chat again.
 - A long office can be cut off with "…" in the lists where one picks a chat or a person. The search tab and the profile show all of it.
+
+## Search in a conversation
+
+The app reads the conversation back, 250 messages at a time, and compares the words itself. The server only sees that older messages
+are loaded and which one is opened, never what somebody looks for. It stops when it has found 30 messages, goes on when the member scrolls down to them, and
+pauses while another screen covers the results.
+
+- A message has to have all the words. Which endings belong together is in `MessageSearch.swift`: rules for nouns and adjectives, no list
+  of words. Verbs are mostly found by their beginning ("trimit" doesn't find "trimis"), and "om" doesn't find "oameni".
+- Names of files, captions, and the questions and answers of polls count too. What's inside files and voice messages doesn't.
+- The search tab asks the SDK's index of all conversations. That one only knows words that are spelled the same, any one of them is
+  enough, and it fails at "19:00". So `SearchServiceProxy.swift` passes on a text that asks for all words in all their forms and
+  spellings (`MessageSearch+Index.swift`). It isn't logged, also not in errors.
+- A reply in a thread opens right on top of the results, everything else in the conversation, which opens there once more.
+
+Known limits:
+
+- Messages for which the phone has no key can't be searched. The app says how many there are, without those from before the member joined.
+- Once its cache is empty, the phone has to load older messages from the server again. Without internet, the app says so.
+- What was read stays in the phone's encrypted cache, as if the member had scrolled up. So the open conversation below has the older
+  messages too, and the search tab finds them as well.
+- In long words, the search tab goes by the beginning only: there, "comisia" also finds "comision".
+
+After an Element release, check if the SDK's index can fold diacritics or be asked for one conversation (`matrix-sdk-search`).
 
 ## Send later
 

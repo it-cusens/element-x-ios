@@ -159,6 +159,8 @@ class RoomDetailsScreenViewModel: RoomDetailsScreenViewModelType, RoomDetailsScr
         case .processTapPinnedEvents:
             analyticsService.trackInteraction(name: .PinnedMessageRoomInfoButton)
             actionsSubject.send(.displayPinnedEventsTimeline)
+        case .processTapSearch: // SENS
+            actionsSubject.send(.displaySearch)
         case .processTapMediaEvents:
             actionsSubject.send(.displayMediaEventsTimeline)
         case .processTapRequestsToJoin:

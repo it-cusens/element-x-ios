@@ -1,0 +1,89 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "search_complete" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Searched the whole conversation." } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Am căutat în toată conversația." } }
+      }
+    },
+    "search_failed" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "We couldn't load the older messages, so we only searched the ones on this device. Check your internet connection and try again." } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "N-am putut încărca mesajele mai vechi, așa că am căutat doar în cele de pe acest dispozitiv. Verifică dacă ai internet și încearcă din nou." } }
+      }
+    },
+    "search_hint" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Type one or more words. Accents don't matter, and the beginning of a word is enough: “sedin” finds “ședința”." } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Scrie unul sau mai multe cuvinte. Merge și fără diacritice sau doar cu începutul cuvântului: „sedin” găsește „ședința”." } }
+      }
+    },
+    "search_in_room" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Search in conversation" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Caută în conversație" } }
+      }
+    },
+    "search_in_thread" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Thread reply" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Răspuns într-un fir de discuție" } }
+      }
+    },
+    "search_nothing_found" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "No messages with “%1$@”" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Niciun mesaj cu „%1$@”" } }
+      }
+    },
+    "search_nothing_found_message" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Searched the whole conversation. Try another word, or just the beginning of a word." } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Am căutat în toată conversația. Încearcă alt cuvânt sau doar începutul cuvântului." } }
+      }
+    },
+    "search_reading" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Still searching. Reached the messages from %1$@." } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Caut în continuare. Am ajuns la mesajele din %1$@." } }
+      }
+    },
+    "search_unreadable" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "%#@count@" },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : { "stringUnit" : { "state" : "translated", "value" : "%arg message can't be read on this device, so it couldn't be searched." } },
+                  "other" : { "stringUnit" : { "state" : "translated", "value" : "%arg messages can't be read on this device, so they couldn't be searched." } }
+                }
+              }
+            }
+          }
+        },
+        "ro" : {
+          "stringUnit" : { "state" : "translated", "value" : "%#@count@" },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "few" : { "stringUnit" : { "state" : "translated", "value" : "%arg mesaje nu pot fi citite pe acest dispozitiv, așa că n-am putut căuta în ele." } },
+                  "one" : { "stringUnit" : { "state" : "translated", "value" : "Un mesaj nu poate fi citit pe acest dispozitiv, așa că n-am putut căuta în el." } },
+                  "other" : { "stringUnit" : { "state" : "translated", "value" : "%arg de mesaje nu pot fi citite pe acest dispozitiv, așa că n-am putut căuta în ele." } }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

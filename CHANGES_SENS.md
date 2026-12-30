@@ -39,7 +39,7 @@ from an Element release and takes in the next one about once a month. Plan and t
 | "Send later": holding the send button, or "+", schedules a message for a time in the next 24 hours. A line above the composer leads to the room's scheduled messages, to change or cancel them. A row in the settings leads to those of all rooms, to change their time or cancel them. One that the server didn't send says so there | `SENS/Sources/SendLater`, `ComposerToolbar.swift`, `RoomAttachmentPicker.swift`, `RoomScreen.swift`, `RoomScreenCoordinator.swift`, `SettingsScreen.swift` and its coordinator, `AccountSettings.swift`, `ClientProxy.swift` and its protocol |
 | Event cards: "Event" under "+" sends a meeting with its time, place, link to join online and details, and members answer "I'm coming" or "I can't" on the card. Everyone sees who's coming. Whoever made the card can change or cancel it, and the others are told. "Add to calendar" opens Apple's own page | `SENS/Sources/Events`, `Events.xcstrings`, `PollRoomTimelineItem.swift`, `PollView.swift`, `RoomTimelineItemFactory.swift`, `RoomEventStringBuilder.swift`, `TimelineItemMenuActionProvider.swift`, `TimelineModels.swift`, `TimelineViewModel.swift`, `TimelineView.swift`, `RoomAttachmentPicker.swift`, `RoomScreenCoordinator.swift`, `RoomFlowCoordinator.swift`, `ClientProxy.swift` and its protocol |
 | "Ask people to confirm" under "+", or in the menu of one's own message: the readers confirm an announcement with one tap on "I've read it", and its author sees how many have, and who hasn't yet, by branch ("Confirmations" below) | `SENS/Sources/Confirmations`, `PollStart.swift` in `SENS/Sources/Events`, `Confirmations.xcstrings`, `PollView.swift`, `PollRoomTimelineItem.swift`, `PollRoomTimelineView.swift`, `RoomTimelineItemFactory.swift`, `RoomEventStringBuilder.swift`, `TimelineItemMenuAction.swift`, `TimelineItemMenuActionProvider.swift`, `TimelineInteractionHandler.swift`, `TimelineModels.swift`, `TimelineViewModel.swift`, `TimelineView.swift`, `TimelineItemBubbledStylerView.swift`, `RoomAttachmentPicker.swift`, `RoomScreenCoordinator.swift`, `ClientProxy.swift` and its protocol |
-| A "GIF" button in the message box while it's empty, with a search at GIPHY. GIFs play in the conversation, other apps show a link ("GIFs" below) | `SENS/Sources/Gifs`, `Gifs.xcstrings`, `ComposerToolbar.swift` with its models and view model, `RoomTimelineItemView.swift`, `RoomTimelineItemFactory.swift`, `EventBasedTimelineItemProtocol.swift`, `TimelineItemBubbledStylerView.swift`, `TimelineItemSendInfoLabel.swift`, `Info.plist`, `SENS/override.yml` |
+| A "GIF" button in the message box while it's empty, with a search at GIPHY. GIFs play in the conversation, other apps show a link ("GIFs" below) | `SENS/Sources/Gifs`, `Gifs.xcstrings`, `ComposerToolbar.swift` with its models and view model, `MessageComposer.swift`, `TimelineItemMenuActionProvider.swift`, `SearchScreenModels.swift`, `RoomTimelineItemView.swift`, `RoomTimelineItemFactory.swift`, `EventBasedTimelineItemProtocol.swift`, `TimelineItemBubbledStylerView.swift`, `TimelineItemSendInfoLabel.swift`, `Info.plist`, `SENS/override.yml` |
 | The stickers kept in the space SENS General can be sent in private chats too, and stickers from the iPhone's keyboard arrive as pictures instead of empty ("Stickers" below) | `SENS/Sources/Stickers`, `ImagePackProvider.swift`, `ClientProxy.swift`, `MessageComposerTextField.swift`, `MediaUploadingPreprocessor.swift` |
 | Members add a computer or a second phone by scanning a code (Element has it switched off). The steps name an address of ours that shows the code at once, and closing the web page early no longer looks like a failure | `AddComputer.xcstrings`, `AppSettings.swift`, `QRCodeLoginScreenModels.swift`, `QRCodeLoginScreenViewModel.swift` |
 | A third tab beside the conversations with the SENS apps that the member may open. A tap opens the browser, where the member is usually signed in already ("Apps" below). The list comes from our server, so nothing here has to follow a new app | `SENS/Sources/Apps`, `UserSessionFlowCoordinator.swift`, `ClientProxy.swift` and its protocol |
@@ -322,25 +322,30 @@ A GIF is an ordinary message: its text is GIPHY's address with the size behind i
 the word "GIF". So the conversation list, notifications and other apps say "GIF" by themselves, and only our app plays it. GIPHY allows
 neither copies nor a server in between: each phone asks GIPHY itself, for the search and for each GIF, and keeps nothing after it's closed.
 
-The key is a build setting and never in the repository. Without it there's no button, and GIFs from others still play:
+The key is a build setting and never in the repository. Without it there's no button, and GIFs from others still play. Keep it in a file
+outside the repository, because a setting given in the command itself also stands in the build's log:
 
 ```bash
-xcodebuild … GIPHY_API_KEY="$(cat <file with the key>)"
+echo "GIPHY_API_KEY = <key>" > <file>.xcconfig
+xcodebuild … -xcconfig <file>.xcconfig
 ```
 
 A free key allows 100 requests an hour for all phones together. So the app asks once when the search opens and once per search, never
 while someone types, and says so in plain words when they're used up. The mark "Powered By GIPHY", the order of the results and the
 addresses have to stay as they are, or GIPHY can take the key back.
 
-Only addresses at GIPHY's own servers for pictures count as a GIF, and at most 10 MB are loaded. With "Reduce Motion" a GIF stands still
-until it's tapped. Whoever hides pictures in the settings loads nothing from GIPHY before a tap.
+Only addresses at GIPHY's own servers for pictures count as a GIF, also after a redirect, and at most 10 MB and 2000 pixels a side are
+loaded. If the HTML says something else than "GIF", the message stays a text, because other apps would show that. The requests have no
+cookies and don't name our app. With "Reduce Motion" a GIF stands still until it's tapped. Whoever hides pictures in the settings loads
+nothing from GIPHY before a tap.
 
 Known limits:
 
-- GIPHY sees the internet address of everyone whose phone plays a GIF, and the search words of whoever searches. The privacy notice has
-  to say so.
+- GIPHY sees the internet address of everyone whose phone plays a GIF, and the search words of whoever searches. Its addresses have
+  parameters of their own, by which it could tell that several people opened the same GIF. The privacy notice has to say so.
 - Whoever builds the app can read the key in it, as in every app with GIPHY.
 - A GIF can't be edited, only deleted. If GIPHY takes it down, the message says that it couldn't be loaded.
+- While the bar for formatting is open there's no button.
 - Element on the web and on Android shows the link.
 
 ## Stickers
@@ -355,6 +360,8 @@ with nothing behind them. That also keeps them encrypted, unlike the stickers of
 Known limits:
 
 - A moving sticker from the keyboard stands still.
+- A sticker from the keyboard doesn't answer a message, like every picture that is sent from there. In the text of a picture it's taken out
+  and not sent, and in a message with formatting Element still loses it.
 - Element on the web and on Android shows the stickers and can't send them.
 
 ## Apps

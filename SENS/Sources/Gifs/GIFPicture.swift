@@ -6,6 +6,7 @@
 //
 
 import Compound
+import ImageIO
 import Kingfisher
 import SwiftUI
 
@@ -16,11 +17,18 @@ struct GIFPicture: View {
     var onSize: (CGSize) -> Void = { _ in }
     var onFailure: () -> Void = { }
     
+    @State private var player = Player()
+    
     var body: some View {
         KFAnimatedImage(gif.url)
             .targetCache(GIFLoader.memory)
             .cacheMemoryOnly()
             .downloader(GIFLoader.downloader)
+            .redirectHandler { redirect in
+                // Only to GIPHY, or a sender could learn from another server who reads the message.
+                let address = redirect.newRequest.url?.absoluteString ?? ""
+                redirect.completionHandler(GIFLink(address: address, size: nil) == nil ? nil : redirect.newRequest)
+            }
             .cancelOnDisappear(true)
             .placeholder { Color.compound.bgSubtleSecondary }
             .onSuccess { onSize($0.image.size) }
@@ -28,16 +36,31 @@ struct GIFPicture: View {
                 guard !error.isTaskCancelled else { return }
                 onFailure()
             }
-            .configure { view in
-                view.autoPlayAnimatedImage = isPlaying
+            .configure { [player] view in
                 view.contentMode = .scaleAspectFill
                 view.clipsToBounds = true
+                player.view = view
+                player.play(isPlaying)
             }
-            .id(isPlaying) // `configure` only applies to a new view.
+            .onChange(of: isPlaying) { player.play(isPlaying) }
+    }
+    
+    /// Stops the GIF and lets it go on. A new view instead could have to load it again.
+    private final class Player {
+        weak var view: AnimatedImageView?
+        
+        func play(_ isPlaying: Bool) {
+            view?.autoPlayAnimatedImage = isPlaying
+            if isPlaying {
+                view?.startAnimating()
+            } else {
+                view?.stopAnimating()
+            }
+        }
     }
 }
 
-/// Loads GIFs from GIPHY and keeps them in memory only, for as long as they're looked at. GIPHY's rules don't allow copies.
+/// Loads GIFs from GIPHY and keeps some of them in memory. GIPHY's rules don't allow copies.
 enum GIFLoader {
     static let memory: ImageCache = {
         let cache = ImageCache(name: "SENS.GIFs")
@@ -52,12 +75,25 @@ enum GIFLoader {
         return downloader
     }()
     
+    /// The sizes of GIFs that came without one, so that the messages around them only move the first time.
+    static var sizes: [URL: CGSize] = [:]
+    
     private static let sizeLimit = GIFSizeLimit() // The downloader doesn't keep it.
 }
 
-/// Stops a download before it starts if the picture is so large that it could only be meant to do harm.
+/// Refuses a picture that is so large that it could only be meant to do harm.
 final nonisolated class GIFSizeLimit: ImageDownloaderDelegate, Sendable {
+    /// Before it's loaded.
     func imageDownloader(_ downloader: ImageDownloader, didReceive response: URLResponse) async -> URLSession.ResponseDisposition {
         (1...10_000_000).contains(response.expectedContentLength) ? .allow : .cancel
+    }
+    
+    /// Before it's drawn: a small file can hold a picture that needs more memory than the phone has.
+    func imageDownloader(_ downloader: ImageDownloader, didDownload data: Data, for url: URL) -> Data? {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+              let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+              let width = properties[kCGImagePropertyPixelWidth] as? Int, let height = properties[kCGImagePropertyPixelHeight] as? Int,
+              max(width, height) <= 2000 else { return nil }
+        return data
     }
 }

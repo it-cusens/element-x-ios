@@ -3,8 +3,8 @@
   "strings" : {
     "giphy_sees" : {
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "GIPHY sees what you search for, but not your messages." } },
-        "ro" : { "stringUnit" : { "state" : "translated", "value" : "GIPHY vede ce cauți, dar nu și mesajele tale." } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "GIPHY sees what you search for and which GIFs are opened, but not your messages." } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "GIPHY vede ce cauți și ce GIF-uri se deschid, dar nu și mesajele tale." } }
       }
     },
     "no_answer" : {
@@ -52,7 +52,7 @@
     "too_many_searches" : {
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "There were too many GIF searches in SENS Chat in the last hour. Try again a little later." } },
-        "ro" : { "stringUnit" : { "state" : "translated", "value" : "S-au căutat prea multe GIF-uri în SENS Chat în ultima oră. Încearcă din nou puțin mai târziu." } }
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "În ultima oră s-au căutat prea multe GIF-uri în SENS Chat. Mai încearcă puțin mai târziu." } }
       }
     }
   },

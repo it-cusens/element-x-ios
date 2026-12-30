@@ -16,7 +16,7 @@ import Foundation
     }
     
     /// A new one starts a search. The same words can be searched again after a failure.
-    struct Request: Equatable {
+    struct Request: Hashable {
         var words = ""
         var attempt = 0
     }
@@ -43,8 +43,11 @@ import Foundation
     
     func search() {
         let words = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard words != request.words else { return }
-        request = Request(words: words)
+        if words != request.words {
+            request = Request(words: words)
+        } else if case .failed = results {
+            tryAgain()
+        }
     }
     
     func tryAgain() {

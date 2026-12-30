@@ -43,6 +43,7 @@ struct MessageComposer: View {
             
             composerTextField
                 .offersFormatting(formattingOffer) // SENS
+                .offersGIFs() // SENS
                 .messageComposerStyle(header: header)
                 // Explicitly disable all animations to fix weirdness with the header immediately
                 // appearing whilst the text field and keyboard are still animating up to it.

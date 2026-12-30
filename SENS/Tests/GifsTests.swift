@@ -12,10 +12,11 @@ import Kingfisher
 import MatrixRustSDK
 import MatrixRustSDKMocks
 import Testing
+import UniformTypeIdentifiers
 import WysiwygComposer
 
 struct GifsLinkTests {
-    private static let address = "https://media1.giphy.com/media/v1.Y2lk/abc123/giphy-downsized.gif?cid=1&ep=v1_gifs_search&rid=giphy-downsized.gif&ct=g"
+    private nonisolated static let address = "https://media1.giphy.com/media/v1.Y2lk/abc123/giphy-downsized.gif?cid=1&ep=v1_gifs_search&rid=giphy-downsized.gif&ct=g"
     
     @Test("A message with a GIF holds GIPHY's own address and the size, and is read back the same")
     func message() throws {
@@ -77,6 +78,21 @@ struct GifsLinkTests {
         #expect(gif != nil)
         #expect(gif?.size == nil)
     }
+    
+    @Test("A size from GIPHY that makes no sense is left out too", arguments: [
+        CGSize.zero, CGSize(width: 1e30, height: 1e30), CGSize(width: CGFloat.infinity, height: 1), CGSize(width: CGFloat.nan, height: CGFloat.nan)
+    ])
+    func wrongSizesFromGiphy(size: CGSize) throws {
+        let gif = try #require(GIFLink(address: Self.address, size: size))
+        #expect(gif.message == Self.address)
+    }
+    
+    @Test("Lists and searches say GIF, and every other text stays", arguments: [
+        (address + "#480x270", "GIF"), (address, "GIF"), ("Salut", "Salut"), ("Uite: " + address, "Uite: " + address), ("", "")
+    ])
+    func lists(message: String, text: String) {
+        #expect(message.withoutGIFAddress == text)
+    }
 }
 
 /// Runs against a stand-in for GIPHY.
@@ -91,6 +107,15 @@ struct GifsSearchTests {
     @Test("Without a key there's no search", arguments: [nil, ""])
     func noKey(key: String?) {
         #expect(Giphy(key: key) == nil)
+    }
+    
+    @Test("GIPHY gets no cookies, isn't told which app asks, and nothing is kept on the phone")
+    func connection() {
+        let configuration = URLSessionConfiguration.giphy
+        #expect(configuration.httpCookieStorage == nil)
+        #expect(!configuration.httpShouldSetCookies)
+        #expect(configuration.httpAdditionalHeaders as? [String: String] == ["User-Agent": "Mozilla/5.0"])
+        #expect(configuration.urlCache == nil)
     }
     
     @Test("The list starts with popular GIFs, and typing alone asks GIPHY nothing")
@@ -128,7 +153,6 @@ struct GifsSearchTests {
         #expect(query.first { $0.name == "q" }?.value == "bravo echipă & co")
         #expect(query.first { $0.name == "rating" }?.value == "g")
         #expect(query.first { $0.name == "lang" }?.value?.count == 2)
-        #expect(request.value(forHTTPHeaderField: "Cookie") == nil)
     }
     
     @Test("The same words aren't searched twice, and an empty field shows the popular GIFs again without a request")
@@ -161,14 +185,33 @@ struct GifsSearchTests {
         await search.load()
         #expect(search.results == .failed(failure))
         
-        let request = search.request
+        var request = search.request
         search.tryAgain()
+        #expect(search.request != request)
+        #expect(search.request.words == "bravo")
+        await search.load()
+        #expect(search.results == .failed(failure))
+        
+        request = search.request
+        search.search()
         #expect(search.request != request)
         #expect(search.request.words == "bravo")
         
         GiphyServer.answer = (200, Self.answer(["one"]))
         await search.load()
         #expect(pictures.count == 1)
+    }
+    
+    @Test("An answer isn't shown once the member is searching for something else")
+    func lateAnswer() async {
+        GiphyServer.answer = (200, Self.answer(["popular"]))
+        GiphyServer.beforeAnswer = { [search] in
+            search.text = "bravo"
+            search.search()
+        }
+        await search.load()
+        #expect(search.request.words == "bravo")
+        #expect(search.results == .loading)
     }
     
     @Test("Only GIFs that a message can hold are shown, each one once")
@@ -196,11 +239,28 @@ struct GifsSearchTests {
         #expect(answer == (isTaken ? .allow : .cancel))
     }
     
+    @Test("A picture that would need too much memory isn't drawn, and neither is what isn't one", arguments: [(1000, true), (2001, false), (nil, false)])
+    func hugePictures(width: Int?, isTaken: Bool) throws {
+        let data = try width.map(Self.gif) ?? Data("GIF".utf8)
+        let url: URL = "https://media1.giphy.com/media/one/giphy.gif"
+        #expect((GIFSizeLimit().imageDownloader(ImageDownloader(name: "test"), didDownload: data, for: url) != nil) == isTaken)
+    }
+    
     // MARK: - Helpers
     
     private var pictures: [Giphy.Picture] {
         guard case .found(let pictures) = search.results else { return [] }
         return pictures
+    }
+    
+    private static func gif(width: Int) throws -> Data {
+        let data = NSMutableData()
+        let context = try #require(CGContext(data: nil, width: width, height: 1, bitsPerComponent: 8, bytesPerRow: 0,
+                                             space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        let destination = try #require(CGImageDestinationCreateWithData(data, UTType.gif.identifier as CFString, 1, nil))
+        try CGImageDestinationAddImage(destination, #require(context.makeImage()), nil)
+        #expect(CGImageDestinationFinalize(destination))
+        return data as Data
     }
     
     private static func answer(_ ids: [String]) -> String {
@@ -228,8 +288,8 @@ struct GifsInTimelineTests {
         gif = try #require(GIFLink(address: "https://media1.giphy.com/media/one/giphy.gif?cid=1&ct=g", size: CGSize(width: 480, height: 270)))
     }
     
-    @Test("The button sends the GIF as a message, or as the answer to a message", arguments: [false, true])
-    func send(isAnswer: Bool) {
+    @Test("The button sends the GIF as a message or as an answer, and a pasted address is sent the same way", arguments: [false, true], [false, true])
+    func send(isAnswer: Bool, isPasted: Bool) {
         let mode: ComposerMode = isAnswer ? .reply(eventID: "$1", replyDetails: .loading(eventID: "$1"), isThread: false) : .default
         let composer = ComposerToolbarViewModel(roomProxy: JoinedRoomProxyMock(.init()),
                                                 wysiwygViewModel: WysiwygComposerViewModel(),
@@ -246,7 +306,12 @@ struct GifsInTimelineTests {
             if case .sendMessage = action { sent.append(action) }
         }
         defer { cancellable.cancel() }
-        composer.context.send(viewAction: .sendGIF(gif))
+        if isPasted {
+            composer.context.plainComposerText = NSAttributedString(string: gif.message)
+            composer.context.send(viewAction: .sendMessage)
+        } else {
+            composer.context.send(viewAction: .sendGIF(gif))
+        }
         
         #expect(sent.count == 1)
         guard case .sendMessage(let text, let html, let sentMode, _) = sent.first else { return }
@@ -269,6 +334,27 @@ struct GifsInTimelineTests {
         #expect(text.timelineMenuDescription == "Salut")
     }
     
+    @Test("The menu of a GIF offers neither a translation nor to ask people to confirm it")
+    func menu() throws {
+        let text = try #require(makeActions(body: "Salut", html: nil))
+        #expect(text.contains(.translate))
+        #expect(text.contains { if case .askForConfirmation = $0 { true } else { false } })
+        
+        let actions = try #require(makeActions(body: gif.message, html: gif.html))
+        #expect(actions.contains(.copy))
+        #expect(!actions.contains(.translate))
+        #expect(!actions.contains { if case .askForConfirmation = $0 { true } else { false } })
+    }
+    
+    @Test("If other apps show another text than GIF, ours shows it too")
+    func otherTextForOtherApps() throws {
+        let item = try #require(makeItem(body: gif.message, html: "Ne vedem mâine") as? TextRoomTimelineItem)
+        #expect(!item.isGIF)
+        
+        let pasted = try #require(makeItem(body: gif.message, html: nil) as? TextRoomTimelineItem)
+        #expect(pasted.isGIF)
+    }
+    
     @Test("The conversation list and notifications say GIF", arguments: [RoomMessageEventStringBuilder.Style.plain, .senderPrefixed])
     func conversationList(style: RoomMessageEventStringBuilder.Style) {
         let builder = RoomMessageEventStringBuilder(attributedStringBuilder: AttributedStringBuilder(mentionBuilder: MentionBuilder(), permalinkBuilder: .mock), style: style)
@@ -280,6 +366,21 @@ struct GifsInTimelineTests {
     
     private func messageType(body: String, html: String?) -> MessageType {
         .text(content: .init(body: body, formatted: html.map { .init(format: .html, body: $0) }))
+    }
+    
+    private func makeActions(body: String, html: String?) throws -> [TimelineItemMenuAction]? {
+        try TimelineItemMenuActionProvider(timelineItem: #require(makeItem(body: body, html: html)),
+                                           canCurrentUserSendMessage: true,
+                                           canCurrentUserRedactSelf: true,
+                                           canCurrentUserRedactOthers: false,
+                                           canCurrentUserPin: true,
+                                           pinnedEventIDs: [],
+                                           isViewSourceEnabled: false,
+                                           areThreadsEnabled: true,
+                                           timelineKind: .live,
+                                           emojiProvider: EmojiProvider(userSettings: .mock()),
+                                           offersReadConfirmation: true)
+            .makeActions()?.actions
     }
     
     private func makeItem(body: String, html: String?) -> RoomTimelineItemProtocol? {
@@ -299,6 +400,7 @@ struct GifsInTimelineTests {
 private final nonisolated class GiphyServer: URLProtocol {
     nonisolated(unsafe) static var answer = (200, "")
     nonisolated(unsafe) static var requests: [URLRequest] = []
+    nonisolated(unsafe) static var beforeAnswer: (@MainActor () -> Void)?
     
     static var urlSession: URLSession {
         let configuration = URLSessionConfiguration.giphy
@@ -309,6 +411,7 @@ private final nonisolated class GiphyServer: URLProtocol {
     static func reset() {
         answer = (200, "")
         requests = []
+        beforeAnswer = nil
     }
     
     override static func canInit(with request: URLRequest) -> Bool { true }
@@ -318,6 +421,9 @@ private final nonisolated class GiphyServer: URLProtocol {
     override func startLoading() {
         Self.requests.append(request)
         guard let url = request.url else { return }
+        if let beforeAnswer = Self.beforeAnswer {
+            DispatchQueue.main.sync { MainActor.assumeIsolated(beforeAnswer) }
+        }
         // swiftlint:disable:next force_unwrapping
         client?.urlProtocol(self, didReceive: HTTPURLResponse(url: url, statusCode: Self.answer.0, httpVersion: nil, headerFields: nil)!, cacheStoragePolicy: .notAllowed)
         client?.urlProtocol(self, didLoad: Data(Self.answer.1.utf8))

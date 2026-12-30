@@ -488,7 +488,7 @@ final class ComposerToolbarViewModel: ComposerToolbarViewModelType, ComposerTool
     
     private func sendPlainComposerText() {
         let plainComposerContent = plainComposerContent
-        actionsSubject.send(.sendMessage(plain: plainComposerContent.text, html: nil,
+        actionsSubject.send(.sendMessage(plain: plainComposerContent.text, html: GIFLink(message: plainComposerContent.text)?.html, // SENS: a pasted GIF
                                          mode: state.composerMode,
                                          intentionalMentions: .init(userIDs: plainComposerContent.mentionedUserIDs, atRoom: plainComposerContent.containsAtRoomMention)))
     }

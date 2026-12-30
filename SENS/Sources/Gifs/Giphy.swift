@@ -74,12 +74,15 @@ nonisolated struct Giphy {
 }
 
 nonisolated extension URLSessionConfiguration {
-    /// Keeps nothing on the phone, and has no cookies by which GIPHY could tell that two requests come from the same one.
+    /// Keeps nothing on the phone, and doesn't tell GIPHY more than it has to.
     static var giphy: URLSessionConfiguration {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.urlCache = nil
+        // No cookies, by which GIPHY could tell that two requests come from the same phone.
         configuration.httpCookieStorage = nil
         configuration.httpShouldSetCookies = false
+        // iOS would send the app's name, even for someone who only receives a GIF.
+        configuration.httpAdditionalHeaders = ["User-Agent": "Mozilla/5.0"]
         configuration.timeoutIntervalForRequest = 20
         return configuration
     }

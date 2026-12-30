@@ -12,13 +12,24 @@ import SwiftUI
 struct GIFRoomTimelineView: View {
     let timelineItem: TextRoomTimelineItem
     
+    // Out here, because Element draws what's in the bubble a second time for VoiceOver, which then would only change that copy.
+    @State private var state = GIFMessageState()
+    
     var body: some View {
         TimelineStyler(timelineItem: timelineItem) {
             if let gif = timelineItem.content.gif {
-                GIFMessageView(gif: gif)
+                GIFMessageView(gif: gif, state: $state)
+                    .id(gif)
             }
         }
+        .onChange(of: timelineItem.content.gif) { state = .init() }
     }
+}
+
+private struct GIFMessageState {
+    /// Set by a tap.
+    var plays: Bool?
+    var hasFailed = false
 }
 
 /// The GIF in it. It plays by itself, unless the member wants less motion, and a tap stops it or lets it go on.
@@ -26,30 +37,28 @@ struct GIFRoomTimelineView: View {
 /// Whoever hides pictures in the settings sees it after a tap, and GIPHY hears nothing from this phone before that.
 private struct GIFMessageView: View {
     let gif: GIFLink
+    @Binding var state: GIFMessageState
     
     @Environment(\.shouldAutomaticallyLoadImages) private var loadsByItself
     @Environment(\.accessibilityReduceMotion) private var reducesMotion
-    /// Set by a tap.
-    @State private var plays: Bool?
-    @State private var hasFailed = false
     /// For links without a size.
     @State private var loadedSize: CGSize?
     
     private var isShown: Bool {
-        loadsByItself || plays != nil
+        loadsByItself || state.plays != nil
     }
     
     private var isPlaying: Bool {
-        plays ?? !reducesMotion
+        state.plays ?? !reducesMotion
     }
     
     var body: some View {
         content
-            .timelineMediaFrame(size: gif.size ?? loadedSize)
+            .timelineMediaFrame(size: gif.size ?? loadedSize ?? GIFLoader.sizes[gif.url])
             .contentShape(.rect)
             .onTapGesture(perform: tap)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(hasFailed ? GIFTexts["not_loaded"] : "GIF")
+            .accessibilityLabel(state.hasFailed ? GIFTexts["not_loaded"] : "GIF")
             .accessibilityAddTraits(.isButton)
             .accessibilityHint(hint)
             .accessibilityAction(.default, tap)
@@ -57,7 +66,7 @@ private struct GIFMessageView: View {
     
     @ViewBuilder
     private var content: some View {
-        if hasFailed {
+        if state.hasFailed {
             Color.compound.bgSubtleSecondary
                 .overlay {
                     Text(GIFTexts["not_loaded"])
@@ -67,12 +76,17 @@ private struct GIFMessageView: View {
                         .padding(8)
                 }
         } else if isShown {
-            GIFPicture(gif: gif, isPlaying: isPlaying) { loadedSize = $0 } onFailure: { hasFailed = true }
-                .overlay {
-                    if !isPlaying {
-                        GIFBadge()
-                    }
+            GIFPicture(gif: gif, isPlaying: isPlaying) { size in
+                loadedSize = size
+                GIFLoader.sizes[gif.url] = size
+            } onFailure: {
+                state.hasFailed = true
+            }
+            .overlay {
+                if !isPlaying {
+                    GIFBadge()
                 }
+            }
         } else {
             Color.compound.bgSubtleSecondary
                 .overlay { GIFBadge() }
@@ -80,7 +94,7 @@ private struct GIFMessageView: View {
     }
     
     private var hint: String {
-        if hasFailed {
+        if state.hasFailed {
             L10n.actionTryAgain
         } else {
             GIFTexts[isShown && isPlaying ? "stop" : "play"]
@@ -88,10 +102,10 @@ private struct GIFMessageView: View {
     }
     
     private func tap() {
-        if hasFailed {
-            hasFailed = false
+        if state.hasFailed {
+            state.hasFailed = false
         } else {
-            plays = !(isShown && isPlaying)
+            state.plays = !(isShown && isPlaying)
         }
     }
 }

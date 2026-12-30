@@ -28,7 +28,11 @@ nonisolated struct GIFLink: Hashable {
               components.path.hasSuffix(".gif"),
               let url = components.url else { return nil }
         self.url = url
-        self.size = size.flatMap { (0.2...5).contains($0.width / $0.height) ? $0 : nil }
+        if let size, (1...10000).contains(size.width), (1...10000).contains(size.height), (0.2...5).contains(size.width / size.height) {
+            self.size = size
+        } else {
+            self.size = nil
+        }
     }
     
     /// - Parameter message: The text of a message.
@@ -57,8 +61,7 @@ private nonisolated extension CGSize {
     /// - Parameter pixels: For example "480x270".
     init?(pixels: Substring) {
         let sides = pixels.split(separator: "x", omittingEmptySubsequences: false).map { Int($0) }
-        guard sides.count == 2, let width = sides[0], let height = sides[1],
-              (1...10000).contains(width), (1...10000).contains(height) else { return nil }
+        guard sides.count == 2, let width = sides[0], let height = sides[1] else { return nil }
         self.init(width: width, height: height)
     }
 }
@@ -67,7 +70,19 @@ private nonisolated extension CGSize {
 
 nonisolated extension TextRoomTimelineItemContent {
     var gif: GIFLink? {
-        GIFLink(message: body)
+        guard let gif = GIFLink(message: body) else { return nil }
+        // Other apps show the formatted text. If it says something else, members would see different messages.
+        if let formattedBody, String(formattedBody.characters).trimmingCharacters(in: .whitespacesAndNewlines) != "GIF" {
+            return nil
+        }
+        return gif
+    }
+}
+
+nonisolated extension String {
+    /// The text of a message for lists and searches, which would show the long address of a GIF.
+    var withoutGIFAddress: String {
+        GIFLink(message: self) == nil ? self : "GIF"
     }
 }
 

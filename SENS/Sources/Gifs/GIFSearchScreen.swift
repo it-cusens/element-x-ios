@@ -14,6 +14,7 @@ struct GIFSearchScreen: View {
     
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reducesMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var search: GIFSearch
     @State private var isSearching = false
     @State private var columnCount = 2
@@ -43,7 +44,7 @@ struct GIFSearchScreen: View {
                 .onSubmit(of: .search) { search.search() }
                 .compoundSearchField()
         }
-        .presentationDetents([.medium, .large])
+        .presentationDetents(dynamicTypeSize.isAccessibilitySize ? [.large] : [.medium, .large])
         .presentationDragIndicator(isSearching ? .hidden : .visible)
         .task(id: search.request) { await search.load() }
     }
@@ -94,19 +95,24 @@ struct GIFSearchScreen: View {
     }
     
     private func message(_ text: String, canTryAgain: Bool = false) -> some View {
-        VStack(spacing: 16) {
-            Text(text)
-                .font(.compound.bodyLG)
-                .foregroundStyle(.compound.textSecondary)
-                .multilineTextAlignment(.center)
-            
-            if canTryAgain {
-                Button(L10n.actionTryAgain) { search.tryAgain() }
-                    .buttonStyle(.compound(.secondary, size: .medium))
-                    .fixedSize()
+        ScrollView {
+            VStack(spacing: 16) {
+                Text(text)
+                    .font(.compound.bodyLG)
+                    .foregroundStyle(.compound.textSecondary)
+                    .multilineTextAlignment(.center)
+                
+                if canTryAgain {
+                    Button(L10n.actionTryAgain) { search.tryAgain() }
+                        .buttonStyle(.compound(.secondary, size: .medium))
+                        .fixedSize()
+                }
             }
+            .padding(24)
+            .frame(maxWidth: .infinity)
         }
-        .padding(24)
+        .defaultScrollAnchor(.center)
+        .scrollBounceBehavior(.basedOnSize)
     }
     
     /// GIPHY's rules want its name wherever its pictures are searched, in these words.
@@ -120,6 +126,7 @@ struct GIFSearchScreen: View {
                 .foregroundStyle(.compound.textSecondary)
         }
         .multilineTextAlignment(.center)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1) // Leaves room for the GIFs.
         .frame(maxWidth: .infinity)
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
@@ -150,13 +157,18 @@ private extension [Giphy.Picture] {
 // MARK: - In the box for messages
 
 extension View {
-    /// Puts a small "GIF" into the empty box for messages, like other chat apps do.
-    func offersGIFs(in context: ComposerToolbarViewModel.Context) -> some View {
-        modifier(OffersGIFsModifier(context: context))
+    /// Opens the search from the button in the message box, see ``offersGIFs()``.
+    func findsGIFs(for context: ComposerToolbarViewModel.Context) -> some View {
+        modifier(FindsGIFsModifier(context: context))
+    }
+    
+    /// Puts a small "GIF" into the empty message box, like other chat apps do.
+    func offersGIFs() -> some View {
+        modifier(OffersGIFsModifier())
     }
 }
 
-private struct OffersGIFsModifier: ViewModifier {
+private struct FindsGIFsModifier: ViewModifier {
     @ObservedObject var context: ComposerToolbarViewModel.Context
     
     @Environment(\.giphy) private var giphy
@@ -164,21 +176,36 @@ private struct OffersGIFsModifier: ViewModifier {
     
     func body(content: Content) -> some View {
         content
-            .overlay(alignment: .bottomTrailing) {
-                if let giphy, context.viewState.isEmptyBox {
-                    button { search = GIFSearch(giphy: giphy) }
-                }
-            }
+            .environment(\.findGIF, action)
             .sheet(item: $search) { search in
                 GIFSearchScreen(search: search) { context.send(viewAction: .sendGIF($0)) }
             }
     }
     
-    private func button(action: @escaping () -> Void) -> some View {
-        Button {
+    private var action: (() -> Void)? {
+        guard let giphy, context.viewState.isEmptyBox else { return nil }
+        return {
             context.composerFocused = false
-            action()
-        } label: {
+            search = GIFSearch(giphy: giphy)
+        }
+    }
+}
+
+private struct OffersGIFsModifier: ViewModifier {
+    @Environment(\.findGIF) private var findGIF
+    
+    func body(content: Content) -> some View {
+        HStack(spacing: 8) {
+            content
+            
+            if let findGIF {
+                button(action: findGIF)
+            }
+        }
+    }
+    
+    private func button(action: @escaping () -> Void) -> some View {
+        Button(action: action) {
             Text(verbatim: "GIF")
                 .font(.compound.bodyXSSemibold)
                 .foregroundStyle(.compound.iconSecondary)
@@ -188,26 +215,32 @@ private struct OffersGIFsModifier: ViewModifier {
                     RoundedRectangle(cornerRadius: 5)
                         .stroke(.compound.iconSecondary, lineWidth: 1.5)
                 }
-                .padding(.horizontal, 12)
-                .frame(height: Compound.supportsGlass ? 44 : 42) // As high as the box with one line.
+                .frame(minHeight: ComposerConstant.minHeight)
+                // Easy to hit, without making the box larger.
+                .padding(Self.space)
                 .contentShape(.rect)
         }
         .buttonStyle(.plain)
+        .padding(-Self.space)
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .accessibilityLabel(GIFTexts["send"])
     }
+    
+    private static let space: CGFloat = 12
 }
 
 extension GIFSearch: Identifiable { }
 
 extension EnvironmentValues {
     @Entry var giphy: Giphy? = .main
+    /// `nil` where the message box has no button for GIFs.
+    @Entry fileprivate var findGIF: (() -> Void)?
 }
 
 private extension ComposerToolbarViewState {
     /// Whether there's room for the button. Next to a text that isn't sent yet, a GIF would leave open what happens to the text.
     var isEmptyBox: Bool {
-        !showSendButton && !isVoiceMessageModeActivated && !composerMode.isEdit && !bindings.composerFormattingEnabled
+        !showSendButton && !isVoiceMessageModeActivated && !composerMode.isEdit && !showsFormattingBar
     }
 }
 

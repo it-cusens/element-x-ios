@@ -76,7 +76,7 @@ extension ClientProxyProtocol {
 extension ReadConfirmation.Announcement {
     /// The member's own message in a conversation, unless it's one that nobody can read.
     init?(_ item: EventBasedTimelineItemProtocol) {
-        guard item.isOutgoing, !item.properties.isThreaded, let eventID = item.id.eventID,
+        guard item.isOutgoing, !item.properties.isThreaded, !item.isGIF, let eventID = item.id.eventID,
               let message = item as? EventBasedMessageTimelineItemProtocol else { return nil }
         if message.supportsMediaCaption {
             self.init(eventID: eventID, text: message.mediaCaption)

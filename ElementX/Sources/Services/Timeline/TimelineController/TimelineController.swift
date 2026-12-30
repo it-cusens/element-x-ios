@@ -140,7 +140,7 @@ class TimelineController: TimelineControllerProtocol {
     }
     
     var fullyReadEventID: String? {
-        activeTimeline.fullyReadEventID
+        activeTimelineItemProvider.itemProxies.shownReadEventID(for: activeTimeline.fullyReadEventID) // SENS: shownReadEventID
     }
     
     func processItemAppearance(_ itemID: TimelineItemIdentifier) async {
@@ -456,6 +456,9 @@ class TimelineController: TimelineControllerProtocol {
         
         fullyReadEventIDCancellable = activeTimeline.fullyReadEventIDPublisher
             .prepend(activeTimeline.fullyReadEventID)
+            // SENS: also when the items change, as they can come after the event ID.
+            .combineLatest(activeTimelineItemProvider.updatePublisher.map { itemProxies, _ in itemProxies }.prepend(activeTimelineItemProvider.itemProxies))
+            .map { eventID, itemProxies in itemProxies.shownReadEventID(for: eventID) }
             .removeDuplicates()
             .sink { [weak self] eventID in
                 self?.callbacks.send(.fullyReadEventID(eventID))

@@ -5,6 +5,7 @@
 // Please see LICENSE in the repository root for full details.
 //
 
+import Combine
 @testable import ElementX
 import MatrixRustSDK
 import MatrixRustSDKMocks
@@ -39,6 +40,53 @@ struct HiddenLeavesTests {
         #expect(ids(items.withoutLeaves) == ["monday", "read", "new"])
     }
     
+    @Test("When everything is read up to a member who left, the message before counts")
+    func readUpToLeave() {
+        let items = [message("first"), message("second"), member(.kicked, id: "kicked"), member(.left, id: "left")]
+        #expect(items.shownReadEventID(for: "$left") == "$second")
+        #expect(items.shownReadEventID(for: "$kicked") == "$kicked")
+        #expect(items.shownReadEventID(for: "$first") == "$first")
+        #expect(items.shownReadEventID(for: "$notLoaded") == "$notLoaded")
+        #expect(items.shownReadEventID(for: nil) == nil)
+        #expect([member(.left, id: "left")].shownReadEventID(for: "$left") == nil)
+    }
+    
+    @Test("The read event changes when the leave is loaded after it was announced")
+    @MainActor
+    func readUpToLeaveLoadedLater() {
+        let paginationState = TimelinePaginationState(backward: .idle, forward: .endReached)
+        let updates = CurrentValueSubject<([TimelineItemProxy], TimelinePaginationState), Never>(([], paginationState))
+        let provider = TimelineItemProviderMock()
+        provider.kind = .live
+        provider.paginationState = paginationState
+        provider.updatePublisher = updates.eraseToAnyPublisher()
+        let timeline = TimelineProxyMock(.init(timelineItemProvider: provider))
+        timeline.fullyReadEventID = "$left"
+        
+        let factory = RoomTimelineItemFactory(userID: "@ana:cusens.eu",
+                                              attributedStringBuilder: AttributedStringBuilder(mentionBuilder: MentionBuilder(), permalinkBuilder: .mock),
+                                              stateEventStringBuilder: RoomStateEventStringBuilder(userID: "@ana:cusens.eu"))
+        let controller = TimelineController(roomProxy: JoinedRoomProxyMock(.init()),
+                                            timelineProxy: timeline,
+                                            initialFocussedEventID: nil,
+                                            timelineItemFactory: factory,
+                                            mediaProvider: MediaProviderMock(.init()),
+                                            userSettings: .mock())
+        #expect(controller.fullyReadEventID == "$left")
+        
+        var received = [String?]()
+        let cancellable = controller.callbacks.sink { callback in
+            if case .fullyReadEventID(let eventID) = callback { received.append(eventID) }
+        }
+        let items = [message("read"), member(.left, id: "left")]
+        provider.itemProxies = items
+        updates.send((items, paginationState))
+        cancellable.cancel()
+        
+        #expect(received == ["$read"])
+        #expect(controller.fullyReadEventID == "$read")
+    }
+    
     // MARK: - Helpers
     
     private func date(_ id: String) -> TimelineItemProxy {
@@ -46,12 +94,12 @@ struct HiddenLeavesTests {
     }
     
     private func message(_ id: String) -> TimelineItemProxy {
-        .event(.init(item: .mockMessage, uniqueID: .init(id)))
+        .event(.init(item: EventTimelineItem(configuration: .init(eventID: "$" + id)), uniqueID: .init(id)))
     }
     
-    private func member(_ change: MembershipChange) -> TimelineItemProxy {
+    private func member(_ change: MembershipChange, id: String = "member") -> TimelineItemProxy {
         let content = TimelineItemContent.roomMembership(userId: "@maria:cusens.eu", userDisplayName: "Maria", change: change, reason: nil)
-        return .event(.init(item: EventTimelineItem(configuration: .init(content: content)), uniqueID: .init("member")))
+        return .event(.init(item: EventTimelineItem(configuration: .init(eventID: "$" + id, content: content)), uniqueID: .init(id)))
     }
     
     private func ids(_ items: [TimelineItemProxy]) -> [String] {

@@ -32,6 +32,8 @@ enum SENSConfiguration {
     static let helpAddress = "it@cusens.eu"
     /// The room that every member is in, and the bot that writes down there who holds which office.
     static let generalRoom = "#general:\(serverName)"
+    /// The space SENS General, which every member is in too.
+    nonisolated static let generalSpace = "#sens-general:\(serverName)"
     nonisolated static let rolesWriter = "@bot-it:\(serverName)"
     
     /// Our own scheme, because an `https` address would need Apple's paid programme for every test build.

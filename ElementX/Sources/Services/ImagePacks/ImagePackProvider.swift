@@ -11,15 +11,18 @@ import MatrixRustSDK
 class ImagePackProvider: ImagePackProviderProtocol {
     private let room: Room
     private let spaceService: SpaceService
+    private let stickerSpace: Room? // SENS
     
-    init(room: Room, spaceService: SpaceService) {
+    init(room: Room, spaceService: SpaceService, stickerSpace: Room? = nil) { // SENS: the last parameter
         self.room = room
         self.spaceService = spaceService
+        self.stickerSpace = stickerSpace
     }
     
     func imagePacks() async -> Result<[ImagePack], ImagePackProviderError> {
         do {
-            return try await .success(room.availableImagePacks(spaceService: spaceService).map(ImagePack.init))
+            // SENS: the stickers for everyone, in private chats too
+            return try await .success(room.availableImagePacks(spaceService: spaceService).map(ImagePack.init).addingPacks(of: stickerSpace))
         } catch {
             MXLog.error("Failed loading image packs with error: \(error)")
             return .failure(.sdkError(error))

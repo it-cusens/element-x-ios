@@ -13,7 +13,7 @@ import Testing
 
 /// Runs Element's own `ClientProxy` with a stand-in for its library.
 struct AccountWithoutRoomsTests {
-    private enum MockError: Error { case noRoomInfo }
+    private enum MockError: Error { case noRoomInfo, noSession }
     
     private var roomList: RoomListSDKMock!
     private var clientProxy: ClientProxy!
@@ -78,6 +78,7 @@ struct AccountWithoutRoomsTests {
         roomList = RoomListSDKMock(.init(loadingState: loadingState))
         
         let client = ClientSDKMock(.init(userID: "@ana:example.com"))
+        client.sessionThrowableError = MockError.noSession // Or the app asks a real server for unread replies in threads.
         let roomListService = RoomListServiceSDKMock(.init(roomList: roomList))
         client.syncServiceReturnValue = SyncServiceBuilderSDKMock(.init(syncService: SyncServiceSDKMock(.init(roomListService: roomListService))))
         clientProxy = try await ClientProxy(client: client,

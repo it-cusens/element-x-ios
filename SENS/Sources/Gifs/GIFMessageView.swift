@@ -57,10 +57,12 @@ private struct GIFMessageView: View {
             .timelineMediaFrame(size: gif.size ?? loadedSize ?? GIFLoader.sizes[gif.url])
             .contentShape(.rect)
             .onTapGesture(perform: tap)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(state.hasFailed ? GIFTexts["not_loaded"] : "GIF")
-            // Not a button: the bubble reads its parts as one, and there a button is only an action and its label isn't read.
-            .accessibilityAction(named: actionName, tap)
+            .accessibilityRepresentation {
+                // Not a button: the bubble reads its parts as one, and there a button is only an action and its label isn't read.
+                Text(state.hasFailed ? GIFTexts["not_loaded"] : "GIF")
+                    .accessibilityAction(named: actionName, tap)
+                    .id(actionName) // Or the bubble keeps the last action, which does nothing any more.
+            }
     }
     
     @ViewBuilder

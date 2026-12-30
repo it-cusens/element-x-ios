@@ -27,7 +27,7 @@
     },
     "play" : {
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Plays the GIF" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Play the GIF" } },
         "ro" : { "stringUnit" : { "state" : "translated", "value" : "Pornește GIF-ul" } }
       }
     },
@@ -45,7 +45,7 @@
     },
     "stop" : {
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Stops the GIF" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Stop the GIF" } },
         "ro" : { "stringUnit" : { "state" : "translated", "value" : "Oprește GIF-ul" } }
       }
     },

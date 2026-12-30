@@ -59,9 +59,8 @@ private struct GIFMessageView: View {
             .onTapGesture(perform: tap)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(state.hasFailed ? GIFTexts["not_loaded"] : "GIF")
-            .accessibilityAddTraits(.isButton)
-            .accessibilityHint(hint)
-            .accessibilityAction(.default, tap)
+            // Not a button: the bubble reads its parts as one, and there a button is only an action and its label isn't read.
+            .accessibilityAction(named: actionName, tap)
     }
     
     @ViewBuilder
@@ -93,7 +92,7 @@ private struct GIFMessageView: View {
         }
     }
     
-    private var hint: String {
+    private var actionName: String {
         if state.hasFailed {
             L10n.actionTryAgain
         } else {

@@ -233,6 +233,21 @@ struct GifsSearchTests {
         #expect(pictures.last?.description == "GIF")
     }
     
+    @Test("Where GIPHY has no small file of a large GIF, the one from the list is sent")
+    func large() async {
+        GiphyServer.answer = (200, """
+        {"data": [
+          {"id": "one", "images": {"fixed_width": \(Self.image("one", "200w.gif", 200, 113)), "downsized": {}}},
+          {"id": "two", "images": {"fixed_width": \(Self.image("two", "200w.gif", 200, 113))}},
+          {"id": "three", "images": {"downsized": \(Self.image("three", "giphy.gif", 480, 270))}}
+        ]}
+        """)
+        await search.load()
+        
+        #expect(pictures.map(\.id) == ["one", "two"])
+        #expect(pictures.allSatisfy { $0.gif == $0.preview })
+    }
+    
     @Test("Pictures are taken only up to 10 MB", arguments: [(2_000_000, true), (10_000_001, false), (-1, false)])
     func largePictures(bytes: Int, isTaken: Bool) async throws {
         let response = try #require(URLResponse(url: "https://media1.giphy.com/media/one/giphy.gif", mimeType: "image/gif", expectedContentLength: bytes, textEncodingName: nil))

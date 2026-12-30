@@ -72,7 +72,8 @@ nonisolated extension TextRoomTimelineItemContent {
     var gif: GIFLink? {
         guard let gif = GIFLink(message: body) else { return nil }
         // Other apps show the formatted text. If it says something else, members would see different messages.
-        if let formattedBody, String(formattedBody.characters).trimmingCharacters(in: .whitespacesAndNewlines) != "GIF" {
+        // Without one, formattedBody holds the address itself.
+        if formattedBodyHTMLString != nil, let formattedBody, String(formattedBody.characters).trimmingCharacters(in: .whitespacesAndNewlines) != "GIF" {
             return nil
         }
         return gif

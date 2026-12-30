@@ -73,6 +73,20 @@ final class RoomSummaryProviderTests {
         #expect(dynamicEntriesController.setFilterKindReceivedInvocations.last == .all(filters: [searchFilter] + baseFilters))
     }
     
+    // SENS
+    @Test("A filter also lists the rooms that satisfy it only with replies in threads")
+    func filterWithReplies() {
+        setup()
+        let mentions = RoomListEntriesDynamicFilterKind.any(filters: [.all(filters: [.readReceipts(expect: .mentions), .joined]),
+                                                                      .identifiers(identifiers: ["1", "2"])])
+        
+        roomSummaryProvider.setFilter(.all(filters: [.mentions], roomsWithReplies: [.mentions: ["1", "2"]]))
+        #expect(dynamicEntriesController.setFilterKindReceivedInvocations.last == .all(filters: [mentions] + baseFilters))
+        
+        roomSummaryProvider.setFilter(.rooms(roomsIDs: ["1"], filters: [.mentions], roomsWithReplies: [.mentions: ["1", "2"]]))
+        #expect(dynamicEntriesController.setFilterKindReceivedInvocations.last == .all(filters: [mentions] + baseFilters + [.identifiers(identifiers: ["1"])]))
+    }
+    
     @Test
     func filterSetBeforeTheRoomListIsKept() async {
         // Given a new room provider that is filtered before it has a room list.

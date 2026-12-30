@@ -51,7 +51,7 @@ extension RoomSummaryProviderMock {
                 }
                 
                 roomListSubject.send(rooms)
-            case let .rooms(_, filters), let .all(filters):
+            case let .rooms(_, filters, _), let .all(filters, _): // SENS: replies in threads
                 var rooms = initialRooms
                 
                 if filters.count > 1 {

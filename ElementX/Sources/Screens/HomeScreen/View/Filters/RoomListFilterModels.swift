@@ -90,7 +90,13 @@ enum RoomListFilter: Int, CaseIterable, Identifiable {
 struct RoomListFiltersState {
     private(set) var activeFilters: OrderedSet<RoomListFilter>
     /// Whether there are pending invites, or `nil` when they aren't checked because the prominent invites filter is off.
-    var hasInvites: Bool?
+    var hasInvites: Bool? {
+        didSet {
+            // SENS: once the last invitation is answered, all conversations show again.
+            if hasInvites == false { deactivateFilter(.invites) }
+        }
+    }
+    
     private let userSettings: UserSettings
     
     init(activeFilters: OrderedSet<RoomListFilter> = [],

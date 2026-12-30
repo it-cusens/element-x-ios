@@ -35,13 +35,7 @@ final class ThreadsInTimelineTests {
         let clientProxy = ClientProxyMock(.init(roomSummaryProvider: RoomSummaryProviderMock(.init(state: .loaded(.mockRooms))),
                                                 totalUnreadNotifications: 5,
                                                 threads: threads))
-        let userSession = UserSessionMock(.init(clientProxy: clientProxy))
-        let viewModel = HomeScreenViewModel(userSession: userSession,
-                                            availableSessionsPublisher: .init([.init(userSession: userSession)]),
-                                            selectedRoomPublisher: CurrentValueSubject<String?, Never>(nil).asCurrentValuePublisher(),
-                                            analyticsService: AnalyticsServiceMock(.init()),
-                                            bugReportService: BugReportServiceMock(.init()),
-                                            userIndicatorController: UserIndicatorControllerMock())
+        let viewModel = makeHomeScreenViewModel(clientProxy: clientProxy)
         
         let badges = try #require(viewModel.context.viewState.rooms.first { $0.id == room }?.badges)
         #expect(badges.isDotShown)
@@ -58,6 +52,33 @@ final class ThreadsInTimelineTests {
         try await deferred.fulfill()
         #expect(clientProxy.unreadCount == 5)
         #expect(threads.unreadPublisher.value.isEmpty == isThreadRead)
+    }
+    
+    @Test("The filters \"Unread\" and \"Mentions\" list a conversation for its new replies until the member has read them or been in the conversation",
+          arguments: [RoomListFilter.unreads, .mentions], [true, false])
+    func filters(filter: RoomListFilter, isThreadRead: Bool) async throws {
+        let filterSubject = CurrentValueSubject<RoomSummaryProviderFilter?, Never>(nil)
+        let roomSummaryProvider = RoomSummaryProviderMock(.init(state: .loaded(.mockRooms)))
+        roomSummaryProvider.setFilterClosure = { filterSubject.send($0) }
+        let viewModel = makeHomeScreenViewModel(clientProxy: ClientProxyMock(.init(roomSummaryProvider: roomSummaryProvider, threads: threads)))
+        
+        let filtered = deferFulfillment(filterSubject) { [room] in $0 == .all(filters: [filter], roomsWithReplies: [filter: [room]]) }
+        viewModel.context.filtersState.activateFilter(filter)
+        try await filtered.fulfill()
+        
+        if isThreadRead {
+            threads.didRead(threadRootEventID: "$root", roomID: room, until: .now, isPrivate: false)
+        } else {
+            threads.didOpen(roomID: room)
+        }
+        #expect(filterSubject.value == .all(filters: [filter]))
+    }
+    
+    @Test("A new reply without a mention counts for \"Unread\", not for \"Mentions\"")
+    func filtersWithoutMention() {
+        let threads = MemberThreads(client: nil, unread: ["1": ["$root": .init(notifications: 2, mentions: 0)], "2": ["$other": .init(notifications: 1, mentions: 1)]])
+        #expect(threads.rooms(for: [.unreads, .mentions, .people]) == [.unreads: ["1", "2"], .mentions: ["2"]])
+        #expect(threads.rooms(for: [.people]).isEmpty)
     }
     
     @Test("Opening a conversation takes the replies out of its number, and so does leaving it or the app. The button for its threads keeps the mark",
@@ -300,6 +321,16 @@ final class ThreadsInTimelineTests {
         try UNNotification.with(userInfo: [NotificationConstants.UserInfoKey.roomIdentifier: room,
                                            NotificationConstants.UserInfoKey.threadRootEventIdentifier: threadRootEventID,
                                            NotificationConstants.UserInfoKey.eventDate: date])
+    }
+    
+    private func makeHomeScreenViewModel(clientProxy: ClientProxyMock) -> HomeScreenViewModel {
+        let userSession = UserSessionMock(.init(clientProxy: clientProxy))
+        return HomeScreenViewModel(userSession: userSession,
+                                   availableSessionsPublisher: .init([.init(userSession: userSession)]),
+                                   selectedRoomPublisher: CurrentValueSubject<String?, Never>(nil).asCurrentValuePublisher(),
+                                   analyticsService: AnalyticsServiceMock(.init()),
+                                   bugReportService: BugReportServiceMock(.init()),
+                                   userIndicatorController: UserIndicatorControllerMock())
     }
     
     private func makeViewModel(roomProxy: JoinedRoomProxyMock? = nil,

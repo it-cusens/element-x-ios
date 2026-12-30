@@ -8,6 +8,7 @@
 import Combine
 @testable import ElementX
 import Foundation
+import ImageIO
 import Kingfisher
 import MatrixRustSDK
 import MatrixRustSDKMocks
@@ -336,11 +337,11 @@ struct GifsInTimelineTests {
     
     @Test("The menu of a GIF offers neither a translation nor to ask people to confirm it")
     func menu() throws {
-        let text = try #require(makeActions(body: "Salut", html: nil))
+        let text = try #require(try makeActions(body: "Salut", html: nil))
         #expect(text.contains(.translate))
         #expect(text.contains { if case .askForConfirmation = $0 { true } else { false } })
         
-        let actions = try #require(makeActions(body: gif.message, html: gif.html))
+        let actions = try #require(try makeActions(body: gif.message, html: gif.html))
         #expect(actions.contains(.copy))
         #expect(!actions.contains(.translate))
         #expect(!actions.contains { if case .askForConfirmation = $0 { true } else { false } })

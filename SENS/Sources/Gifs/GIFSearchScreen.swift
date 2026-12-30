@@ -105,7 +105,7 @@ struct GIFSearchScreen: View {
                 if canTryAgain {
                     Button(L10n.actionTryAgain) { search.tryAgain() }
                         .buttonStyle(.compound(.secondary, size: .medium))
-                        .fixedSize()
+                        .fixedSize(horizontal: !dynamicTypeSize.isAccessibilitySize, vertical: true)
                 }
             }
             .padding(24)

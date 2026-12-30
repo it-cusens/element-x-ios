@@ -168,7 +168,7 @@ class JoinedRoomProxy: JoinedRoomProxyProtocol {
             let sdkTimeline = try await room.timelineWithConfiguration(configuration: .init(focus: .event(eventId: eventID,
                                                                                                           numContextEvents: numberOfEvents,
                                                                                                           threadMode: .automatic(hideThreadedEvents: userSettings.app.threadsEnabled)),
-                                                                                            filter: .all,
+                                                                                            filter: .eventFilter(filter: .exclude([.profileChange])), // SENS: like the live one
                                                                                             internalIdPrefix: UUID().uuidString,
                                                                                             dateDividerMode: .daily,
                                                                                             trackReadReceipts: .messageLikeEvents,
@@ -878,7 +878,8 @@ class JoinedRoomProxy: JoinedRoomProxyProtocol {
                                                       .policyRuleRoom,
                                                       .policyRuleServer,
                                                       .policyRuleUser]
-        return .exclude(stateEventFilters.map { TimelineEventCondition.eventType($0) })
+        // SENS: no lines about new names and pictures either.
+        return .exclude(stateEventFilters.map { TimelineEventCondition.eventType($0) } + [.profileChange])
     }()
     
     private static func duration(seconds: TimeInterval) -> Duration? {

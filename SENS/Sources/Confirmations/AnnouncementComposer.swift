@@ -76,13 +76,10 @@ import SwiftUI
         } catch ReadConfirmations.Failure.onlyAnnounced {
             composer.process(timelineAction: .clear) // Otherwise the member would send the announcement twice.
             showNewestMessage()
-            alertInfo = .init(id: .onlyAnnounced,
-                              title: ConfirmationTexts["only_announced"],
-                              message: String(format: ConfirmationTexts["only_announced_message"], ConfirmationTexts["have_read"], ConfirmationTexts["ask"]))
+            alertInfo = .onlyAnnounced
         } catch {
             MXLog.error("[SENS] Can't send the announcement: \(error)")
-            // The server can have the message although its answer got lost.
-            alertInfo = .init(id: .notSent, title: ConfirmationTexts["failed"], message: ConfirmationTexts["not_sent"])
+            alertInfo = .notSent
         }
     }
 }
@@ -110,6 +107,20 @@ extension AlertInfo {
               message: String(format: ConfirmationTexts[message], ConfirmationTexts["have_read"]),
               primaryButton: .init(title: ConfirmationTexts[buttonTitle], action: action),
               secondaryButton: .init(title: L10n.actionCancel, role: .cancel, action: nil))
+    }
+}
+
+private extension AlertInfo<AnnouncementComposer.AlertType> {
+    /// Says how to ask for the confirmations once more.
+    static var onlyAnnounced: Self {
+        .init(id: .onlyAnnounced,
+              title: ConfirmationTexts["only_announced"],
+              message: String(format: ConfirmationTexts["only_announced_message"], ConfirmationTexts["have_read"], ConfirmationTexts["ask"]))
+    }
+    
+    /// Asks to look first, because the server can have the message although its answer got lost.
+    static var notSent: Self {
+        .init(id: .notSent, title: ConfirmationTexts["failed"], message: ConfirmationTexts["not_sent"])
     }
 }
 
@@ -145,5 +156,24 @@ struct ReadConfirmationButton: View {
             }
             .disabled(composer.sendButtonDisabled)
         }
+    }
+}
+
+// MARK: - Previews
+
+struct AnnouncementComposer_Previews: PreviewProvider {
+    static var previews: some View {
+        preview(.readConfirmation(id: .explanation, message: "ask_message", buttonTitle: "ask_and_send") { })
+            .previewDisplayName("For a new message")
+        preview(.readConfirmation(id: .explanation, message: "ask_message_older", buttonTitle: "ask_now") { })
+            .previewDisplayName("For an older message")
+        preview(.onlyAnnounced)
+            .previewDisplayName("Only announced")
+        preview(.notSent)
+            .previewDisplayName("Not sent")
+    }
+    
+    private static func preview(_ alertInfo: AlertInfo<AnnouncementComposer.AlertType>) -> some View {
+        Color.compound.bgCanvasDefault.alert(item: .constant(alertInfo))
     }
 }

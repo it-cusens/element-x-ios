@@ -109,7 +109,7 @@ struct ReadConfirmationView: View {
                     actionHandler(.sendResponse(answerIDs: [ReadConfirmation.answerID]))
                     feedbackGenerator.impactOccurred()
                 }
-                .buttonStyle(.compound(.primary, size: .medium))
+                .buttonStyle(.compound(.primary, size: .large))
                 hint([confirmations.flatMap { $0.isEmpty ? nil : ConfirmationTexts.count($0.count) + "." }, ConfirmationTexts["visible_to_all"]]
                     .compactMap(\.self)
                     .joined(separator: " "))
@@ -277,29 +277,39 @@ private struct BranchRow<People: View>: View {
     
     var body: some View {
         VStack(spacing: 0) {
-            DisclosureGroup(isExpanded: $isExpanded) {
+            Button { withAnimation { isExpanded.toggle() } } label: { header }
+                .buttonStyle(.plain)
+                .accessibilityValue(isExpanded ? L10n.a11yStateExpanded : L10n.a11yStateCollapsed)
+            if isExpanded {
                 LazyVStack(alignment: .leading, spacing: 0, content: people)
-            } label: {
-                VStack(spacing: 8) {
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text(branch.title)
-                            .font(.compound.bodyLGSemibold)
-                            .foregroundStyle(.compound.textPrimary)
-                            .multilineTextAlignment(.leading)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        Text(String(format: ConfirmationTexts["some_of_all"], branch.readers.confirmed.count, branch.readers.count))
-                            .font(.compound.bodyMD)
-                            .foregroundStyle(.compound.textSecondary)
-                    }
-                    ReadersBar(readers: branch.readers)
-                }
-                .padding(.vertical, 12)
-                .padding(.trailing, 8)
             }
-            .tint(.compound.iconTertiary)
-            .padding(.horizontal, 16)
             Divider()
         }
+    }
+    
+    private var header: some View {
+        HStack(spacing: 12) {
+            VStack(spacing: 8) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(branch.title)
+                        .font(.compound.bodyLGSemibold)
+                        .foregroundStyle(.compound.textPrimary)
+                        .multilineTextAlignment(.leading)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Text(ConfirmationTexts.confirmed(by: branch.readers))
+                        .font(.compound.bodySM)
+                        .foregroundStyle(.compound.textSecondary)
+                        .multilineTextAlignment(.trailing)
+                }
+                ReadersBar(readers: branch.readers)
+            }
+            CompoundIcon(\.chevronDown, size: .small, relativeTo: .compound.bodyLG)
+                .foregroundStyle(.compound.iconTertiary)
+                .rotationEffect(.degrees(isExpanded ? 180 : 0))
+        }
+        .padding(.vertical, 12)
+        .padding(.horizontal, 16)
+        .contentShape(.rect)
     }
 }
 

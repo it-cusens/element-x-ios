@@ -46,33 +46,19 @@ struct RoomSpaceLabel: View {
                 .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 1)
                 .multilineTextAlignment(.leading)
         }
-        .foregroundStyle(Shade.ofSpace(name).text.color)
+        .foregroundStyle(SpaceGroup(spaceName: name).text.color)
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityHidden(true) // The room's name says it already, see `nameWithSpace`.
-    }
-}
-
-extension Shade {
-    /// The quiet colours that all spaces but the branches and SENS General share. None is a green, so that a branch can be told at a glance.
-    static let otherSpaces: [(background: Shade, text: Shade)] = [(.sky, .onSky), (.sun, .onSun), (.peach, .onPeach), (.rose, .onRose)]
-    
-    /// The colours of a space, the same ones on every device: of its name in the room list, and of the letter in place of its picture with what lies behind.
-    static func ofSpace(_ name: String) -> (background: Shade, text: Shade) {
-        guard !name.isBranch else { return (.paleLeaf, .branch) }
-        // Every member is in it, so no other space looks the same.
-        guard name != "SENS General" else { return (.lilac, .onLilac) }
-        let sum = name.unicodeScalars.reduce(0) { $0 + Int($1.value) }
-        return otherSpaces[sum % otherSpaces.count]
     }
 }
 
 extension PlaceholderAvatarImage {
     /// The letter in place of a space's picture, with the colours of its name in the room list. A branch has the letter of its place.
     init(spaceName: String?, contentID: String) {
-        let shades = Shade.ofSpace(spaceName ?? contentID)
+        let group = SpaceGroup(spaceName: spaceName ?? "")
         self.init(name: spaceName?.withoutBranchWord,
                   contentID: contentID,
-                  color: DecorativeColor(background: shades.background.color, text: shades.text.color))
+                  color: DecorativeColor(background: group.background.color, text: group.text.color))
     }
 }
 
@@ -93,6 +79,8 @@ struct RoomSpaceLabel_Previews: PreviewProvider {
             cell("Anunțuri", space: "Filiala Constanța", lastMessage: "Mulțumim tuturor celor care au venit sâmbătă!")
             cell("Anunțuri", space: "SENS General", lastMessage: "Programul întâlnirii naționale")
             cell("Anunțuri", space: "Comisie Exemplu", lastMessage: "Am pus propunerea pe Drive.")
+            cell("Anunțuri", space: "Departament Model", lastMessage: "Mâine la 10 repornim serverul de test.")
+            cell("Anunțuri", space: "Echipa de probă", lastMessage: "Ne vedem luni.")
             cell("Grup fără spațiu", space: nil, lastMessage: "Aici mesajul are loc pe două rânduri, ca în lista de până acum, fiindcă nu e nimic sub nume.")
         }
     }

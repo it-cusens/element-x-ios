@@ -323,12 +323,14 @@ the word "GIF". So the conversation list, notifications and other apps say "GIF"
 neither copies nor a server in between: each phone asks GIPHY itself, for the search and for each GIF, and keeps nothing after it's closed.
 
 The key is a build setting and never in the repository. Without it there's no button, and GIFs from others still play. Keep it in a file
-outside the repository, because a setting given in the command itself also stands in the build's log:
+outside the repository. Xcode prints every setting into the build's log, also those from a file, so the last part takes the key out:
 
 ```bash
 echo "GIPHY_API_KEY = <key>" > <file>.xcconfig
-xcodebuild … -xcconfig <file>.xcconfig
+xcodebuild … -xcconfig <file>.xcconfig 2>&1 | sed -f <(sed -E 's|.*= (.*)|s/\1/KEY/g|' <file>.xcconfig)
 ```
+
+Xcode's own logs in the folder with the build (`Logs`, `Build/Intermediates.noindex`) keep it, so don't pass that folder on.
 
 A free key allows 100 requests an hour for all phones together. So the app asks once when the search opens and once per search, never
 while someone types, and says so in plain words when they're used up. The mark "Powered By GIPHY", the order of the results and the
@@ -344,6 +346,7 @@ Known limits:
 - GIPHY sees the internet address of everyone whose phone plays a GIF, and the search words of whoever searches. Its addresses have
   parameters of their own, by which it could tell that several people opened the same GIF. The privacy notice has to say so.
 - Whoever builds the app can read the key in it, as in every app with GIPHY.
+- For about one GIF in seven GIPHY has no file of 2 MB at most. Then the one from the list is sent, which is only 200 pixels wide.
 - A GIF can't be edited, only deleted. If GIPHY takes it down, the message says that it couldn't be loaded.
 - While the bar for formatting is open there's no button.
 - Element on the web and on Android shows the link.

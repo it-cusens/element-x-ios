@@ -230,6 +230,7 @@ struct ComposerToolbar: View {
         .onAppear {
             composerFocused = context.composerFocused
         }
+        .offersGIFs(in: context) // SENS
     }
     
     private func sendMessage() {

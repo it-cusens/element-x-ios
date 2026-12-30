@@ -246,6 +246,8 @@ final class ComposerToolbarViewModel: ComposerToolbarViewModelType, ComposerTool
             state.bindings.composerFocused = false
             offerFormattedTextAsCaption() // SENS
             actionsSubject.send(.attach(attachment))
+        case .sendGIF(let gif): // SENS
+            actionsSubject.send(.sendMessage(plain: gif.message, html: gif.html, mode: state.composerMode, intentionalMentions: .empty))
         case .handlePasteOrDrop(let providers):
             offerFormattedTextAsCaption() // SENS
             actionsSubject.send(.handlePasteOrDrop(providers: providers))

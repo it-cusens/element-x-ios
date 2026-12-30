@@ -133,6 +133,8 @@
 	<string>$(CLASSIC_APP_KEYCHAIN_ACCESS_GROUP_IDENTIFIER)</string>
 	<key>classicAppKeychainServiceIdentifier</key>
 	<string>$(CLASSIC_APP_KEYCHAIN_SERVICE_IDENTIFIER)</string>
+	<key>giphyAPIKey</key>
+	<string>$(GIPHY_API_KEY)</string>
 	<key>isNightlyBuild</key>
 	<string>$(IS_NIGHTLY_BUILD)</string>
 	<key>keychainAccessGroupIdentifier</key>

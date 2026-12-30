@@ -168,7 +168,7 @@ class JoinedRoomProxy: JoinedRoomProxyProtocol {
             let sdkTimeline = try await room.timelineWithConfiguration(configuration: .init(focus: .event(eventId: eventID,
                                                                                                           numContextEvents: numberOfEvents,
                                                                                                           threadMode: .automatic(hideThreadedEvents: userSettings.app.threadsEnabled)),
-                                                                                            filter: .eventFilter(filter: .exclude([.profileChange])), // SENS: like the live one
+                                                                                            filter: .eventFilter(filter: .exclude(Self.hiddenMemberEvents)), // SENS: instead of .all
                                                                                             internalIdPrefix: UUID().uuidString,
                                                                                             dateDividerMode: .daily,
                                                                                             trackReadReceipts: .messageLikeEvents,
@@ -878,9 +878,11 @@ class JoinedRoomProxy: JoinedRoomProxyProtocol {
                                                       .policyRuleRoom,
                                                       .policyRuleServer,
                                                       .policyRuleUser]
-        // SENS: no lines about new names and pictures either.
-        return .exclude(stateEventFilters.map { TimelineEventCondition.eventType($0) } + [.profileChange])
+        return .exclude(stateEventFilters.map { TimelineEventCondition.eventType($0) } + hiddenMemberEvents) // SENS: hiddenMemberEvents
     }()
+    
+    /// SENS: new names, new pictures and joining. Leaving is in `HiddenLeaves.swift`.
+    private static let hiddenMemberEvents: [TimelineEventCondition] = [.profileChange, .membershipChange(.join)]
     
     private static func duration(seconds: TimeInterval) -> Duration? {
         guard seconds.isFinite else { return nil }

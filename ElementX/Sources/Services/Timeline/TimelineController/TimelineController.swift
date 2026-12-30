@@ -494,7 +494,7 @@ class TimelineController: TimelineControllerProtocol {
         var newTimelineItems = await Task.detached { [timelineItemFactory, activeTimeline] in
             var newTimelineItems = [RoomTimelineItemProtocol]()
             
-            let collapsibleChunks = itemProxies.groupBy { $0.isItemCollapsible }
+            let collapsibleChunks = itemProxies.withoutLeaves.groupBy { $0.isItemCollapsible } // SENS: withoutLeaves
             
             for (index, collapsibleChunk) in collapsibleChunks.enumerated() {
                 let isLastItem = index == collapsibleChunks.indices.last

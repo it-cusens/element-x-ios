@@ -90,8 +90,8 @@ struct JoinedRoomProxyTests {
     }
     
     // SENS
-    @Test("New names and pictures of members don't show up between the messages, wherever a conversation opens")
-    func noProfileChanges() async throws {
+    @Test("New names, new pictures and joining don't show up between the messages, wherever a conversation opens")
+    func hiddenMemberEvents() async throws {
         let roomProxy = try await makeSubscribedRoom(members: []).proxy
         _ = await roomProxy.timelineFocusedOnEvent(eventID: "$event", numberOfEvents: 10)
         
@@ -103,6 +103,7 @@ struct JoinedRoomProxyTests {
                 continue
             }
             #expect(conditions.contains(.profileChange))
+            #expect(conditions.contains(.membershipChange(.join)))
         }
     }
     

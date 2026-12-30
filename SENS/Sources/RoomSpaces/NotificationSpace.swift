@@ -27,7 +27,13 @@ nonisolated extension String {
     
     /// "Cluj" for the space "Filiala Cluj".
     var withoutBranchWord: String {
-        let branch = "Filiala "
-        return hasPrefix(branch) ? String(dropFirst(branch.count)) : self
+        isBranch ? String(dropFirst(Self.branchWord.count)) : self
     }
+    
+    /// Whether a space with this name belongs to a branch. No other space of ours starts with the word.
+    var isBranch: Bool {
+        hasPrefix(Self.branchWord)
+    }
+    
+    private static let branchWord = "Filiala "
 }

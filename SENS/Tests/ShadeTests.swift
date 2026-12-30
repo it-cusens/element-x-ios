@@ -74,11 +74,13 @@ struct ShadeTests {
         }
     }
     
-    @Test("The spaces in the room list can be read, also when a room is selected on an iPad", arguments: Screen.allCases)
+    @Test("The spaces in the room list can be read, also when a room is selected on an iPad, and the letters in place of their pictures",
+          arguments: Screen.allCases)
     func spaces(on screen: Screen) {
-        for space in Shade.branches + [.ofSpace("SENS General")] {
-            #expect(screen.contrast(of: space, on: .paper) >= 4.5)
-            #expect(screen.contrast(of: space, on: .mist) >= 4.5)
+        for space in Shade.otherSpaces + [Shade.ofSpace("Filiala Cluj"), Shade.ofSpace("SENS General")] {
+            for background in [.paper, .mist, space.background] {
+                #expect(screen.contrast(of: space.text, on: background) >= 4.5)
+            }
         }
     }
     

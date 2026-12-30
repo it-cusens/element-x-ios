@@ -46,22 +46,23 @@ struct RoomSpaceLabel: View {
                 .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 1)
                 .multilineTextAlignment(.leading)
         }
-        .foregroundStyle(Shade.ofSpace(name).color)
+        .foregroundStyle(Shade.ofSpace(name).text.color)
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityHidden(true) // The room's name says it already, see `nameWithSpace`.
     }
 }
 
 extension Shade {
-    /// The quiet colours that branches share, so that members can tell theirs from another one at a glance.
-    static let branches: [Shade] = [.onSky, .onSun, .sage, .onPeach, .onRose]
+    /// The quiet colours that all spaces but the branches and SENS General share. None is a green, so that a branch can be told at a glance.
+    static let otherSpaces: [(background: Shade, text: Shade)] = [(.sky, .onSky), (.sun, .onSun), (.peach, .onPeach), (.rose, .onRose)]
     
-    /// The colour of a space in the room list, the same one on every device.
-    static func ofSpace(_ name: String) -> Shade {
-        // Every member is in it, so no branch looks the same.
-        guard name != "SENS General" else { return .onLilac }
+    /// The colours of a space, the same ones on every device: of its name in the room list, and of the letter in place of its picture with what lies behind.
+    static func ofSpace(_ name: String) -> (background: Shade, text: Shade) {
+        guard !name.isBranch else { return (.paleLeaf, .branch) }
+        // Every member is in it, so no other space looks the same.
+        guard name != "SENS General" else { return (.lilac, .onLilac) }
         let sum = name.unicodeScalars.reduce(0) { $0 + Int($1.value) }
-        return branches[sum % branches.count]
+        return otherSpaces[sum % otherSpaces.count]
     }
 }
 
@@ -81,6 +82,7 @@ struct RoomSpaceLabel_Previews: PreviewProvider {
             cell("Anunțuri", space: "Filiala Cluj", lastMessage: "Ne vedem joi la 18:00, la sediu. Cine poate aduce un proiector?")
             cell("Anunțuri", space: "Filiala Constanța", lastMessage: "Mulțumim tuturor celor care au venit sâmbătă!")
             cell("Anunțuri", space: "SENS General", lastMessage: "Programul întâlnirii naționale")
+            cell("Anunțuri", space: "Comisie Exemplu", lastMessage: "Am pus propunerea pe Drive.")
             cell("Grup fără spațiu", space: nil, lastMessage: "Aici mesajul are loc pe două rânduri, ca în lista de până acum, fiindcă nu e nimic sub nume.")
         }
     }

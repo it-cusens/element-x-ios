@@ -42,12 +42,25 @@ struct RoomSpacesTests {
         #expect(room.nameWithSpace == "\(room.name), Filiala Cluj")
     }
     
-    @Test("A space always has the same colour, and SENS General one that no branch has")
+    @Test("All branches have the same green, for their name and for their letter", arguments: ["Filiala Cluj", "Filiala Prahova", "Filiala Exemplu Sector 1"])
+    func coloursOfBranches(name: String) {
+        #expect(Shade.ofSpace(name).text.uiColor === Shade.branch.uiColor)
+        #expect(Shade.ofSpace(name).background.uiColor === Shade.paleLeaf.uiColor)
+    }
+    
+    @Test("No other space has the green of the branches", arguments: ["SENS General", "Comisie Exemplu", "Departament Model", "Echipa de probă",
+                                                                      "Filialele noastre", "Cluj", ""])
+    func coloursOfOtherSpaces(name: String) {
+        #expect(Shade.ofSpace(name).text.uiColor !== Shade.branch.uiColor)
+        #expect(Shade.ofSpace(name).background.uiColor !== Shade.paleLeaf.uiColor)
+    }
+    
+    @Test("A space always has the same colour, and SENS General one that no other space has")
     func colours() {
-        #expect(Shade.ofSpace("Filiala Cluj").uiColor === Shade.onSky.uiColor)
-        #expect(Shade.ofSpace("Filiala Prahova").uiColor === Shade.onPeach.uiColor)
-        let general = Shade.ofSpace("SENS General").uiColor
-        #expect(Shade.branches.allSatisfy { $0.uiColor !== general })
+        #expect(Shade.ofSpace("Comisie Exemplu").text.uiColor === Shade.onSun.uiColor)
+        #expect(Shade.ofSpace("Departament Model").text.uiColor === Shade.onPeach.uiColor)
+        let general = Shade.ofSpace("SENS General")
+        #expect(Shade.otherSpaces.allSatisfy { $0.text.uiColor !== general.text.uiColor && $0.background.uiColor !== general.background.uiColor })
     }
     
     @Test("The room list shows each room's space, except for private chats, and follows when a space is joined, renamed or left")

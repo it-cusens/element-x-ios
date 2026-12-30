@@ -21,10 +21,22 @@ struct ThreadListTests {
         #expect(item.latestMessageDetails?.message?.string == "Ion Ene: \(message.words)")
     }
     
-    @Test("One's own first message has no \"You\" in front, one's own reply does")
-    func ownMessages() throws {
-        let item = try #require(makeItem(root: Message.text.content, latest: Message.text.content, isOwn: true))
+    @Test("The newest reply stands without a name too, if whoever started the thread wrote it", arguments: ["@maria:example.com", "@me:example.com"])
+    func replyToOneself(starterID: String) throws {
+        let item = try #require(makeItem(root: Message.text.content, starterID: starterID, latest: Message.text.content, replierID: starterID))
         #expect(item.rootMessageDetails.message?.string == Message.text.words)
+        #expect(item.latestMessageDetails?.message?.string == Message.text.words)
+    }
+    
+    @Test("A reply from someone else with the same name keeps the name")
+    func sameName() throws {
+        let item = try #require(makeItem(root: Message.text.content, latest: Message.text.content, replierName: "Maria Pop"))
+        #expect(item.latestMessageDetails?.message?.string == "Maria Pop: \(Message.text.words)")
+    }
+    
+    @Test("One's own reply to someone else has \"You\" in front")
+    func ownReply() throws {
+        let item = try #require(makeItem(root: Message.text.content, latest: Message.text.content, replierID: Self.ownUserID))
         #expect(item.latestMessageDetails?.message?.string == "\(L10n.commonYou): \(Message.text.words)")
     }
     
@@ -42,6 +54,8 @@ struct ThreadListTests {
     }
     
     // MARK: - Helpers
+    
+    private static let ownUserID = "@me:example.com"
     
     enum Message: CaseIterable {
         case text, picture, pictureWithText, sticker, poll, eventCard, deleted, locked
@@ -86,29 +100,30 @@ struct ThreadListTests {
         }
     }
     
-    private func makeItem(root: TimelineItemContent, latest: TimelineItemContent?, isOwn: Bool = false) -> RoomThreadListItem? {
+    private func makeItem(root: TimelineItemContent, starterID: String = "@maria:example.com",
+                          latest: TimelineItemContent?, replierID: String = "@ion:example.com", replierName: String = "Ion Ene") -> RoomThreadListItem? {
         let service = ThreadListServiceSDKMock()
-        service.itemsReturnValue = [ThreadListItem(rootEvent: makeEvent("$1", from: "Maria Pop", isOwn: isOwn, content: root),
-                                                   latestEvent: latest.map { makeEvent("$2", from: "Ion Ene", isOwn: isOwn, content: $0) },
+        service.itemsReturnValue = [ThreadListItem(rootEvent: makeEvent("$1", from: starterID, name: "Maria Pop", content: root),
+                                                   latestEvent: latest.map { makeEvent("$2", from: replierID, name: replierName, content: $0) },
                                                    numReplies: 1)]
         service.paginationStateReturnValue = .idle(endReached: true)
         service.subscribeToItemsUpdatesListenerReturnValue = TaskHandleSDKMock()
         service.subscribeToPaginationStateUpdatesListenerReturnValue = TaskHandleSDKMock()
         
         let attributedStringBuilder = AttributedStringBuilder(mentionBuilder: PlainMentionBuilder(), permalinkBuilder: .mock)
-        let builder = RoomEventStringBuilder(stateEventStringBuilder: RoomStateEventStringBuilder(userID: "@me:example.com"),
+        let builder = RoomEventStringBuilder(stateEventStringBuilder: RoomStateEventStringBuilder(userID: Self.ownUserID),
                                              messageEventStringBuilder: RoomMessageEventStringBuilder(attributedStringBuilder: attributedStringBuilder,
                                                                                                       style: .senderPrefixed),
                                              shouldPrefixSenderName: true)
         return RoomThreadListProxy(threadListService: service, eventStringBuilder: builder).itemsPublisher.value.first
     }
     
-    private func makeEvent(_ id: String, from name: String, isOwn: Bool, content: TimelineItemContent) -> ThreadListItemEvent {
+    private func makeEvent(_ id: String, from userID: String, name: String, content: TimelineItemContent) -> ThreadListItemEvent {
         ThreadListItemEvent(eventId: id,
                             timestamp: 0,
-                            sender: "@\(name.lowercased().replacing(" ", with: ".")):example.com",
+                            sender: userID,
                             senderProfile: .ready(displayName: name, displayNameAmbiguous: false, avatarUrl: nil, status: nil, call: nil),
-                            isOwn: isOwn,
+                            isOwn: userID == Self.ownUserID,
                             content: content)
     }
 }

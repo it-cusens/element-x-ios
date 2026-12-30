@@ -65,11 +65,11 @@ class RoomThreadListProxy: RoomThreadListServiceProxyProtocol {
     
     private func updateItems() {
         let items = threadListService.items().map { item in
-            guard let rootMessageDetails = buildMessageDetails(item.rootEvent, showsSenderAbove: true) else { // SENS
+            guard let rootMessageDetails = buildMessageDetails(item.rootEvent, titleSenderID: item.rootEvent.sender) else { // SENS
                 fatalError("This should never fail™")
             }
             
-            let latestMessageDetails = buildMessageDetails(item.latestEvent)
+            let latestMessageDetails = buildMessageDetails(item.latestEvent, titleSenderID: item.rootEvent.sender) // SENS
             
             return RoomThreadListItem(id: item.rootEvent.eventId,
                                       rootMessageDetails: rootMessageDetails,
@@ -80,7 +80,7 @@ class RoomThreadListProxy: RoomThreadListServiceProxyProtocol {
         itemsSubject.send(items)
     }
     
-    private func buildMessageDetails(_ threadListItemEvent: ThreadListItemEvent?, showsSenderAbove: Bool = false) -> RoomThreadListItem.MessageDetails? { // SENS
+    private func buildMessageDetails(_ threadListItemEvent: ThreadListItemEvent?, titleSenderID: String) -> RoomThreadListItem.MessageDetails? { // SENS
         guard let threadListItemEvent else {
             return nil
         }
@@ -88,12 +88,11 @@ class RoomThreadListProxy: RoomThreadListServiceProxyProtocol {
         let sender = TimelineItemSender(senderID: threadListItemEvent.sender, senderProfile: threadListItemEvent.senderProfile)
         let timestamp = Date(timeIntervalSince1970: TimeInterval(threadListItemEvent.timestamp / 1000))
         
-        let message: AttributedString? = if showsSenderAbove { // SENS
-            threadListItemEvent.content.flatMap { eventStringBuilder.buildAttributedStringWithoutSender(for: $0, sender: sender, isOutgoing: threadListItemEvent.isOwn) }
-        } else if let content = threadListItemEvent.content {
+        let message: AttributedString? = if let content = threadListItemEvent.content {
             eventStringBuilder.buildAttributedString(for: content,
                                                      sender: sender,
-                                                     isOutgoing: threadListItemEvent.isOwn)
+                                                     isOutgoing: threadListItemEvent.isOwn,
+                                                     isSenderInTitle: sender.id == titleSenderID) // SENS
         } else {
             nil
         }

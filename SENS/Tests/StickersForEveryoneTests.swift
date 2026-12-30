@@ -18,10 +18,10 @@ struct StickersForEveryoneTests {
         #expect(packs.first?.isStickerPack == true)
     }
     
-    @Test("In a room below the space they're listed once, after the room's own")
+    @Test("In a room below the space they're listed once, after the room's own, and an empty set not at all")
     func roomBelowSpace() async throws {
         let provider = makeProvider(packsInRoom: [makePack("own", room: "!room:example.com"), makePack("sens")],
-                                    space: makeSpace(packs: [makePack("sens"), makePack("new")]))
+                                    space: makeSpace(packs: [makePack("sens"), makePack("new"), makePack("empty", isEmpty: true)]))
         #expect(try await provider.imagePacks().get().map(\.id) == ["!room:example.com-own", "!space:example.com-sens", "!space:example.com-new"])
     }
     
@@ -62,8 +62,8 @@ struct StickersForEveryoneTests {
         return space
     }
     
-    private func makePack(_ name: String, room: String = "!space:example.com") -> MatrixRustSDK.ImagePack {
+    private func makePack(_ name: String, room: String = "!space:example.com", isEmpty: Bool = false) -> MatrixRustSDK.ImagePack {
         .init(roomId: room, stateKey: name, displayName: name, avatarUrl: nil, isEmoticonPack: false, isStickerPack: true, isEnabledGlobally: false,
-              attribution: nil, images: [.init(shortcode: "salut", url: "mxc://example.com/salut", body: "Salut", info: nil)])
+              attribution: nil, images: isEmpty ? [] : [.init(shortcode: "salut", url: "mxc://example.com/salut", body: "Salut", info: nil)])
     }
 }

@@ -18,11 +18,11 @@ nonisolated extension ClientProtocol {
 }
 
 extension [ImagePack] {
-    /// These packs, then the ones of `space` that aren't among them yet.
+    /// These packs, then the ones of `space` that aren't among them yet and aren't empty.
     func addingPacks(of space: Room?) async -> [ImagePack] {
         guard let space else { return self }
         do {
-            return try await self + space.roomImagePacks().map(ImagePack.init).filter { !map(\.id).contains($0.id) }
+            return try await self + space.roomImagePacks().map(ImagePack.init).filter { !$0.images.isEmpty && !map(\.id).contains($0.id) }
         } catch {
             MXLog.error("Failed loading the stickers for everyone: \(error)")
             return self

@@ -26,12 +26,25 @@ struct KeyboardStickersTests {
         
         let file = try #require(await stickers.first?.storeData())
         defer { try? FileManager.default.removeItem(at: file) }
-        #expect(file.lastPathComponent == "sticker.png")
+        #expect(file.lastPathComponent.wholeMatch(of: /sticker-[0-9a-f]{8}\.png/) != nil)
         #expect(file.isSticker == true)
         let picture = try #require(UIImage(contentsOfFile: file.path(percentEncoded: false))?.cgImage)
         #expect(picture.width == 40)
         #expect(picture.isTransparentInCorner == true)
         #expect(textView.takeStickers().isEmpty)
+    }
+    
+    @Test("Two stickers become two files, and one that can't be read stays in the text")
+    func severalStickers() throws {
+        let textView = UITextView()
+        let text = NSMutableAttributedString()
+        for data in try [makeSticker(size: 40), Data("x".utf8), makeSticker(size: 40)] {
+            text.append(NSAttributedString(attachment: NSTextAttachment(data: data, ofType: UTType.png.identifier)))
+        }
+        textView.attributedText = text
+        
+        #expect(Set(textView.takeStickers().map(\.suggestedName)).count == 2)
+        #expect(textView.textStorage.length == 1)
     }
     
     @Test("A person's name in the text stays")
@@ -64,7 +77,7 @@ struct KeyboardStickersTests {
         let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
-        let file = folder.appending(path: "sticker.png")
+        let file = folder.appending(path: "sticker-1.png")
         try makeSticker(size: 900).write(to: file)
         
         let result = await MediaUploadingPreprocessor(userSettings: .mock()).processMedia(at: file, maxUploadSize: 10_000_000)

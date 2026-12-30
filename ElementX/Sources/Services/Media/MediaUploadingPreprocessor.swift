@@ -503,12 +503,12 @@ nonisolated struct MediaUploadingPreprocessor {
     /// - Returns: the URL for the resulting thumbnail and its sizing info as an `ImageProcessingResult`
     private func generateThumbnailForImage(at url: URL) throws(MediaUploadingPreprocessorError) -> ImageProcessingInfo {
         let type = url.isSticker ? UTType.png : .jpeg // SENS: a sticker stays transparent
-        let thumbnailFileName = "thumbnail-\((url.lastPathComponent as NSString).deletingPathExtension).\(type.preferredFilenameExtension ?? "jpeg")"
+        let thumbnailFileName = "thumbnail-\((url.lastPathComponent as NSString).deletingPathExtension).\(type.preferredFilenameExtension ?? "jpeg")" // SENS
         let thumbnailURL = url.deletingLastPathComponent().appendingPathComponent(thumbnailFileName)
         let thumbnailMaxPixelSize = max(Constants.maximumThumbnailSize.height, Constants.maximumThumbnailSize.width)
         
         do {
-            try resizeImage(at: url, maxPixelSize: thumbnailMaxPixelSize, destination: thumbnailURL, type: type)
+            try resizeImage(at: url, maxPixelSize: thumbnailMaxPixelSize, destination: thumbnailURL, type: type) // SENS
         } catch {
             throw .failedGeneratingImageThumbnail(error)
         }
@@ -519,7 +519,7 @@ nonisolated struct MediaUploadingPreprocessor {
         
         let blurhash = thumbnail.blurHash(numberOfComponents: (3, 3))
         
-        return .init(url: thumbnailURL, height: thumbnail.size.height, width: thumbnail.size.width, mimeType: type.preferredMIMEType ?? "image/jpeg", blurhash: blurhash)
+        return .init(url: thumbnailURL, height: thumbnail.size.height, width: thumbnail.size.width, mimeType: type.preferredMIMEType ?? "image/jpeg", blurhash: blurhash) // SENS
     }
     
     private func resizeImage(at url: URL, maxPixelSize: CGFloat, destination: URL, type: UTType) throws(MediaUploadingPreprocessorError) {

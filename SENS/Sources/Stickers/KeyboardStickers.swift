@@ -15,25 +15,31 @@ import UniformTypeIdentifiers
 extension UITextView {
     /// Takes the keyboard's stickers out of the text and returns them as pictures to send.
     func takeStickers() -> [NSItemProvider] {
-        var stickers = [(range: NSRange, picture: Data?)]()
+        var stickers = [(range: NSRange, picture: NSItemProvider)]()
         textStorage.enumerateAttributes(in: NSRange(location: 0, length: textStorage.length)) { attributes, range, _ in
-            if let sticker = attributes[.adaptiveImageGlyph] as? NSAdaptiveImageGlyph {
-                stickers.append((range, sticker.imageContent))
+            let data: Data? = if let sticker = attributes[.adaptiveImageGlyph] as? NSAdaptiveImageGlyph {
+                sticker.imageContent
             } else if let sticker = attributes[.attachment] as? NSTextAttachment, !sticker.isElements {
-                stickers.append((range, sticker.contents ?? sticker.fileWrapper?.regularFileContents ?? sticker.image?.pngData()))
+                sticker.contents ?? sticker.fileWrapper?.regularFileContents ?? sticker.image?.pngData()
+            } else {
+                nil
+            }
+            // One that can't be read stays in the text, where the member sees it.
+            if let picture = data.flatMap(NSItemProvider.init(sticker:)) {
+                stickers.append((range, picture))
             }
         }
+        guard !stickers.isEmpty else { return [] }
         
         let cursor = selectedRange.location
         for sticker in stickers.reversed() {
             textStorage.deleteCharacters(in: sticker.range)
         }
-        if !stickers.isEmpty {
-            let removedBeforeCursor = stickers.map(\.range).filter { $0.location < cursor }.map(\.length).reduce(0, +)
-            selectedRange = NSRange(location: max(0, cursor - removedBeforeCursor), length: 0)
-        }
+        let removedBeforeCursor = stickers.map(\.range).filter { $0.location < cursor }.map(\.length).reduce(0, +)
+        selectedRange = NSRange(location: max(0, cursor - removedBeforeCursor), length: 0)
+        undoManager?.removeAllActions() // They would count on places in the text that have moved.
         
-        return stickers.compactMap { $0.picture.flatMap(NSItemProvider.init(sticker:)) }
+        return stickers.map(\.picture)
     }
 }
 
@@ -47,11 +53,11 @@ extension UIPasteboard {
 }
 
 nonisolated extension URL {
-    fileprivate static let stickerName = "sticker"
+    fileprivate static let stickerPrefix = "sticker-"
     
     /// Whether the picture was a sticker, which stays transparent in its small version too.
     var isSticker: Bool {
-        deletingPathExtension().lastPathComponent == Self.stickerName
+        lastPathComponent.hasPrefix(Self.stickerPrefix)
     }
 }
 
@@ -66,7 +72,8 @@ private extension NSItemProvider {
             return nil
         }
         self.init(item: png as NSData, typeIdentifier: UTType.png.identifier)
-        suggestedName = URL.stickerName
+        // Two stickers may not get the same name, because they are files in the same folder on their way.
+        suggestedName = URL.stickerPrefix + UUID().uuidString.prefix(8).lowercased()
     }
 }
 

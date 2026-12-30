@@ -130,6 +130,7 @@ struct TimelineViewState: BindableState {
     var canCurrentUserSendMessage = false
     var canCurrentUserAnswerPolls = false // SENS
     var writesOnlyInThreads = false // SENS
+    var confirmations = ConfirmationsState() // SENS
     var canCurrentUserRedactOthers = false
     var canCurrentUserRedactSelf = false
     var canCurrentUserPin = false
@@ -294,6 +295,7 @@ enum TimelineAlertInfoType: Hashable {
     case sendingFailed(reason: String?, itemID: TimelineItemIdentifier, target: SendTarget?)
     case encryptionAuthenticity(String)
     case encryptionForwarder(String)
+    case askForConfirmation(ReadConfirmation.Announcement) // SENS
     case inviteAgain
     case unableToInvite
     case unknown

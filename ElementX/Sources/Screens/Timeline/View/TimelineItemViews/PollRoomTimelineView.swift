@@ -24,7 +24,8 @@ struct PollRoomTimelineView: View {
         TimelineStyler(timelineItem: timelineItem) {
             PollView(poll: poll,
                      state: state,
-                     sender: timelineItem.sender) { action in
+                     sender: timelineItem.sender,
+                     eventID: eventID) { action in // SENS: the ID
                 switch action {
                 case .sendResponse(let answerIDs):
                     guard let eventID else { return }

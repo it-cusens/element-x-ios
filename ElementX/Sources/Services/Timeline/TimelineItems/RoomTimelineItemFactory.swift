@@ -533,14 +533,16 @@ nonisolated struct RoomTimelineItemFactory: RoomTimelineItemFactoryProtocol {
                         votes: votes,
                         endDate: endTime.map { Date(timeIntervalSince1970: TimeInterval($0 / 1000)) },
                         createdByAccountOwner: eventItemProxy.sender.id == userID,
-                        eventCard: eventCard) // SENS
+                        eventCard: eventCard, // SENS
+                        // SENS: our app never changes such a poll. Changed with another one, it would keep the confirmations of the old words.
+                        isReadConfirmation: !edited && ReadConfirmation.isRequest(question: question, answers: answers.map { ($0.id, $0.text) }))
         
         return PollRoomTimelineItem(id: eventItemProxy.id,
                                     poll: poll,
                                     body: poll.question,
                                     timestamp: eventItemProxy.timestamp,
                                     isOutgoing: isOutgoing,
-                                    isEditable: eventItemProxy.isEditable && eventCard == nil, // SENS: the card has its own button and form.
+                                    isEditable: eventItemProxy.isEditable && !poll.isCard, // SENS: a poll with a card of ours has no use for Element's form.
                                     canBeRepliedTo: eventItemProxy.canBeRepliedTo,
                                     sender: eventItemProxy.sender,
                                     properties: .init(replyDetails: buildTimelineItemReplyDetails(messageLikeContent.inReplyTo),

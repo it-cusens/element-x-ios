@@ -148,6 +148,8 @@ class TimelineViewModel: TimelineViewModelType, TimelineViewModelProtocol {
             self?.userSession.clientProxy.roomSummaryForAlias(alias)?.name
         }
         
+        state.confirmations = .init(client: userSession.clientProxy, room: roomProxy) // SENS
+        
         state.timelineState.paginationState = timelineController.paginationState
         state.timelineState.fullyReadEventID = timelineController.fullyReadEventID
         buildTimelineViews(timelineItems: timelineController.timelineItems)
@@ -209,6 +211,8 @@ class TimelineViewModel: TimelineViewModelType, TimelineViewModelProtocol {
             timelineInteractionHandler.displayTimelineItemActionMenu(for: itemID)
         case .handleTimelineItemMenuAction(let itemID, .forward) where state.canSelectMessages:
             startSelection(itemID: itemID)
+        case .handleTimelineItemMenuAction(_, .askForConfirmation(let announcement)): // SENS
+            displayAlert(.askForConfirmation(announcement))
         case .handleTimelineItemMenuAction(let itemID, let action):
             timelineInteractionHandler.handleTimelineItemMenuAction(action, itemID: itemID)
         case .redactConfirmed(let itemID, let reason):
@@ -460,12 +464,14 @@ class TimelineViewModel: TimelineViewModelType, TimelineViewModelProtocol {
                 currentUserProxy = member
             }
         }
+        state.confirmations.readerIDs = members.readerIDs // SENS
     }
     
     private func updateRoomInfo(_ roomInfo: RoomInfoProxyProtocol) {
         state.pinnedEventIDs = roomInfo.pinnedEventIDs
         state.isDM = roomInfo.isDM
         state.linkPreviewsMode = LinkPreviewMode(roomInfo: roomInfo, userSettings: userSettings)
+        state.confirmations.isOffered = roomInfo.offersReadConfirmation // SENS
         
         if let powerLevels = roomInfo.powerLevels {
             state.canCurrentUserSendMessage = powerLevels.canOwnUserSendMessage(isEncrypted: roomInfo.isEncrypted)
@@ -1174,6 +1180,10 @@ class TimelineViewModel: TimelineViewModelType, TimelineViewModelProtocol {
                                                  guard let self else { return }
                                                  appMediator.open(userSettings.app.historySharingDetailsURL)
                                              })
+        case .askForConfirmation(let announcement): // SENS
+            state.bindings.alertInfo = .readConfirmation(id: type, message: "ask_message_older", buttonTitle: "ask_now") { [weak self] in
+                Task { await self?.askForConfirmation(of: announcement) }
+            }
         case .inviteAgain:
             state.bindings.alertInfo = .init(id: .inviteAgain,
                                              title: L10n.screenRoomInviteAgainAlertTitle,
@@ -1387,6 +1397,23 @@ extension TimelineViewModel {
                                                               type: .toast,
                                                               title: L10n.screenRoomMaximumMessagesSelected,
                                                               icon: \.info))
+    }
+}
+
+// MARK: - Confirmations (SENS)
+
+private extension TimelineViewModel {
+    func askForConfirmation(of announcement: ReadConfirmation.Announcement) async {
+        do {
+            try await userIndicatorController.coverScreen { [userSession, roomProxy] in
+                try await userSession.clientProxy.readConfirmations.ask(about: announcement, roomID: roomProxy.id)
+            }
+            scrollToBottom()
+        } catch {
+            MXLog.error("[SENS] Can't ask for confirmations: \(error)")
+            // The server can have the request although its answer got lost.
+            state.bindings.alertInfo = .init(id: .askForConfirmation(announcement), title: ConfirmationTexts["failed"], message: ConfirmationTexts["not_asked"])
+        }
     }
 }
 

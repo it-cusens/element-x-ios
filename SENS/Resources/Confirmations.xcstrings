@@ -1,0 +1,201 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "ask" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Ask people to confirm" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Cere confirmare de citire" } }
+      }
+    },
+    "ask_and_send" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Send message" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Trimite mesajul" } }
+      }
+    },
+    "ask_message" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The button “%@” will appear below the message. Everyone in the conversation can see who has confirmed. The app shows only you who hasn't." } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Sub mesaj va apărea butonul „%@”. Toată lumea din conversație poate vedea cine a confirmat. Doar ție aplicația îți arată și cine n-a confirmat." } }
+      }
+    },
+    "ask_message_older" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The button “%@” will appear at the end of the conversation, with a quote of the message. Everyone in the conversation can see who has confirmed. The app shows only you who hasn't." } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Butonul „%@” va apărea la sfârșitul conversației, cu un citat din mesaj. Toată lumea din conversație poate vedea cine a confirmat. Doar ție aplicația îți arată și cine n-a confirmat." } }
+      }
+    },
+    "ask_now" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Ask" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Cere confirmarea" } }
+      }
+    },
+    "ask_question" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Ask people to confirm they've read it?" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Ceri confirmare de citire?" } }
+      }
+    },
+    "confirmed" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Confirmed" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Au confirmat" } }
+      }
+    },
+    "confirmed_by_you" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "You've confirmed" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Ai confirmat că ai citit" } }
+      }
+    },
+    "count %lld" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : { "stringUnit" : { "state" : "translated", "value" : "%lld person has confirmed" } },
+              "other" : { "stringUnit" : { "state" : "translated", "value" : "%lld people have confirmed" } }
+            }
+          }
+        },
+        "ro" : {
+          "variations" : {
+            "plural" : {
+              "few" : { "stringUnit" : { "state" : "translated", "value" : "%lld persoane au confirmat" } },
+              "one" : { "stringUnit" : { "state" : "translated", "value" : "%lld persoană a confirmat" } },
+              "other" : { "stringUnit" : { "state" : "translated", "value" : "%lld de persoane au confirmat" } }
+            }
+          }
+        }
+      }
+    },
+    "ended" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "You can no longer confirm" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Nu se mai poate confirma" } }
+      }
+    },
+    "everyone_has" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Everyone has confirmed" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Toată lumea a confirmat" } }
+      }
+    },
+    "failed" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Something went wrong" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Ceva n-a mers" } }
+      }
+    },
+    "have_read" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "I've read it" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Am citit" } }
+      }
+    },
+    "may_not_confirm" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Only some members can write here, so you can't confirm." } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Aici pot scrie doar unii membri, așa că nu poți confirma." } }
+      }
+    },
+    "no_branch" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "No branch" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Fără filială" } }
+      }
+    },
+    "nobody_has" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Nobody has confirmed yet" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Încă n-a confirmat nimeni" } }
+      }
+    },
+    "not_all_loaded" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "To see who has confirmed, go to the newest message and scroll up to here." } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Ca să vezi cine a confirmat, mergi la cel mai nou mesaj și derulează în sus până aici." } }
+      }
+    },
+    "not_asked" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "If the button isn't at the end of the conversation, try again." } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Dacă butonul nu apare la sfârșitul conversației, încearcă din nou." } }
+      }
+    },
+    "not_sent" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "If the message isn't in the conversation, try again." } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Dacă mesajul nu apare în conversație, încearcă din nou." } }
+      }
+    },
+    "not_yet" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Not yet" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Încă nu" } }
+      }
+    },
+    "one_of_all_confirmed" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "%1$lld of %2$lld has confirmed" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "%1$lld din %2$lld a confirmat" } }
+      }
+    },
+    "only_announced" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Message sent" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Mesajul s-a trimis" } }
+      }
+    },
+    "only_announced_message" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "If the button “%1$@” isn't below the message, touch and hold the message and choose “%2$@”." } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Dacă sub mesaj nu apare butonul „%1$@”, ține apăsat pe mesaj și alege „%2$@”." } }
+      }
+    },
+    "please_confirm" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Confirm that you've read this" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Confirmă că ai citit mesajul" } }
+      }
+    },
+    "see_who_has" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "See who has confirmed" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Vezi cine a confirmat" } }
+      }
+    },
+    "see_who_has_not" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "See who hasn't confirmed" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Vezi cine n-a confirmat" } }
+      }
+    },
+    "several_branches" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Several branches" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "În mai multe filiale" } }
+      }
+    },
+    "some_of_all" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "%1$lld of %2$lld" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "%1$lld din %2$lld" } }
+      }
+    },
+    "some_of_all_confirmed" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "%1$lld of %2$lld have confirmed" } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "%1$lld din %2$lld au confirmat" } }
+      }
+    },
+    "visible_to_all" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Everyone in the conversation will be able to see that you've confirmed." } },
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Toată lumea din conversație va putea vedea că ai confirmat." } }
+      }
+    }
+  },
+  "version" : "1.0"
+}

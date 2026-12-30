@@ -241,15 +241,18 @@ private struct EventDetails: View {
 
 // MARK: - Sheets
 
-/// What the card opens. The timeline shows it, because the card itself goes away when it's scrolled off the screen.
+/// What our cards open. The timeline shows it, because the card itself goes away when it's scrolled off the screen.
 enum EventCardSheet: Identifiable {
     case people(EventAnswers)
     case calendar(EventCard)
+    /// Who has confirmed an announcement, for its author.
+    case confirmations(Readers)
     
     var id: Int {
         switch self {
         case .people: 0
         case .calendar: 1
+        case .confirmations: 2
         }
     }
 }
@@ -261,6 +264,7 @@ struct EventCardSheetView: View {
         switch sheet {
         case .people(let answers): EventPeople(answers: answers)
         case .calendar(let card): CalendarPage(card: card).ignoresSafeArea()
+        case .confirmations(let readers): ReadersList(readers: readers)
         }
     }
 }

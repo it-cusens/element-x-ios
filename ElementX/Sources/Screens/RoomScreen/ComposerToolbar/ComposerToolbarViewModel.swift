@@ -29,6 +29,7 @@ final class ComposerToolbarViewModel: ComposerToolbarViewModelType, ComposerTool
     private let attributedStringBuilder: AttributedStringBuilderProtocol
     
     private var hasAppeard = false
+    private var formattingRequest: FormattingRequest? // SENS
     
     private let actionsSubject: PassthroughSubject<ComposerToolbarViewModelAction, Never> = .init()
     var actions: AnyPublisher<ComposerToolbarViewModelAction, Never> {
@@ -204,10 +205,7 @@ final class ComposerToolbarViewModel: ComposerToolbarViewModelType, ComposerTool
     override func process(viewAction: ComposerToolbarViewAction) {
         switch viewAction {
         case .composerAppeared:
-            if !hasAppeard {
-                hasAppeard = true
-                wysiwygViewModel.setup()
-            }
+            prepareFormattingEditor() // SENS
         case .composerDisappeared:
             saveDraft()
         case .sendMessage:
@@ -229,7 +227,7 @@ final class ComposerToolbarViewModel: ComposerToolbarViewModelType, ComposerTool
                     actionsSubject.send(.sendMessage(plain: wysiwygViewModel.content.markdown,
                                                      html: wysiwygViewModel.content.html,
                                                      mode: state.composerMode,
-                                                     intentionalMentions: wysiwygViewModel.getMentionsState().toIntentionalMentions()))
+                                                     intentionalMentions: formattedMentions)) // SENS
                 } else {
                     sendPlainComposerText()
                 }
@@ -246,14 +244,19 @@ final class ComposerToolbarViewModel: ComposerToolbarViewModelType, ComposerTool
             cancelEdit()
         case .attach(let attachment):
             state.bindings.composerFocused = false
+            offerFormattedTextAsCaption() // SENS
             actionsSubject.send(.attach(attachment))
         case .handlePasteOrDrop(let providers):
+            offerFormattedTextAsCaption() // SENS
             actionsSubject.send(.handlePasteOrDrop(providers: providers))
         case .enableTextFormatting:
-            state.bindings.composerFormattingEnabled = true
-            state.bindings.composerFocused = true
+            openFormatting() // SENS
             
             analyticsService.trackInteraction(name: .MobileRoomComposerFormattingEnabled)
+        case .formatSelection(let format): // SENS
+            openFormatting(applying: format)
+        case .closeTextFormatting: // SENS
+            closeFormatting()
         case .composerAction(let action):
             if action == .link {
                 createLinkAlert()
@@ -269,17 +272,7 @@ final class ComposerToolbarViewModel: ComposerToolbarViewModelType, ComposerTool
         case .selectedTextChanged:
             completionSuggestionService.processTextMessage(state.bindings.plainComposerText.string, selectedRange: context.viewState.bindings.selectedRange)
         case .didToggleFormattingOptions:
-            if context.composerFormattingEnabled {
-                guard !context.plainComposerText.string.isEmpty else {
-                    return
-                }
-                DispatchQueue.main.async {
-                    self.wysiwygViewModel.textView.flushPills()
-                    self.wysiwygViewModel.setMarkdownContent(self.context.plainComposerText.string)
-                }
-            } else {
-                context.plainComposerText = NSAttributedString(string: wysiwygViewModel.attributedContent.text.string)
-            }
+            carryMessageToFormatting() // SENS: Element's own way could lose the text, and always lost mentions and formatting.
         }
     }
     
@@ -291,8 +284,8 @@ final class ComposerToolbarViewModel: ComposerToolbarViewModelType, ComposerTool
             }
             set(mode: mode)
         case .setText(let plainText, let htmlText):
-            if let htmlText, context.composerFormattingEnabled {
-                set(text: htmlText)
+            if context.composerFormattingEnabled {
+                set(text: htmlText ?? CarriedMessage(.init(string: plainText)).html) // SENS: a plain text isn't HTML.
             } else {
                 set(text: plainText)
             }
@@ -311,6 +304,7 @@ final class ComposerToolbarViewModel: ComposerToolbarViewModelType, ComposerTool
             } else {
                 set(mode: .default)
                 set(text: "")
+                leaveFormattingWithClosedBar() // SENS
             }
         }
     }
@@ -336,6 +330,7 @@ final class ComposerToolbarViewModel: ComposerToolbarViewModelType, ComposerTool
     // MARK: - Private
     
     private func handleLoadDraft(_ draft: ComposerDraftProxy) {
+        state.formatting = .init() // SENS
         if let html = draft.htmlText {
             context.composerFormattingEnabled = true
             DispatchQueue.main.async {
@@ -503,13 +498,17 @@ final class ComposerToolbarViewModel: ComposerToolbarViewModelType, ComposerTool
         } else {
             set(text: "")
             set(mode: .default)
+            leaveFormattingWithClosedBar() // SENS
         }
     }
     
     private func processVoiceMessageAction(_ action: ComposerToolbarVoiceMessageAction) {
         switch action {
         case .startRecording:
-            state.bindings.composerFormattingEnabled = false
+            // SENS
+            if state.bindings.composerFormattingEnabled {
+                leaveFormatting()
+            }
             actionsSubject.send(.voiceMessage(.startRecording))
         case .stopRecording:
             actionsSubject.send(.voiceMessage(.stopRecording))
@@ -663,6 +662,8 @@ final class ComposerToolbarViewModel: ComposerToolbarViewModelType, ComposerTool
     
     private func set(text: String) {
         if context.composerFormattingEnabled {
+            prepareFormattingEditor() // SENS
+            state.bindings.plainComposerText = NSAttributedString(string: "") // SENS
             wysiwygViewModel.textView.flushPills()
             wysiwygViewModel.setHtmlContent(text)
         } else {
@@ -711,6 +712,123 @@ final class ComposerToolbarViewModel: ComposerToolbarViewModelType, ComposerTool
                 callback(fullRange, url)
             }
         }
+    }
+    
+    // MARK: Formatting (SENS)
+    
+    /// The editor with formatting starts empty. That mustn't happen after it has got a text.
+    private func prepareFormattingEditor() {
+        guard !hasAppeard else { return }
+        hasAppeard = true
+        wysiwygViewModel.setup()
+    }
+    
+    /// Shows the bar. The message follows as soon as the editor with formatting is there.
+    private func openFormatting(applying format: FormatType? = nil) {
+        state.formatting.isBarClosed = false
+        if !state.bindings.composerFormattingEnabled {
+            formattingRequest = .init(selection: state.bindings.selectedRange, format: format)
+            state.bindings.composerFormattingEnabled = true
+        }
+        state.bindings.composerFocused = true
+    }
+    
+    private func carryMessageToFormatting() {
+        state.formatting.isLeaving = false
+        guard state.bindings.composerFormattingEnabled else {
+            // Not before, or the box would look empty until the plain one is there.
+            wysiwygViewModel.textView.flushPills()
+            wysiwygViewModel.clearContent()
+            actionsSubject.send(.contentChanged(isEmpty: state.bindings.plainComposerText.string.isEmpty)) // Clearing has just said it's empty.
+            return
+        }
+        
+        // Without a request it's a draft that opens the editor, and brings its own text.
+        guard let request = formattingRequest else { return }
+        formattingRequest = nil
+        
+        DispatchQueue.main.async { [self] in
+            guard state.bindings.composerFormattingEnabled else { return }
+            let text = state.bindings.plainComposerText
+            let message = CarriedMessage(text)
+            prepareFormattingEditor()
+            state.bindings.plainComposerText = NSAttributedString(string: "")
+            
+            wysiwygViewModel.textView.flushPills()
+            wysiwygViewModel.setMarkdownContent(message.markdown)
+            let content = wysiwygViewModel.content
+            let mentions = wysiwygViewModel.getMentionsState()
+            if !CarriedMessage.hasFormatting(html: content.html)
+                || !message.hasArrived(in: content.markdown, mentioning: mentions.userIds + mentions.roomAliases) {
+                wysiwygViewModel.setHtmlContent(message.html)
+            }
+            
+            if let selection = CarriedMessage.place(of: request.selection, in: text.string, carriedTo: wysiwygViewModel.attributedContent.text.string) {
+                wysiwygViewModel.select(range: selection)
+                wysiwygViewModel.textView.selectedRange = selection
+            }
+            wysiwygViewModel.textView.becomeFirstResponder() // The keyboard left with the other editor.
+            if let format = request.format {
+                process(viewAction: .composerAction(action: format.composerAction))
+            }
+        }
+    }
+    
+    /// Closes the bar. The plain message box can't show formatting, so it only comes back for a message without any.
+    private func closeFormatting() {
+        state.bindings.composerExpanded = false
+        if CarriedMessage.hasFormatting(html: wysiwygViewModel.content.html) {
+            state.formatting.isBarClosed = true
+        } else {
+            leaveFormatting()
+        }
+    }
+    
+    /// Goes back to the plain message box, with the words and the mentions.
+    private func leaveFormatting() {
+        let message = textWithoutFormatting()
+        state.formatting = .init(isLeaving: state.bindings.composerFocused)
+        state.bindings.composerFormattingEnabled = false
+        state.bindings.plainComposerText = message
+    }
+    
+    /// Once a message is sent or an edit is cancelled, nobody should be left in the editor with formatting without seeing it.
+    private func leaveFormattingWithClosedBar() {
+        if state.formatting.isBarClosed, state.bindings.composerFormattingEnabled {
+            leaveFormatting()
+        }
+    }
+    
+    /// Photos, files and polls take their text from the plain message box. The signs in it are read when it's sent.
+    private func offerFormattedTextAsCaption() {
+        guard state.bindings.composerFormattingEnabled else { return }
+        let content = wysiwygViewModel.content
+        state.bindings.plainComposerText = CarriedMessage.hasFormatting(html: content.html) ? .init(string: content.markdown) : textWithoutFormatting()
+    }
+    
+    private var formattedMentions: IntentionalMentions {
+        let mentions = wysiwygViewModel.getMentionsState().toIntentionalMentions()
+        return .init(userIDs: mentions.userIDs, atRoom: mentions.atRoom && CarriedMessage.mentionsRoom(wysiwygViewModel.content.markdown))
+    }
+    
+    private func textWithoutFormatting() -> NSAttributedString {
+        let formatted = wysiwygViewModel.attributedContent.text
+        let result = NSMutableAttributedString()
+        formatted.enumerateAttributes(in: NSRange(location: 0, length: formatted.length)) { attributes, range, _ in
+            let part = NSMutableAttributedString(string: formatted.attributedSubstring(from: range).withoutEditorSpaces)
+            let wholePart = NSRange(location: 0, length: part.length)
+            if let userID = attributes[.MatrixUserID] as? String, let url = permalinkBuilder.fromUserID(userID) {
+                mentionBuilder.handleUserMention(for: part, in: wholePart, url: url, userID: userID,
+                                                 userDisplayName: attributes[.MatrixUserDisplayName] as? String)
+            } else if let roomAlias = attributes[.MatrixRoomAlias] as? String, let url = permalinkBuilder.fromRoomAlias(roomAlias) {
+                mentionBuilder.handleRoomAliasMention(for: part, in: wholePart, url: url, roomAlias: roomAlias,
+                                                      roomDisplayName: attributes[.MatrixRoomDisplayName] as? String)
+            } else if attributes[.MatrixAllUsersMention] != nil, CarriedMessage.mentionsRoom(wysiwygViewModel.content.markdown) {
+                mentionBuilder.handleAllUsersMention(for: part, in: wholePart)
+            }
+            result.append(part)
+        }
+        return result
     }
     
     private func createLinkAlert() {

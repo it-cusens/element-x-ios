@@ -1948,7 +1948,7 @@
     "rich_text_editor_format_italic" : {
       "extractionState" : "manual",
       "localizations" : {
-        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Text înclinat" } }
+        "ro" : { "stringUnit" : { "state" : "translated", "value" : "Text cursiv" } }
       }
     },
     "rich_text_editor_format_state_disabled" : {

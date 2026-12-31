@@ -74,9 +74,9 @@
               "formatSpecifier" : "lld",
               "variations" : {
                 "plural" : {
-                  "few" : { "stringUnit" : { "state" : "translated", "value" : "%arg mesaje nu pot fi citite pe acest dispozitiv, așa că n-am putut căuta în ele." } },
-                  "one" : { "stringUnit" : { "state" : "translated", "value" : "Un mesaj nu poate fi citit pe acest dispozitiv, așa că n-am putut căuta în el." } },
-                  "other" : { "stringUnit" : { "state" : "translated", "value" : "%arg de mesaje nu pot fi citite pe acest dispozitiv, așa că n-am putut căuta în ele." } }
+                  "few" : { "stringUnit" : { "state" : "translated", "value" : "%arg mesaje nu pot fi citite pe acest dispozitiv, așa că n‑am putut căuta în ele." } },
+                  "one" : { "stringUnit" : { "state" : "translated", "value" : "Un mesaj nu poate fi citit pe acest dispozitiv, așa că n‑am putut căuta în el." } },
+                  "other" : { "stringUnit" : { "state" : "translated", "value" : "%arg de mesaje nu pot fi citite pe acest dispozitiv, așa că n‑am putut căuta în ele." } }
                 }
               }
             }

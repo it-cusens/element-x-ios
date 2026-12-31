@@ -16,6 +16,7 @@ struct MessageComposerTextField: View {
     @Binding var selectedRange: NSRange
     
     let maxHeight: CGFloat
+    var formattingOffer = FormattingOffer() // SENS
     let keyHandler: GenericKeyHandler
     let pasteHandler: PasteHandler
     
@@ -24,6 +25,7 @@ struct MessageComposerTextField: View {
                           presendCallback: $presendCallback,
                           selectedRange: $selectedRange,
                           maxHeight: maxHeight,
+                          formattingOffer: formattingOffer, // SENS
                           keyHandler: keyHandler,
                           pasteHandler: pasteHandler)
             .accessibilityLabel(placeholder)
@@ -58,6 +60,7 @@ private struct UITextViewWrapper: UIViewRepresentable {
     @Binding var selectedRange: NSRange
     
     let maxHeight: CGFloat
+    let formattingOffer: FormattingOffer // SENS
     
     let keyHandler: GenericKeyHandler
     let pasteHandler: PasteHandler
@@ -90,6 +93,11 @@ private struct UITextViewWrapper: UIViewRepresentable {
         
         textView.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         
+        // SENS
+        if formattingOffer.takesKeyboard {
+            textView.takeKeyboard()
+        }
+        
         return textView
     }
     
@@ -103,6 +111,8 @@ private struct UITextViewWrapper: UIViewRepresentable {
     }
     
     func updateUIView(_ textView: UITextView, context: UIViewRepresentableContext<UITextViewWrapper>) {
+        context.coordinator.openFormatting = formattingOffer.open // SENS
+        
         // Prevent the textView from inheriting attributes from mention pills, keeping the current paragraph's direction.
         textView.typingAttributes = [.font: font,
                                      .foregroundColor: UIColor.compound.textPrimary,
@@ -163,6 +173,7 @@ private struct UITextViewWrapper: UIViewRepresentable {
         
         private let keyHandler: GenericKeyHandler
         private let pasteHandler: PasteHandler
+        var openFormatting: ((FormatType?) -> Void)? // SENS
         
         init(text: Binding<NSAttributedString>,
              selectedRange: Binding<NSRange>,
@@ -189,6 +200,12 @@ private struct UITextViewWrapper: UIViewRepresentable {
         
         func textView(_ textView: UITextView, didReceivePasteWith providers: [NSItemProvider]) {
             pasteHandler(providers)
+        }
+        
+        // SENS
+        func textView(_ textView: UITextView, editMenuForTextIn range: NSRange, suggestedActions: [UIMenuElement]) -> UIMenu? {
+            guard range.length > 0, let openFormatting else { return nil }
+            return .offeringFormatting(beside: suggestedActions, open: openFormatting)
         }
         
         func textViewDidChangeSelection(_ textView: UITextView) {

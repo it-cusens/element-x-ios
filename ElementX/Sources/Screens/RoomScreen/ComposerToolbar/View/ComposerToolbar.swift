@@ -39,7 +39,7 @@ struct ComposerToolbar: View {
         VStack(spacing: 8) {
             topBar
             
-            if context.composerFormattingEnabled {
+            if context.viewState.showsFormattingBar { // SENS
                 if verticalSizeClass != .compact,
                    context.composerExpanded {
                     suggestionView
@@ -51,9 +51,9 @@ struct ComposerToolbar: View {
         }
         .padding(.leading, 12)
         .padding(.trailing, 12)
-        .padding(.bottom, context.composerFormattingEnabled ? 8 : 12)
+        .padding(.bottom, context.viewState.showsFormattingBar ? 8 : 12) // SENS
         .background {
-            if context.composerFormattingEnabled {
+            if context.viewState.showsFormattingBar { // SENS
                 RoundedRectangle(cornerRadius: 20)
                     .stroke(Color.compound.borderInteractiveSecondary, lineWidth: 0.5)
                     .ignoresSafeArea()
@@ -97,7 +97,7 @@ struct ComposerToolbar: View {
         topBarLayout {
             mainTopBarContent
             
-            if !context.composerFormattingEnabled {
+            if !context.viewState.showsFormattingBar { // SENS
                 if context.viewState.isUploading {
                     ProgressView()
                         .scaledFrame(size: Compound.supportsGlass ? 44 : 36, relativeTo: .compound.headingLG)
@@ -134,7 +134,7 @@ struct ComposerToolbar: View {
     private var mainTopBarContent: some View {
         ZStack(alignment: .bottom) {
             topBarLayout {
-                if !context.composerFormattingEnabled {
+                if !context.viewState.showsFormattingBar { // SENS
                     RoomAttachmentPicker(context: context)
                         .scaledPadding(.vertical, buttonVerticalPadding, relativeTo: .compound.headingLG)
                 }
@@ -151,8 +151,7 @@ struct ComposerToolbar: View {
     
     private var closeRTEButton: some View {
         Button {
-            context.composerFormattingEnabled = false
-            context.composerExpanded = false
+            context.send(viewAction: .closeTextFormatting) // SENS
         } label: {
             CompoundIcon(\.close,
                          size: Compound.supportsGlass ? .medium : .small,
@@ -181,8 +180,9 @@ struct ComposerToolbar: View {
                         mode: context.viewState.composerMode,
                         placeholder: placeholder,
                         composerFormattingEnabled: context.composerFormattingEnabled,
-                        showResizeGrabber: context.composerFormattingEnabled,
-                        isExpanded: $context.composerExpanded) {
+                        showResizeGrabber: context.viewState.showsFormattingBar, // SENS
+                        isExpanded: $context.composerExpanded,
+                        formattingOffer: formattingOffer) { // SENS
             sendMessage()
         } editAction: {
             context.send(viewAction: .editLastMessage)

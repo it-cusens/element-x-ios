@@ -25,6 +25,7 @@ struct MessageComposer: View {
     let composerFormattingEnabled: Bool
     let showResizeGrabber: Bool
     @Binding var isExpanded: Bool
+    var formattingOffer = FormattingOffer() // SENS
     
     let sendAction: () -> Void
     let editAction: () -> Void
@@ -41,6 +42,7 @@ struct MessageComposer: View {
             }
             
             composerTextField
+                .offersFormatting(formattingOffer) // SENS
                 .messageComposerStyle(header: header)
                 // Explicitly disable all animations to fix weirdness with the header immediately
                 // appearing whilst the text field and keyboard are still animating up to it.
@@ -59,7 +61,7 @@ struct MessageComposer: View {
             Color.clear
                 .overlay(alignment: .top) {
                     composerView
-                        .clipped()
+                        .clipShape(Rectangle().inset(by: -12)) // SENS: the round handles of a selection reach out of the text.
                         .readFrame($composerFrame)
                 }
                 .frame(minHeight: ComposerConstant.minHeight, maxHeight: max(composerHeight, composerFrame.height),
@@ -73,6 +75,7 @@ struct MessageComposer: View {
                                      presendCallback: $presendCallback,
                                      selectedRange: $selectedRange,
                                      maxHeight: ComposerConstant.maxHeight,
+                                     formattingOffer: formattingOffer, // SENS
                                      keyHandler: { handleKeyPress($0) },
                                      pasteHandler: pasteAction)
         }

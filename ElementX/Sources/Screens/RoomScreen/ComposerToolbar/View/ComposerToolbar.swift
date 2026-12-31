@@ -260,7 +260,7 @@ struct ComposerToolbar: View {
     private var composerView: WysiwygComposerView {
         WysiwygComposerView(placeholder: placeholder,
                             placeholderColor: .compound.textSecondary,
-                            viewModel: context.viewState.wysiwygViewModel,
+                            viewModel: SpaceKeepingEditor(context.viewState.wysiwygViewModel), // SENS
                             itemProviderHelper: ItemProviderHelper(),
                             keyCommands: context.viewState.keyCommands) { provider in
             context.send(viewAction: .handlePasteOrDrop(providers: [provider]))

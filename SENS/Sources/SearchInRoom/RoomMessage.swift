@@ -66,7 +66,7 @@ private nonisolated extension MsgLikeKind {
 private nonisolated extension MessageType {
     var searchableTexts: (RoomMessage.Kind, [String])? {
         switch self {
-        case .text(let content): (.text, [content.formatted == nil ? content.body : content.body.withoutMarkdown])
+        case .text(let content): (.text, [content.formatted == nil ? content.body.withoutGIFAddress : content.body.withoutGIFAddress.withoutMarkdown])
         case .notice(let content): (.text, [content.formatted == nil ? content.body : content.body.withoutMarkdown])
         case .emote(let content): (.text, [content.formatted == nil ? content.body : content.body.withoutMarkdown])
         case .file(let content): (.file, [content.filename, content.caption ?? ""])

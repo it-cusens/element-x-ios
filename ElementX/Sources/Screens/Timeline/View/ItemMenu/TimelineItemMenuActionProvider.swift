@@ -95,7 +95,7 @@ struct TimelineItemMenuActionProvider {
         if item.isCopyable {
             actions.append(.copy)
             
-            if !ProcessInfo.processInfo.isiOSAppOnMac {
+            if !ProcessInfo.processInfo.isiOSAppOnMac, !item.isGIF { // SENS: the second condition
                 // As of macOS 26.2, the sheet isn't presented, but it is easy enough
                 // to select some text and right click on Mac anyway so hide this one.
                 actions.append(.translate)

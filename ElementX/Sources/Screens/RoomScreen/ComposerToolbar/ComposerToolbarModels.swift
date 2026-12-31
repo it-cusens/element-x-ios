@@ -47,6 +47,7 @@ enum ComposerToolbarViewAction {
     case cancelReply
     case cancelEdit
     case attach(ComposerAttachmentType)
+    case sendGIF(GIFLink) // SENS
     case handlePasteOrDrop(providers: [NSItemProvider])
     case enableTextFormatting
     case formatSelection(FormatType) // SENS

@@ -150,7 +150,7 @@ struct SearchScreenMessage: Identifiable, Equatable {
         case .message(let content):
             switch content {
             case .text(let content):
-                content.body
+                content.body.withoutGIFAddress // SENS
             case .notice(let content):
                 content.body
             case .emote(let content):

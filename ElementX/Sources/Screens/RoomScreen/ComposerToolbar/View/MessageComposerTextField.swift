@@ -186,8 +186,10 @@ private struct UITextViewWrapper: UIViewRepresentable {
         }
         
         func textViewDidChange(_ textView: UITextView) {
+            let stickers = textView.takeStickers() // SENS: the keyboard's, sent as pictures
             textView.textStorage.applyParagraphWritingDirections()
             text.wrappedValue = textView.attributedText
+            if !stickers.isEmpty { pasteHandler(stickers) }
         }
         
         func textViewDidReceiveKeyPress(_ textView: UITextView, key: UIKeyboardHIDUsage) {
@@ -304,7 +306,7 @@ private class ElementTextView: UITextView, TextAttachmentViewProviderDelegate {
             return
         }
         
-        let providers = UIPasteboard.general.itemProviders
+        let providers = UIPasteboard.general.sticker.map { [$0] } ?? UIPasteboard.general.itemProviders // SENS: a sticker stays transparent
         
         // Use the default behavior if there are any unsupported providers
         guard !providers.contains(where: { !$0.isSupportedForPasteOrDrop }) else {

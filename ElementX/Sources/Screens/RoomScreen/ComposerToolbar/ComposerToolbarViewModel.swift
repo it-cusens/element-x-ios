@@ -246,6 +246,8 @@ final class ComposerToolbarViewModel: ComposerToolbarViewModelType, ComposerTool
             state.bindings.composerFocused = false
             offerFormattedTextAsCaption() // SENS
             actionsSubject.send(.attach(attachment))
+        case .sendGIF(let gif): // SENS
+            actionsSubject.send(.sendMessage(plain: gif.message, html: gif.html, mode: state.composerMode, intentionalMentions: .empty))
         case .handlePasteOrDrop(let providers):
             offerFormattedTextAsCaption() // SENS
             actionsSubject.send(.handlePasteOrDrop(providers: providers))
@@ -486,7 +488,7 @@ final class ComposerToolbarViewModel: ComposerToolbarViewModelType, ComposerTool
     
     private func sendPlainComposerText() {
         let plainComposerContent = plainComposerContent
-        actionsSubject.send(.sendMessage(plain: plainComposerContent.text, html: nil,
+        actionsSubject.send(.sendMessage(plain: plainComposerContent.text, html: GIFLink(message: plainComposerContent.text)?.html, // SENS: a pasted GIF
                                          mode: state.composerMode,
                                          intentionalMentions: .init(userIDs: plainComposerContent.mentionedUserIDs, atRoom: plainComposerContent.containsAtRoomMention)))
     }

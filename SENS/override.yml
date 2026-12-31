@@ -10,6 +10,8 @@ settings:
   CLASSIC_APP_KEYCHAIN_SERVICE_IDENTIFIER: ""
   CLASSIC_APP_KEYCHAIN_ACCESS_GROUP_IDENTIFIER: ""
   CLASSIC_APP_DEEP_LINK_URL: ""
+  # SENS's key for GIF searches at GIPHY, never written down here, see CHANGES_SENS.md. Without it there's no GIF button.
+  GIPHY_API_KEY: ""
 
 targets:
   ElementX:
@@ -22,6 +24,7 @@ targets:
     info:
       properties:
         CFBundleName: $(APP_DISPLAY_NAME) # iOS says this name when it asks whether to open the sign-in page.
+        giphyAPIKey: $(GIPHY_API_KEY)
     entitlements:
       properties:REPLACE:
         aps-environment: development

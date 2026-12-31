@@ -625,7 +625,7 @@ class ClientProxy: ClientProxyProtocol {
     
     func imagePackProvider(roomID: String) -> ImagePackProviderProtocol? {
         guard let room = try? client.getRoom(roomId: roomID) else { return nil }
-        return ImagePackProvider(room: room, spaceService: spaceServiceProxy.spaceService)
+        return ImagePackProvider(room: room, spaceService: spaceServiceProxy.spaceService, stickerSpace: client.stickerSpace) // SENS: the last parameter
     }
     
     func roomSummaryForAlias(_ alias: String) -> RoomSummary? {

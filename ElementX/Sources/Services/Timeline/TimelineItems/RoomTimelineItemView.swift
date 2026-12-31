@@ -28,6 +28,8 @@ struct RoomTimelineItemView: View {
     
     @ViewBuilder private var timelineView: some View {
         switch viewState.type {
+        case .text(let item) where item.isGIF: // SENS
+            GIFRoomTimelineView(timelineItem: item)
         case .text(let item):
             TextRoomTimelineView(timelineItem: item, linkMetadata: linkMetadataForItem(item))
         case .separator(let item):

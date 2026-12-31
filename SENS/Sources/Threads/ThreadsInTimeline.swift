@@ -43,7 +43,7 @@ extension TimelineViewState {
                                      displayName: displayName ?? ShortAddress.of(senderID),
                                      isDisplayNameAmbiguous: displayName != nil && members.contains { $0.key != senderID && $0.value.displayName == displayName },
                                      avatarURL: members[senderID]?.avatarURL),
-                       latestEventContent: .message(.text(.init(body: thread.latestReply.body ?? ""))),
+                       latestEventContent: .message(.text(.init(body: thread.latestReply.body?.withoutGIFAddress ?? ""))),
                        numberOfReplies: thread.numberOfReplies)
     }
 }

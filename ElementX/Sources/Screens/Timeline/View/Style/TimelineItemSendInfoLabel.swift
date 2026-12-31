@@ -178,6 +178,8 @@ private extension TimelineItemSendInfo {
             timelineItem.hasMediaCaption ? .overlay(capsuleStyle: false) : .horizontal()
         } else {
             switch timelineItem {
+            case _ where timelineItem.isGIF: // SENS
+                .overlay(capsuleStyle: true)
             case is TextBasedRoomTimelineItem:
                 .overlay(capsuleStyle: false)
             case let liveLocationTimelineItem as LiveLocationRoomTimelineItem:

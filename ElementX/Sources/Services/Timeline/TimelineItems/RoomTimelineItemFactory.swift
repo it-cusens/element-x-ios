@@ -201,7 +201,7 @@ nonisolated struct RoomTimelineItemFactory: RoomTimelineItemFactoryProtocol {
         TextRoomTimelineItem(id: eventItemProxy.id,
                              timestamp: eventItemProxy.timestamp,
                              isOutgoing: isOutgoing,
-                             isEditable: eventItemProxy.isEditable,
+                             isEditable: eventItemProxy.isEditable && GIFLink(message: textMessageContent.body) == nil, // SENS: a GIF is only an address.
                              canBeRepliedTo: eventItemProxy.canBeRepliedTo,
                              shouldBoost: eventItemProxy.shouldBoost,
                              sender: eventItemProxy.sender,

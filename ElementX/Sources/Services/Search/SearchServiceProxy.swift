@@ -46,10 +46,11 @@ class SearchServiceProxy: SearchServiceProxyProtocol {
         }
         
         do {
-            try await searchService.setQuery(query: query)
+            // SENS: the SDK only knows words that are spelled the same, so "sedinta" wouldn't find "ședința".
+            try await searchService.setQuery(query: MessageSearch(query).indexQuery ?? "")
             return .success(())
         } catch {
-            MXLog.error("Failed to set search query: \(error)")
+            MXLog.error("Failed to set search query") // SENS: without the error, it can quote what was typed.
             return .failure(.sdkError(error))
         }
     }
@@ -58,7 +59,7 @@ class SearchServiceProxy: SearchServiceProxyProtocol {
         do {
             try await searchService.paginate()
         } catch {
-            MXLog.error("Failed to paginate search results: \(error)")
+            MXLog.error("Failed to paginate search results") // SENS: the same.
         }
     }
     

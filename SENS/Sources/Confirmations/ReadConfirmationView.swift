@@ -213,6 +213,7 @@ struct ReadersList: View {
             Text(ConfirmationTexts.confirmed(by: readers))
                 .font(.compound.bodyLGSemibold)
                 .foregroundStyle(.compound.textPrimary)
+                .multilineTextAlignment(.center)
                 .accessibilityAddTraits(.isHeader)
             Picker("", selection: $tab) {
                 ForEach(Tab.allCases, id: \.self) { tab in
@@ -273,6 +274,7 @@ private struct BranchRow<People: View>: View {
     let branch: BranchReaders
     @ViewBuilder let people: () -> People
     
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var isExpanded = false
     
     var body: some View {
@@ -290,7 +292,7 @@ private struct BranchRow<People: View>: View {
     private var header: some View {
         HStack(spacing: 12) {
             VStack(spacing: 8) {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                titleLayout {
                     Text(branch.title)
                         .font(.compound.bodyLGSemibold)
                         .foregroundStyle(.compound.textPrimary)
@@ -299,7 +301,7 @@ private struct BranchRow<People: View>: View {
                     Text(ConfirmationTexts.confirmed(by: branch.readers))
                         .font(.compound.bodySM)
                         .foregroundStyle(.compound.textSecondary)
-                        .multilineTextAlignment(.trailing)
+                        .multilineTextAlignment(dynamicTypeSize.isAccessibilitySize ? .leading : .trailing)
                 }
                 ReadersBar(readers: branch.readers)
             }
@@ -310,6 +312,11 @@ private struct BranchRow<People: View>: View {
         .padding(.vertical, 12)
         .padding(.horizontal, 16)
         .contentShape(.rect)
+    }
+    
+    /// Side by side, very large text would break the words apart.
+    private var titleLayout: AnyLayout {
+        dynamicTypeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
     }
 }
 

@@ -191,7 +191,7 @@ private struct GreenHeaderCapsuleModifier: ViewModifier {
     }
 }
 
-private struct LighterCapsule: View {
+struct LighterCapsule: View {
     let white: Double
     
     @Environment(\.displayScale) private var displayScale

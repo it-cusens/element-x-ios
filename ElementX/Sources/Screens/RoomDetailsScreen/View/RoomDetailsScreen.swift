@@ -153,6 +153,12 @@ struct RoomDetailsScreen: View {
     
     private var aboutSection: some View {
         Section {
+            // SENS
+            ListRow(label: .default(title: SearchInRoomTexts["search_in_room"], icon: \.search),
+                    kind: .navigationLink {
+                        context.send(viewAction: .processTapSearch)
+                    })
+            
             ListRow(label: .default(title: L10n.screenMediaBrowserTitle, icon: \.image),
                     kind: .navigationLink {
                         context.send(viewAction: .processTapMediaEvents)

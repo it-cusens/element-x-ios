@@ -484,6 +484,9 @@ class RoomFlowCoordinator: FlowCoordinatorProtocol {
             case (.rolesAndPermissions, .dismissRolesAndPermissionsScreen, .roomDetails):
                 rolesAndPermissionsFlowCoordinator = nil
                 
+            case (.roomDetails, .presentSearchInRoom, .searchInRoom): // SENS
+                presentSearchInRoom()
+                
             case (.roomDetails, .presentMediaEventsTimeline, .mediaEventsTimeline):
                 Task { await self.startMediaEventsTimelineFlow() }
                 
@@ -977,6 +980,8 @@ class RoomFlowCoordinator: FlowCoordinatorProtocol {
                 stateMachine.tryEvent(.presentPinnedEventsTimeline)
             case .presentKnockingRequestsListScreen:
                 stateMachine.tryEvent(.presentKnockRequestsListScreen)
+            case .presentSearch: // SENS
+                stateMachine.tryEvent(.presentSearchInRoom)
             case .presentMediaEventsTimeline:
                 stateMachine.tryEvent(.presentMediaEventsTimeline)
             case .presentSecurityAndPrivacyScreen:
@@ -1001,10 +1006,34 @@ class RoomFlowCoordinator: FlowCoordinatorProtocol {
         } else {
             navigationStackCoordinator.push(coordinator, animated: animated) { [weak self] in
                 guard let self else { return }
-                if case .roomDetails = stateMachine.state {
+                switch stateMachine.state {
+                case .roomDetails, .presentingChild(_, .roomDetails), .thread(_, .roomDetails): // SENS: the last two, back twice while a found message loads.
                     stateMachine.tryEvent(.dismissRoomDetails)
+                default:
+                    break
                 }
             }
+        }
+    }
+    
+    /// SENS: a message that was found opens on top of the results, so that going back leads to them.
+    private func presentSearchInRoom() {
+        let coordinator = SearchInRoomScreenCoordinator(roomProxy: roomProxy, userSession: userSession)
+        coordinator.actionsPublisher.sink { [weak self] action in
+            guard let self, case .searchInRoom = stateMachine.state else { return } // Otherwise a second tap would open it twice.
+            switch action {
+            case .displayMessage(let eventID, let threadRootEventID):
+                if userSession.userSettings.app.threadsEnabled, let threadRootEventID {
+                    stateMachine.tryEvent(.presentThread(threadRootEventID: threadRootEventID, focusEventID: eventID))
+                } else {
+                    stateMachine.tryEvent(.startChildFlow(roomID: roomID, via: [], entryPoint: .eventID(eventID)))
+                }
+            }
+        }
+        .store(in: &cancellables)
+        
+        navigationStackCoordinator.push(coordinator) { [weak self] in
+            self?.stateMachine.tryEvent(.dismissSearchInRoom)
         }
     }
     

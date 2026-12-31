@@ -265,6 +265,25 @@ class JoinedRoomProxy: JoinedRoomProxyProtocol {
         }
     }
     
+    /// SENS: all messages of the conversation, also the ones in threads, as `SearchInRoom` reads them back.
+    func searchTimeline() async -> Result<TimelineProxyProtocol, RoomProxyError> {
+        do {
+            let sdkTimeline = try await room.timelineWithConfiguration(configuration: .init(focus: .live(hideThreadedEvents: false),
+                                                                                            filter: .eventFilter(filter: Self.excludedEventsFilter),
+                                                                                            internalIdPrefix: nil,
+                                                                                            dateDividerMode: .monthly,
+                                                                                            trackReadReceipts: .disabled,
+                                                                                            reportUtds: false))
+            
+            let timeline = TimelineProxy(timeline: sdkTimeline, kind: .live)
+            await timeline.subscribeForUpdates()
+            return .success(timeline)
+        } catch {
+            MXLog.error("Failed creating search timeline with error: \(error)")
+            return .failure(.sdkError(error))
+        }
+    }
+    
     func pinnedEventsTimeline() async -> Result<TimelineProxyProtocol, RoomProxyError> {
         // Check if is already available.
         if let innerPinnedEventsTimeline {

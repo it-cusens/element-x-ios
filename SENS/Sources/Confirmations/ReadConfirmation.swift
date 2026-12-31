@@ -75,7 +75,7 @@ nonisolated extension ReadConfirmation {
     }
 }
 
-private nonisolated extension String {
+nonisolated extension String {
     /// "Ana" for "[Ana](https://matrix.to/…)", which is how a message names someone.
     var withoutMarkdown: String {
         let options = AttributedString.MarkdownParsingOptions(interpretedSyntax: .inlineOnlyPreservingWhitespace)

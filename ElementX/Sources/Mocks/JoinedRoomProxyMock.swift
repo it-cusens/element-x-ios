@@ -62,6 +62,7 @@ extension JoinedRoomProxyMock {
                                            timelineStartReached: configuration.timelineStartReached))
         
         pinnedEventsTimelineReturnValue = .failure(.failedCreatingPinnedTimeline)
+        searchTimelineReturnValue = .failure(.sdkError(RoomProxyMockError.generic)) // SENS
         
         ownUserID = configuration.ownUserID
         

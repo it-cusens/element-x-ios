@@ -6509,6 +6509,34 @@ nonisolated class JoinedRoomProxyMock: JoinedRoomProxyProtocol, @unchecked Senda
             return messageFilteredTimelineFocusAllowedMessageTypesPresentationReturnValue
         }
     }
+    //MARK: - searchTimeline
+
+    private let searchTimelineCallsCountLock = NSLock()
+    private nonisolated(unsafe) var searchTimelineUnderlyingCallsCount = 0
+    var searchTimelineCallsCount: Int {
+        get { searchTimelineCallsCountLock.withLock { searchTimelineUnderlyingCallsCount } }
+        set { searchTimelineCallsCountLock.withLock { searchTimelineUnderlyingCallsCount = newValue } }
+    }
+    var searchTimelineCalled: Bool {
+        return searchTimelineCallsCount > 0
+    }
+
+    private let searchTimelineReturnValueLock = NSLock()
+    private nonisolated(unsafe) var searchTimelineUnderlyingReturnValue: Result<TimelineProxyProtocol, RoomProxyError>!
+    var searchTimelineReturnValue: Result<TimelineProxyProtocol, RoomProxyError>! {
+        get { searchTimelineReturnValueLock.withLock { searchTimelineUnderlyingReturnValue } }
+        set { searchTimelineReturnValueLock.withLock { searchTimelineUnderlyingReturnValue = newValue } }
+    }
+    nonisolated(unsafe) var searchTimelineClosure: (() async -> Result<TimelineProxyProtocol, RoomProxyError>)?
+
+    @concurrent func searchTimeline() async -> Result<TimelineProxyProtocol, RoomProxyError> {
+        searchTimelineCallsCountLock.withLock { searchTimelineUnderlyingCallsCount += 1 }
+        if let searchTimelineClosure = searchTimelineClosure {
+            return await searchTimelineClosure()
+        } else {
+            return searchTimelineReturnValue
+        }
+    }
     //MARK: - pinnedEventsTimeline
 
     private let pinnedEventsTimelineCallsCountLock = NSLock()

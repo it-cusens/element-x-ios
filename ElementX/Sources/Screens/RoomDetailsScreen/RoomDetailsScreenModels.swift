@@ -25,6 +25,7 @@ enum RoomDetailsScreenViewModelAction: Equatable {
     case requestImagePacksPresentation
     case requestRolesAndPermissionsPresentation
     case displayPinnedEventsTimeline
+    case displaySearch // SENS
     case displayMediaEventsTimeline
     case displayKnockingRequests
     case displaySecurityAndPrivacy
@@ -238,6 +239,7 @@ enum RoomDetailsScreenViewAction {
     case processTapSecurityAndPrivacy
     case processTapCall(isVoiceCall: Bool)
     case processTapPinnedEvents
+    case processTapSearch // SENS
     case processTapMediaEvents
     case processTapRequestsToJoin
     case processTapReport

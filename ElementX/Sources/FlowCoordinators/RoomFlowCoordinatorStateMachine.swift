@@ -69,6 +69,7 @@ extension RoomFlowCoordinator {
         case pinnedEventsTimeline(previousState: State)
         case resolveSendFailure(previousState: State)
         case knockRequestsList(previousState: State)
+        case searchInRoom(previousState: State) // SENS
         case mediaEventsTimeline(previousState: State)
         case securityAndPrivacy(previousState: State)
         case manageAuthorizedSpacesScreen(previousState: State)
@@ -171,6 +172,9 @@ extension RoomFlowCoordinator {
         
         case presentKnockRequestsListScreen
         case dismissKnockRequestsListScreen
+        
+        case presentSearchInRoom // SENS
+        case dismissSearchInRoom // SENS
         
         case presentMediaEventsTimeline
         case dismissMediaEventsTimeline
@@ -337,6 +341,23 @@ extension RoomFlowCoordinator {
                 return .rolesAndPermissions
             case (.rolesAndPermissions, .dismissRolesAndPermissionsScreen):
                 return .roomDetails(isRoot: false)
+                
+            // SENS
+            case (.roomDetails, .presentSearchInRoom):
+                return .searchInRoom(previousState: fromState)
+            case (.searchInRoom(let previousState), .dismissSearchInRoom):
+                return previousState
+            case (.searchInRoom, .presentThread(let threadRootEventID, _)):
+                return .thread(threadRootEventID: threadRootEventID, previousState: fromState)
+            // SENS: back before a found message has loaded.
+            case (.presentingChild(let roomID, .searchInRoom(let previousState)), .dismissSearchInRoom):
+                return .presentingChild(childRoomID: roomID, previousState: previousState)
+            case (.thread(let threadRootEventID, .searchInRoom(let previousState)), .dismissSearchInRoom):
+                return .thread(threadRootEventID: threadRootEventID, previousState: previousState)
+            case (.presentingChild(let roomID, .roomDetails), .dismissRoomDetails):
+                return .presentingChild(childRoomID: roomID, previousState: .room)
+            case (.thread(let threadRootEventID, .roomDetails), .dismissRoomDetails):
+                return .thread(threadRootEventID: threadRootEventID, previousState: .room)
                 
             case (.roomDetails, .presentMediaEventsTimeline):
                 return .mediaEventsTimeline(previousState: fromState)

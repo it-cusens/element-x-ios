@@ -93,6 +93,8 @@ protocol JoinedRoomProxyProtocol: RoomProxyProtocol {
                                  allowedMessageTypes: [TimelineAllowedMessageType],
                                  presentation: TimelineKind.MediaPresentation) async -> Result<TimelineProxyProtocol, RoomProxyError>
     
+    func searchTimeline() async -> Result<TimelineProxyProtocol, RoomProxyError> // SENS
+    
     func pinnedEventsTimeline() async -> Result<TimelineProxyProtocol, RoomProxyError>
     
     func enableEncryption() async -> Result<Void, RoomProxyError>

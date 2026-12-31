@@ -35,7 +35,9 @@ nonisolated struct RoomEventStringBuilder {
                     return string
                 }
                 return prefix(L10n.commonSticker, with: displayName, isOutgoing: isOutgoing)
-            case .poll(let question, _, _, let answers, _, _, _) where EventCard.isEvent(answers: answers.map { ($0.id, $0.text) }): // SENS
+            // SENS: polls with a card of ours.
+            case .poll(let question, _, _, let answers, _, _, let isEdited) where EventCard.isEvent(answers: answers.map { ($0.id, $0.text) })
+                || (!isEdited && ReadConfirmation.isRequest(question: question, answers: answers.map { ($0.id, $0.text) })):
                 return prefix(question, with: displayName, isOutgoing: isOutgoing)
             case .poll(let question, _, _, _, _, _, _):
                 if messageEventStringBuilder.style == .typeBolded {

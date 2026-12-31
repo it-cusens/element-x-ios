@@ -181,6 +181,8 @@ protocol ClientProxyProtocol: AnyObject {
     var plannedMessages: PlannedMessages { get }
     /// SENS: meetings that members answer with "I'm coming".
     var eventCards: EventCards { get }
+    /// SENS: announcements that ask their readers to confirm them.
+    var readConfirmations: ReadConfirmations { get }
     /// SENS: the apps that the member may open.
     var apps: MemberApps { get }
     

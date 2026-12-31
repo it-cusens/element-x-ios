@@ -38,6 +38,7 @@ from an Element release and takes in the next one about once a month. Plan and t
 | A bell in the bar of a thread switches notifications about its replies off and on. Our server decides who gets them: replies are quiet until a member opens the thread or writes in it | `SENS/Sources/ThreadNotifications`, `ThreadTimelineScreen.swift`, `ThreadTimelineScreenCoordinator.swift` |
 | "Send later": holding the send button, or "+", schedules a message for a time in the next 24 hours. A line above the composer leads to the room's scheduled messages, to change or cancel them. A row in the settings leads to those of all rooms, to change their time or cancel them. One that the server didn't send says so there | `SENS/Sources/SendLater`, `ComposerToolbar.swift`, `RoomAttachmentPicker.swift`, `RoomScreen.swift`, `RoomScreenCoordinator.swift`, `SettingsScreen.swift` and its coordinator, `AccountSettings.swift`, `ClientProxy.swift` and its protocol |
 | Event cards: "Event" under "+" sends a meeting with its time, place, link to join online and details, and members answer "I'm coming" or "I can't" on the card. Everyone sees who's coming. Whoever made the card can change or cancel it, and the others are told. "Add to calendar" opens Apple's own page | `SENS/Sources/Events`, `Events.xcstrings`, `PollRoomTimelineItem.swift`, `PollView.swift`, `RoomTimelineItemFactory.swift`, `RoomEventStringBuilder.swift`, `TimelineItemMenuActionProvider.swift`, `TimelineModels.swift`, `TimelineViewModel.swift`, `TimelineView.swift`, `RoomAttachmentPicker.swift`, `RoomScreenCoordinator.swift`, `RoomFlowCoordinator.swift`, `ClientProxy.swift` and its protocol |
+| "Ask people to confirm" under "+", or in the menu of one's own message: the readers confirm an announcement with one tap on "I've read it", and its author sees how many have, and who hasn't yet, by branch ("Confirmations" below) | `SENS/Sources/Confirmations`, `PollStart.swift` in `SENS/Sources/Events`, `Confirmations.xcstrings`, `PollView.swift`, `PollRoomTimelineItem.swift`, `PollRoomTimelineView.swift`, `RoomTimelineItemFactory.swift`, `RoomEventStringBuilder.swift`, `TimelineItemMenuAction.swift`, `TimelineItemMenuActionProvider.swift`, `TimelineInteractionHandler.swift`, `TimelineModels.swift`, `TimelineViewModel.swift`, `TimelineView.swift`, `TimelineItemBubbledStylerView.swift`, `RoomAttachmentPicker.swift`, `RoomScreenCoordinator.swift`, `ClientProxy.swift` and its protocol |
 | Members add a computer or a second phone by scanning a code (Element has it switched off). The steps name an address of ours that shows the code at once, and closing the web page early no longer looks like a failure | `AddComputer.xcstrings`, `AppSettings.swift`, `QRCodeLoginScreenModels.swift`, `QRCodeLoginScreenViewModel.swift` |
 | A third tab beside the conversations with the SENS apps that the member may open. A tap opens the browser, where the member is usually signed in already ("Apps" below). The list comes from our server, so nothing here has to follow a new app | `SENS/Sources/Apps`, `UserSessionFlowCoordinator.swift`, `ClientProxy.swift` and its protocol |
 | iOS says our name, not "ElementX", when it asks whether to open the sign-in page | `SENS/override.yml`, `ElementX/SupportingFiles/Info.plist` |
@@ -250,6 +251,42 @@ Known limits:
 - Its author can't delete a card that others have answered while it's still open, only cancel it. Element on a computer can.
 
 After an Element release, `EventsInTimelineTests` shows whether polls still become cards.
+
+## Confirmations
+
+A request to confirm an announcement is a poll of its own (MSC3381), right below the announcement, with one answer that always has the
+same ID. So the announcement stays an ordinary message with its links, files and changes, and people with another app can answer too.
+Its words are always Romanian, because everyone in the conversation reads the same message. They quote the announcement: the list of
+conversations shows only the newest message, and that's the request. A request for an older message is an answer to it.
+
+A poll only becomes a card if it has our answer, the question is nothing but our words with a quote, and nobody has changed it since.
+Otherwise the button could confirm something else than the card says. The card shows the quote above the button. Whoever changes these
+words in the app has to go on reading the old ones too.
+
+The app knows who has confirmed from the poll, as every app in the conversation can. Whoever asks is told so before it's sent. Only the
+author's app also shows who hasn't: everyone who is in the conversation now, without our bot. Branches come from our server
+(`/_synapse/client/eu.cusens/room_branches`, role `matrix` in the servers' repository), because Matrix shows the members of a space only
+to those who are in it. It answers whoever writes in an announcement room. Without an answer, the list is by name.
+
+An announcement notifies once. The request right below it has the `msgtype` of a notice, for which Matrix's own rules don't notify, unless
+someone switched notifications for bots on. A request for an older message notifies like every poll, if the server has Matrix's rules for polls
+(MSC3930).
+
+When an old message is opened from the pinned ones or from a link, only the part around it is loaded, and later confirmations are missing
+from the poll. Then the card asks our server for all of them (Matrix's own `/relations`). In an encrypted room it can't, and the card
+says what to do instead of showing a wrong number.
+
+Known limits:
+
+- No reminders. Nobody can take back a confirmation in our app.
+- Whoever joins later counts as "not yet". Whoever has left counts neither as confirmed nor as missing.
+- If the announcement is changed or deleted later, the quote and the confirmations stay. The author can delete the request.
+- Not in private chats, in threads, or where members can't answer polls, for example in encrypted rooms where only some write.
+- Element's old app for the iPhone (Element Classic) doesn't show a poll with a single answer. The announcement still shows there.
+- An announcement and its request are two messages. If the connection fails in between, the author is told how to ask again. When the
+  server's answer gets lost, the app can't know whether they were sent, so it says what to look for before trying again.
+- In groups where everyone writes, everyone can ask, also several times for the same message.
+- Not for voice messages and locations. Element's list of all polls shows the request with the count only.
 
 ## Apps
 

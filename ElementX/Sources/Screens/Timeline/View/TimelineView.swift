@@ -42,7 +42,8 @@ struct TimelineView: View {
                                                              areThreadsEnabled: timelineContext.viewState.areThreadsEnabled,
                                                              timelineKind: timelineContext.viewState.timelineKind,
                                                              emojiProvider: timelineContext.viewState.emojiProvider,
-                                                             needsThreadToWrite: timelineContext.viewState.needsThreadToWrite) // SENS
+                                                             needsThreadToWrite: timelineContext.viewState.needsThreadToWrite, // SENS
+                                                             offersReadConfirmation: timelineContext.viewState.confirmations.isOffered) // SENS
                     .makeActions()
                 if let actions {
                     TimelineItemMenu(item: info.item, actions: actions)

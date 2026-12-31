@@ -49,6 +49,7 @@ struct RoomAttachmentPicker: View {
             }
             
             NewEventButton() // SENS
+            ReadConfirmationButton(composer: context.viewState) // SENS
             
             if context.viewState.hasStickerPacks, !writesOnlyInThreads { // SENS: the second condition
                 Button {

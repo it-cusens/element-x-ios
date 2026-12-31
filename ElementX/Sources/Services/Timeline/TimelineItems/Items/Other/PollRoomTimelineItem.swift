@@ -31,6 +31,7 @@ nonisolated struct Poll: Hashable {
     /// Whether the poll has been created by the account owner
     let createdByAccountOwner: Bool
     var eventCard: EventCard? // SENS: a poll that is an event card.
+    var isReadConfirmation = false // SENS: a poll that asks to confirm an announcement.
     
     var hasEnded: Bool {
         endDate != nil || eventCard?.isClosed == true // SENS

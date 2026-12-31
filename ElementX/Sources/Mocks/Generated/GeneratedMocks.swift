@@ -2604,6 +2604,11 @@ nonisolated class ClientProxyMock: ClientProxyProtocol, @unchecked Sendable {
         set(value) { underlyingEventCards = value }
     }
     nonisolated(unsafe) var underlyingEventCards: EventCards!
+    var readConfirmations: ReadConfirmations {
+        get { return underlyingReadConfirmations }
+        set(value) { underlyingReadConfirmations = value }
+    }
+    nonisolated(unsafe) var underlyingReadConfirmations: ReadConfirmations!
     var apps: MemberApps {
         get { return underlyingApps }
         set(value) { underlyingApps = value }

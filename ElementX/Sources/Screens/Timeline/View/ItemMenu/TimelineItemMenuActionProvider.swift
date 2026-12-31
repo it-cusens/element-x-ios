@@ -20,6 +20,7 @@ struct TimelineItemMenuActionProvider {
     let timelineKind: TimelineKind
     let emojiProvider: EmojiProviderProtocol
     var needsThreadToWrite = false // SENS
+    var offersReadConfirmation = false // SENS
     
     // swiftlint:disable:next cyclomatic_complexity
     func makeActions() -> TimelineItemMenuActions? {
@@ -44,8 +45,8 @@ struct TimelineItemMenuActionProvider {
             actions.append(.viewInRoomTimeline)
         }
         
-        // SENS: not for event cards. They're cancelled in their form, which tells the others too.
-        if canRedactItem(item), let poll = item.pollIfAvailable, !poll.hasEnded, poll.eventCard == nil, let eventID = item.id.eventID {
+        // SENS: not for our cards. Events are cancelled in their form, which tells the others too, and confirmations don't need an end.
+        if canRedactItem(item), let poll = item.pollIfAvailable, !poll.hasEnded, !poll.isCard, let eventID = item.id.eventID {
             actions.append(.endPoll(pollStartID: eventID))
         }
         
@@ -66,6 +67,8 @@ struct TimelineItemMenuActionProvider {
         if item.isForwardable {
             actions.append(.forward(itemID: item.id))
         }
+        
+        actions += confirmationActions(for: item) // SENS
         
         if item.isEditable, canCurrentUserSendMessage {
             if item.supportsMediaCaption {

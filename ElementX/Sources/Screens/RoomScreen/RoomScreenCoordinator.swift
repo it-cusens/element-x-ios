@@ -56,6 +56,7 @@ final class RoomScreenCoordinator: CoordinatorProtocol {
     private let userSettings: UserSettings
     private let sendLater: SendLater // SENS
     private let events: EventCards // SENS
+    private let announcementComposer: AnnouncementComposer // SENS
     private let roomProxy: JoinedRoomProxyProtocol // SENS
     
     private var cancellables = Set<AnyCancellable>()
@@ -110,6 +111,10 @@ final class RoomScreenCoordinator: CoordinatorProtocol {
         sendLater = SendLater(parameters.userSession.clientProxy.plannedMessages, room: parameters.roomProxy, composer: composerViewModel,
                               userIndicatorController: parameters.userIndicatorController)
         events = parameters.userSession.clientProxy.eventCards
+        announcementComposer = AnnouncementComposer(parameters.userSession.clientProxy.readConfirmations, room: parameters.roomProxy, composer: composerViewModel,
+                                                    userIndicatorController: parameters.userIndicatorController) { [context = timelineViewModel.context] in
+            context.send(viewAction: .scrollToBottom)
+        }
         roomProxy = parameters.roomProxy
     }
     
@@ -176,7 +181,7 @@ final class RoomScreenCoordinator: CoordinatorProtocol {
             .sink { [weak self] action in
                 guard let self else { return }
                 
-                if sendLater.takes(action) { return } // SENS
+                if sendLater.takes(action) || announcementComposer.takes(action) { return } // SENS
                 timelineViewModel.process(composerAction: action)
             }
             .store(in: &cancellables)
@@ -252,7 +257,8 @@ final class RoomScreenCoordinator: CoordinatorProtocol {
                                   timelineContext: timelineViewModel.context,
                                   composerToolbar: composerToolbar)
                 .sendLater(sendLater) // SENS
-                .offersEvents(events, room: roomProxy)) // SENS
+                .offersEvents(events, room: roomProxy) // SENS
+                .announces(with: announcementComposer)) // SENS
     }
 }
 

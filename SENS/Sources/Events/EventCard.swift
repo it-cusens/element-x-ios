@@ -81,8 +81,10 @@ nonisolated struct EventAnswers: Hashable {
 nonisolated extension EventCard {
     /// Whether a poll with these answers can be an event. The words count too, because they're what people with another app choose.
     static func isEvent(answers: [(id: String, text: String)]) -> Bool {
-        answers.elementsEqual(Answer.allCases.map { ($0.rawValue, $0.words) }, by: ==)
+        answers.elementsEqual(Self.answers, by: ==)
     }
+    
+    fileprivate static let answers = Answer.allCases.map { (id: $0.rawValue, text: $0.words) }
     
     /// Reads the card out of a poll. There's none if the poll says something else in words, or if another app changed it last,
     /// because then the details are the old ones.
@@ -136,48 +138,16 @@ nonisolated extension EventCard {
     }
 }
 
-/// The parts of a poll (MSC3381) that we write, with our field beside them.
+/// The poll with our field beside it.
 private nonisolated struct PollContent: Encodable {
-    struct Text: Encodable {
-        let text: String
-        
-        enum CodingKeys: String, CodingKey {
-            case text = "org.matrix.msc1767.text"
-        }
-    }
-    
-    struct Answer: Encodable {
-        let id: String
-        let text: String
-        
-        enum CodingKeys: String, CodingKey {
-            case id
-            case text = "org.matrix.msc1767.text"
-        }
-    }
-    
-    struct Poll: Encodable {
-        let question: Text
-        let kind = "org.matrix.msc3381.poll.disclosed"
-        let maxSelections = 1
-        let answers: [Answer]
-        
-        enum CodingKeys: String, CodingKey {
-            case question, kind, answers
-            case maxSelections = "max_selections"
-        }
-    }
-    
-    let poll: Poll
+    let poll: PollStart
     let details: Details
-    /// For apps that don't know polls.
     let text: String
     
     init(_ card: EventCard) {
-        let answers = EventCard.Answer.allCases.map { Answer(id: $0.rawValue, text: $0.words) }
-        poll = Poll(question: .init(text: card.words), answers: answers)
+        poll = PollStart(question: card.words, answers: EventCard.answers)
         details = Details(card)
-        text = ([card.words] + answers.enumerated().map { "\($0.offset + 1). \($0.element.text)" }).joined(separator: "\n")
+        text = poll.inWords
     }
     
     enum CodingKeys: String, CodingKey {
@@ -213,12 +183,6 @@ private nonisolated struct PollReplacement: Encodable {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(content, forKey: .content)
         try container.encode(relation, forKey: .relation)
-    }
-}
-
-private nonisolated extension Encodable {
-    var json: String {
-        get throws { try String(decoding: JSONEncoder().encode(self), as: UTF8.self) }
     }
 }
 

@@ -46,22 +46,19 @@ struct RoomSpaceLabel: View {
                 .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 1)
                 .multilineTextAlignment(.leading)
         }
-        .foregroundStyle(Shade.ofSpace(name).color)
+        .foregroundStyle(SpaceGroup(spaceName: name).text.color)
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityHidden(true) // The room's name says it already, see `nameWithSpace`.
     }
 }
 
-extension Shade {
-    /// The quiet colours that branches share, so that members can tell theirs from another one at a glance.
-    static let branches: [Shade] = [.onSky, .onSun, .sage, .onPeach, .onRose]
-    
-    /// The colour of a space in the room list, the same one on every device.
-    static func ofSpace(_ name: String) -> Shade {
-        // Every member is in it, so no branch looks the same.
-        guard name != "SENS General" else { return .onLilac }
-        let sum = name.unicodeScalars.reduce(0) { $0 + Int($1.value) }
-        return branches[sum % branches.count]
+extension PlaceholderAvatarImage {
+    /// The letter in place of a space's picture, with the colours of its name in the room list. A branch has the letter of its place.
+    init(spaceName: String?, contentID: String) {
+        let group = SpaceGroup(spaceName: spaceName ?? "")
+        self.init(name: spaceName?.withoutBranchWord,
+                  contentID: contentID,
+                  color: DecorativeColor(background: group.background.color, text: group.text.color))
     }
 }
 
@@ -81,6 +78,9 @@ struct RoomSpaceLabel_Previews: PreviewProvider {
             cell("Anunțuri", space: "Filiala Cluj", lastMessage: "Ne vedem joi la 18:00, la sediu. Cine poate aduce un proiector?")
             cell("Anunțuri", space: "Filiala Constanța", lastMessage: "Mulțumim tuturor celor care au venit sâmbătă!")
             cell("Anunțuri", space: "SENS General", lastMessage: "Programul întâlnirii naționale")
+            cell("Anunțuri", space: "Comisie Exemplu", lastMessage: "Am pus propunerea pe Drive.")
+            cell("Anunțuri", space: "Departament Model", lastMessage: "Mâine la 10 repornim serverul de test.")
+            cell("Anunțuri", space: "Echipa de probă", lastMessage: "Ne vedem luni.")
             cell("Grup fără spațiu", space: nil, lastMessage: "Aici mesajul are loc pe două rânduri, ca în lista de până acum, fiindcă nu e nimic sub nume.")
         }
     }

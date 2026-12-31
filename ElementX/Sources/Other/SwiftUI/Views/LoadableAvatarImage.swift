@@ -78,11 +78,16 @@ struct LoadableAvatarImage: View {
                 image
                     .scaledToFill()
             } placeholder: {
-                PlaceholderAvatarImage(name: name, contentID: contentID)
+                placeholder // SENS
             }
         } else {
-            PlaceholderAvatarImage(name: name, contentID: contentID)
+            placeholder // SENS
         }
+    }
+    
+    /// SENS: only spaces have this shape.
+    private var placeholder: PlaceholderAvatarImage {
+        shape == .roundedRect ? PlaceholderAvatarImage(spaceName: name, contentID: contentID) : PlaceholderAvatarImage(name: name, contentID: contentID)
     }
 }
 

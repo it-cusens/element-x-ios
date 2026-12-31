@@ -42,12 +42,33 @@ struct RoomSpacesTests {
         #expect(room.nameWithSpace == "\(room.name), Filiala Cluj")
     }
     
-    @Test("A space always has the same colour, and SENS General one that no branch has")
-    func colours() {
-        #expect(Shade.ofSpace("Filiala Cluj").uiColor === Shade.onSky.uiColor)
-        #expect(Shade.ofSpace("Filiala Prahova").uiColor === Shade.onPeach.uiColor)
-        let general = Shade.ofSpace("SENS General").uiColor
-        #expect(Shade.branches.allSatisfy { $0.uiColor !== general })
+    @Test("A space belongs to the group that its name starts with", arguments: [
+        ("SENS General", .everyone), ("SENS General 2", .other), ("SENS Exemplu", .other),
+        ("Filiala Cluj", .branch), ("Filiala Exemplu Sector 1", .branch), ("Filialele noastre", .other), ("Cluj", .other),
+        ("Comisie Exemplu", .commission), ("Comisia de probă", .other),
+        ("Departament Model", .department), ("Departamentul Model", .other),
+        ("Echipa de probă", .other), ("", .other)
+    ] as [(String, SpaceGroup)])
+    func groups(name: String, group: SpaceGroup) {
+        #expect(SpaceGroup(spaceName: name) == group)
+    }
+    
+    @Test("Each group has colours that no other group has, and only SENS General the green")
+    func coloursOfGroups() {
+        let groups = SpaceGroup.allCases
+        #expect(Set(groups.map { ObjectIdentifier($0.text.uiColor) }).count == groups.count)
+        #expect(Set(groups.map { ObjectIdentifier($0.background.uiColor) }).count == groups.count)
+        #expect(groups.filter { $0.text.uiColor === Shade.green.uiColor } == [.everyone])
+    }
+    
+    @Test("The letter in place of a space's picture is the one of a branch's place, or the first one of the name or ID", arguments: [
+        ("Filiala Cluj", "C", .branch), ("Filiala Prahova", "P", .branch), ("SENS General", "S", .everyone), ("Comisie Exemplu", "C", .commission), (nil, "A", .other)
+    ] as [(String?, String, SpaceGroup)])
+    func letters(name: String?, letter: String, group: SpaceGroup) {
+        let placeholder = PlaceholderAvatarImage(spaceName: name, contentID: "!abc:example.com")
+        #expect(placeholder.textForImage == letter)
+        #expect(placeholder.color?.text == group.text.color)
+        #expect(placeholder.color?.background == group.background.color)
     }
     
     @Test("The room list shows each room's space, except for private chats, and follows when a space is joined, renamed or left")

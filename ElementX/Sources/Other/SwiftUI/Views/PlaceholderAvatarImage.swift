@@ -12,8 +12,9 @@ import SwiftUI
 struct PlaceholderAvatarImage: View {
     @Environment(\.redactionReasons) private var redactionReasons
     
-    private let textForImage: String
+    let textForImage: String // SENS: not private, for the tests
     private let contentID: String
+    let color: DecorativeColor? // SENS
     
     var body: some View {
         GeometryReader { geometry in
@@ -33,10 +34,12 @@ struct PlaceholderAvatarImage: View {
         .aspectRatio(1, contentMode: .fill)
     }
     
-    init(name: String?, contentID: String) {
+    /// SENS: `color` replaces the one that belongs to the ID.
+    init(name: String?, contentID: String, color: DecorativeColor? = nil) {
         let baseName = name ?? contentID.trimmingCharacters(in: .punctuationCharacters)
         textForImage = baseName.first?.uppercased() ?? ""
         self.contentID = contentID
+        self.color = color
     }
     
     private var backgroundColor: Color {
@@ -48,7 +51,7 @@ struct PlaceholderAvatarImage: View {
     }
     
     private var avatarColor: DecorativeColor? {
-        Color.compound.decorativeColor(for: contentID)
+        color ?? Color.compound.decorativeColor(for: contentID) // SENS
     }
 }
 

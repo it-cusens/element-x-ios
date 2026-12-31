@@ -58,8 +58,6 @@ nonisolated struct Shade { // The system also asks for the colour of a text away
     static let pale = Shade(0x9AA69D, dark: 0x656C76, strong: (0x7F8C83, 0x808994))
     static let green = Shade(0x0C5118, dark: 0x93D184, strong: (0x083A11, 0xB4E2A8))
     static let greenOnLeaf = Shade(0x0A4214, dark: 0xA9D9A0, strong: (0x07300F, 0xC6E9BF))
-    /// For the name of a space: it should be seen, but not call for attention like the other greens.
-    static let sage = Shade(0x4B7353, dark: 0x9DB898, strong: (0x2F5637, 0xBFD3BA))
     /// Switches, cursors and the like.
     static let fern = Shade(0x2F7A3D, dark: 0x4F9F5C, strong: (0x1E6B2C, 0x6FB87A))
     /// Warnings, and what deletes something.
@@ -100,6 +98,19 @@ nonisolated struct Shade { // The system also asks for the colour of a text away
     static let onRose = Shade(0x7A2B2B, dark: 0xF0B0A9)
     static let peach = Shade(0xFBE6DA, dark: 0x442B1B)
     static let onPeach = Shade(0x7A3F1F, dark: 0xEFB891)
+    
+    // MARK: - Spaces
+    
+    // One colour for each `SpaceGroup`. SENS General has `green`, so none of these is a green.
+    
+    static let branch = Shade(0x255C99, dark: 0x93BEEE, strong: (0x17406E, 0xBBD7F6))
+    static let behindBranch = Shade(0xDCE8F5, dark: 0x1B3350)
+    static let commission = Shade(0x6B5208, dark: 0xE5CC7A, strong: (0x4A3805, 0xF2E0A6))
+    static let behindCommission = sun
+    static let department = Shade(0x6A4397, dark: 0xC9B4E6, strong: (0x4B2D70, 0xDFD0F3))
+    static let behindDepartment = lilac
+    static let otherSpace = Shade(0x8A2F3A, dark: 0xF0B0A9, strong: (0x651F29, 0xF8CFCA))
+    static let behindOtherSpace = rose
 }
 
 private nonisolated extension UIColor {

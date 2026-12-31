@@ -5784,6 +5784,7 @@
     "screen_roomlist_filter_mention" : {
       "extractionState" : "manual",
       "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Mentions" } },
         "ro" : { "stringUnit" : { "state" : "translated", "value" : "Mențiuni" } }
       }
     },

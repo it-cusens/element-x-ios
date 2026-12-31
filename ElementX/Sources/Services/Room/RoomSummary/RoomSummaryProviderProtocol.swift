@@ -40,9 +40,10 @@ enum RoomSummaryProviderFilter: Equatable {
     /// SENS: and the given rooms, which were found by something else than their name.
     case search(query: String, otherRoomIDs: Set<String> = [])
     /// Includes only what satisfies the filters used
-    case all(filters: Set<RoomListFilter>)
+    /// SENS: and for each filter the rooms that satisfy it only with replies in threads. So does `rooms`.
+    case all(filters: Set<RoomListFilter>, roomsWithReplies: [RoomListFilter: Set<String>] = [:])
     /// Include only rooms from the given that satisfy the given filters
-    case rooms(roomsIDs: Set<String>, filters: Set<RoomListFilter>)
+    case rooms(roomsIDs: Set<String>, filters: Set<RoomListFilter>, roomsWithReplies: [RoomListFilter: Set<String>] = [:])
 }
 
 // sourcery: AutoMockable

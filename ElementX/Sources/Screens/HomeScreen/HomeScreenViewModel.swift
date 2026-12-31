@@ -133,6 +133,7 @@ class HomeScreenViewModel: HomeScreenViewModelType, HomeScreenViewModelProtocol 
             .dropFirst()
             .sink { [weak self] _ in
                 self?.updateRooms()
+                self?.updateFilter()
             }
             .store(in: &cancellables)
         
@@ -359,15 +360,19 @@ class HomeScreenViewModel: HomeScreenViewModelType, HomeScreenViewModelProtocol 
     // MARK: - Private
     
     private func updateFilter() {
+        let roomsWithReplies = userSession.clientProxy.threads.rooms(for: state.bindings.filtersState.activeFilters.set) // SENS
+        
         if state.shouldHideRoomList {
             roomSummaryProvider?.setFilter(.excludeAll)
         } else if state.bindings.isSearchFieldFocused {
             roomSummaryProvider?.setFilter(.search(query: state.bindings.searchQuery))
         } else if let spaceFilter = spaceFilterSubject.value {
             roomSummaryProvider?.setFilter(.rooms(roomsIDs: spaceFilter.descendants,
-                                                  filters: state.bindings.filtersState.activeFilters.set))
+                                                  filters: state.bindings.filtersState.activeFilters.set,
+                                                  roomsWithReplies: roomsWithReplies))
         } else {
-            roomSummaryProvider?.setFilter(.all(filters: state.bindings.filtersState.activeFilters.set))
+            roomSummaryProvider?.setFilter(.all(filters: state.bindings.filtersState.activeFilters.set,
+                                                roomsWithReplies: roomsWithReplies))
         }
     }
     

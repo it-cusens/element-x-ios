@@ -102,7 +102,7 @@ struct CallView: UIViewRepresentable {
             
             DispatchQueue.main.async { // Avoid `Publishing changes from within view update` warnings
                 viewModelContext.javaScriptEvaluator = self.evaluateJavaScript
-                viewModelContext.requestPictureInPictureHandler = self.requestPictureInPicture
+                viewModelContext.canEnterPictureInPictureHandler = self.canEnterPictureInPicture
             }
             
             let configuration = WKWebViewConfiguration()
@@ -153,7 +153,9 @@ struct CallView: UIViewRepresentable {
                                                                                                    contentViewController: pictureInPictureViewController))
                 pictureInPictureController.delegate = self
                 self.pictureInPictureController = pictureInPictureController
-                viewModelContext.send(viewAction: .pictureInPictureIsAvailable(pictureInPictureController))
+                
+                // Don't signal until the coordinators have subscribed to the view model's actions.
+                Task { viewModelContext.send(viewAction: .pictureInPictureIsAvailable(pictureInPictureController)) }
             }
         }
         
@@ -288,15 +290,14 @@ struct CallView: UIViewRepresentable {
         
         // MARK: - Picture in Picture
         
-        func requestPictureInPicture() async -> Result<Void, CallScreenError> {
+        func canEnterPictureInPicture() async -> Bool {
             guard let pictureInPictureController,
                   pictureInPictureController.isPictureInPicturePossible,
                   case .success(true) = await webViewCanEnterPictureInPicture() else {
-                return .failure(.pictureInPictureNotAvailable)
+                return false
             }
             
-            pictureInPictureController.startPictureInPicture()
-            return .success(())
+            return true
         }
         
         nonisolated func pictureInPictureControllerWillStartPictureInPicture(_ pictureInPictureController: AVPictureInPictureController) {
@@ -316,6 +317,16 @@ struct CallView: UIViewRepresentable {
                     viewModelContext?.send(viewAction: .endCall)
                     return
                 }
+            }
+        }
+        
+        /// SENS: Element hides the call screen all the same. The call would go on with no way back to it.
+        nonisolated func pictureInPictureController(_ pictureInPictureController: AVPictureInPictureController, failedToStartPictureInPictureWithError error: any Error) {
+            MXLog.error("Picture in picture failed to start, going back to the call screen: \(error)")
+            Task { @MainActor in
+                viewModelContext?.send(viewAction: .pictureInPictureWillStop)
+                webViewWrapper.addMatchedSubview(webView)
+                _ = try? await evaluateJavaScript("controls.disablePip()")
             }
         }
         

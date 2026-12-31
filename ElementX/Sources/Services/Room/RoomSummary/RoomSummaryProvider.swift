@@ -164,8 +164,8 @@ class RoomSummaryProvider: RoomSummaryProviderProtocol {
             }
             filters += baseFilter
             _ = listUpdatesSubscriptionResult?.controller().setFilter(kind: .all(filters: filters))
-        case .rooms(let roomIDs, let filters):
-            var rustFilters = filters.map(\.rustFilter) + baseFilter
+        case .rooms(let roomIDs, let filters, let roomsWithReplies): // SENS: replies in threads
+            var rustFilters = filters.map { $0.rustFilter(or: roomsWithReplies[$0]) } + baseFilter
             
             rustFilters.append(.identifiers(identifiers: Array(roomIDs)))
             
@@ -174,8 +174,8 @@ class RoomSummaryProvider: RoomSummaryProviderProtocol {
             }
             
             _ = listUpdatesSubscriptionResult?.controller().setFilter(kind: .all(filters: rustFilters))
-        case let .all(filters):
-            var rustFilters = filters.map(\.rustFilter) + baseFilter
+        case let .all(filters, roomsWithReplies): // SENS: replies in threads
+            var rustFilters = filters.map { $0.rustFilter(or: roomsWithReplies[$0]) } + baseFilter
             
             if !filters.contains(.lowPriority), userSettings.app.lowPriorityFilterEnabled {
                 rustFilters.append(.nonLowPriority)

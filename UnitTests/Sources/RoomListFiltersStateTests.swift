@@ -18,6 +18,7 @@ final class RoomListFiltersStateTests {
     
     init() {
         userSettings = UserSettings.mock()
+        userSettings.app.mentionsFilterEnabled = false // SENS: on in our app, see SwitchedOffFeaturesTests.
         state = RoomListFiltersState(userSettings: userSettings)
     }
     

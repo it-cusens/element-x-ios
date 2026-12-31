@@ -1127,7 +1127,7 @@ class RootFlowCoordinator: FlowCoordinatorProtocol {
                 switch action {
                 case .pictureInPictureIsAvailable(let controller):
                     callScreenPictureInPictureController = controller
-                case .pictureInPictureStarted:
+                case .requestPictureInPicture:
                     stateMachine.tryEvent(.minimizeCallScreen)
                 case .pictureInPictureStopped:
                     stateMachine.tryEvent(.restoreCallScreen)
@@ -1175,6 +1175,13 @@ class RootFlowCoordinator: FlowCoordinatorProtocol {
             
             // Already running when the user started picture in picture.
             if !callScreenPictureInPictureController.isPictureInPictureActive {
+                // SENS: without the small window the call would go on with no way back to it.
+                guard callScreenPictureInPictureController.isPictureInPicturePossible else {
+                    MXLog.warning("Picture in picture isn't possible right now, staying on the call screen.")
+                    stateMachine.tryEvent(.restoreCallScreen)
+                    return
+                }
+                
                 MXLog.info("Starting picture in picture to hide the call screen.")
                 callScreenPictureInPictureController.startPictureInPicture()
             }

@@ -111,7 +111,7 @@ struct GIFSearchScreen: View {
             .padding(24)
             .frame(maxWidth: .infinity)
         }
-        .defaultScrollAnchor(.center)
+        .defaultScrollAnchor(.center, for: .alignment) // A long one starts at its top.
         .scrollBounceBehavior(.basedOnSize)
     }
     

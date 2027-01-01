@@ -19,7 +19,7 @@ nonisolated struct Giphy {
         let description: String
         /// A small one for the list.
         let preview: GIFLink
-        /// The one to send, with 2 MB at most.
+        /// The one to send, with about 2 MB at most.
         let gif: GIFLink
     }
     
@@ -113,7 +113,7 @@ private nonisolated struct Answer: Decodable {
         }
     }
     
-    /// Now and then GIPHY leaves one out, or sends it empty.
+    /// Now and then GIPHY leaves one out, or sends it empty. "downsized" is empty for about one GIF in seven, all of them large.
     struct Image: Decodable {
         let url: String?
         let width: String?
@@ -130,8 +130,8 @@ private nonisolated struct Answer: Decodable {
 
 private nonisolated extension Giphy.Picture {
     init?(_ item: Answer.Item) {
-        guard let preview = item.images.fixedWidth?.link, let gif = item.images.downsized?.link else { return nil }
+        guard let preview = item.images.fixedWidth?.link else { return nil }
         let description = [item.altText, item.title].compactMap(\.self).first { !$0.isBlank }
-        self.init(id: item.id, description: description ?? "GIF", preview: preview, gif: gif)
+        self.init(id: item.id, description: description ?? "GIF", preview: preview, gif: item.images.downsized?.link ?? preview)
     }
 }

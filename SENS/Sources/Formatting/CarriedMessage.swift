@@ -119,13 +119,13 @@ private struct VisibleText {
     }
     
     /// Spaces and new lines, and the character that the editor puts in an empty line.
-    private static let invisible: Set<UInt16> = [0x9, 0xA, 0xD, 0x20, 0xA0, 0x200B, 0x2028, 0x2029]
+    private static let invisible: Set<UInt16> = [0x9, 0xA, 0xD, 0x20, 0xA0, 0x2005, 0x200B, 0x2028, 0x2029]
 }
 
 extension NSAttributedString {
     /// The text without the characters that only the editor with formatting needs.
     var withoutEditorSpaces: String {
-        string.replacingOccurrences(of: "\u{200B}", with: "").replacingOccurrences(of: "\u{A0}", with: " ")
+        string.replacingOccurrences(of: "\u{200B}", with: "").replacingOccurrences(of: "\u{A0}", with: " ").replacingOccurrences(of: String.lineSpace, with: " ")
     }
 }
 

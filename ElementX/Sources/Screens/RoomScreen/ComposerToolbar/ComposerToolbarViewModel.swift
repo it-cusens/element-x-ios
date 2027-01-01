@@ -263,7 +263,7 @@ final class ComposerToolbarViewModel: ComposerToolbarViewModelType, ComposerTool
             if action == .link {
                 createLinkAlert()
             } else {
-                wysiwygViewModel.apply(action)
+                wysiwygViewModel.applyKeepingSpaces(action) // SENS
             }
         case .selectedSuggestion(let suggestion):
             handleSuggestion(suggestion)
@@ -668,6 +668,7 @@ final class ComposerToolbarViewModel: ComposerToolbarViewModelType, ComposerTool
             state.bindings.plainComposerText = NSAttributedString(string: "") // SENS
             wysiwygViewModel.textView.flushPills()
             wysiwygViewModel.setHtmlContent(text)
+            wysiwygViewModel.placeLoneSpaces() // SENS
         } else {
             let attributedString = NSMutableAttributedString(string: text)
             
@@ -764,6 +765,7 @@ final class ComposerToolbarViewModel: ComposerToolbarViewModelType, ComposerTool
                 || !message.hasArrived(in: content.markdown, mentioning: mentions.userIds + mentions.roomAliases) {
                 wysiwygViewModel.setHtmlContent(message.html)
             }
+            wysiwygViewModel.placeLoneSpaces()
             
             if let selection = CarriedMessage.place(of: request.selection, in: text.string, carriedTo: wysiwygViewModel.attributedContent.text.string) {
                 wysiwygViewModel.select(range: selection)
